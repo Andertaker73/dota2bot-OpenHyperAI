@@ -313,22 +313,58 @@ local function GeneralPurchase()
 			courier = bot.theCourier
 		end
 
-		--当信使购买神秘商店物品后
+		-- =====================================================================
+		-- OHA FIX: Lógica Híbrida para o Secret Shop (Opção 3)
+		-- 1. Tenta enviar o courier se for seguro.
+		-- 2. Se o courier estiver morto ou o caminho perigoso, e o bot estiver
+		--    com muito ouro e perto da base, o bot vai sozinho.
+		-- =====================================================================
+		if bot.SecretShop and bot.bPurchaseFromSecret then
+						local secretShopLoc = GetShopLocation(GetTeam(), SHOP_SECRET)
+						local courierSafe = false
+
+						-- Verifica se o courier está vivo e o caminho está seguro
+						if courier ~= nil and courier:IsAlive() then
+										local enemiesNearPath = bot:GetNearbyHeroes(1500, true, BOT_MODE_NONE)
+										if enemiesNearPath == nil or #enemiesNearPath == 0 then
+														courierSafe = true
+										end
+						end
+
+						-- Ação 1: Envia o courier para o Secret Shop
+						if courierSafe and courier:DistanceFromSecretShop() > 0 then
+										courier:Action_MoveToLocation(secretShopLoc)
+										bot.SecretShop = false -- Reseta para evitar spam de ordens
+										return
+						end
+
+						-- Ação 2: Fallback para o bot (se o courier não for seguro ou estiver morto)
+						if not courierSafe then
+										-- Só vai se tiver muito ouro e estiver perto da base (fonte ou perto dela)
+										if bot:GetGold() > 3000 and bot:DistanceFromFountain() < 3000 then
+														bot:Action_MoveToLocation(secretShopLoc)
+														bot.SecretShop = false
+														return
+										end
+						end
+		end
+
+		--当信使购买神秘商店物品后 (Mantido para quando o courier já estiver lá)
 		if bot.SecretShop
-			and courier ~= nil
-			and courier:DistanceFromSecretShop() == 0
+						and courier ~= nil
+						and courier:DistanceFromSecretShop() == 0
 		then
-			local res = courier:ActionImmediate_PurchaseItem(bot.currBuyingBasicItem)
-			if res == PURCHASE_ITEM_SUCCESS then
-				ClearCurrBuyingBasicItemList()
-				bot.SecretShop = false
-				return
-			elseif GetItemStockCount(bot.currBuyingBasicItem) < 1 then
-				-- out of stock → don’t block the queue
-				ClearCurrBuyingBasicItemList()
-				bot.SecretShop = false
-				return
-			end
+						local res = courier:ActionImmediate_PurchaseItem(bot.currBuyingBasicItem)
+						if res == PURCHASE_ITEM_SUCCESS then
+										ClearCurrBuyingBasicItemList()
+										bot.SecretShop = false
+										return
+						elseif GetItemStockCount(bot.currBuyingBasicItem) < 1 then
+										-- out of stock → don’t block the queue
+										ClearCurrBuyingBasicItemList()
+										bot.SecretShop = false
+										return
+						end
 		end
 
 
