@@ -814,23 +814,11 @@ export function GetDefendDesireHelper(bot: Unit, lane: Lane): BotModeDesire {
 export function DefendThink(bot: Unit, lane: Lane) {
     const now = DotaTime();
 
-    // OHA MOD 2026/08/30: CanNotUseAction()/IsBotThinkingMeaningfulAction() also treat a
-    // stale order left by whatever mode was active a moment ago (e.g. still walking to a
-    // farm camp, ACTIVITY_RUN counts as "meaningful") as busy — so when a ping/threat just
-    // switched the bot into Defend, it kept executing the old order instead of defending.
-    // Skip those two gates for the tick Defend just became active; still respect real
-        // un-interruptible states (channel/stun/etc) via IsBotBusyChannelingOrStunned.
     const activeMode = bot.GetActiveMode();
     const isDefendMode = activeMode === BotMode.DefendTowerTop || activeMode === BotMode.DefendTowerMid || activeMode === BotMode.DefendTowerBot;
     const justEnteredDefend = isDefendMode && (bot as any)._lastActiveMode !== activeMode;
     (bot as any)._lastActiveMode = activeMode;
 
-    // OHA MOD: pós-TP grace period.
-    // DefendThink costumava retornar cedo após um TP de defesa porque
-    // CanNotUseAction() / IsBotThinkingMeaningfulAction() tratavam a ordem de
-    // TP (ou o "acabei de chegar") como ação em andamento, deixando o bot
-    // parado no destino por 1-2s. Permitimos ação imediata nos primeiros ~1s
-    // após o TP, mantendo os gates reais (stun/channel).
     const bWasTeleportingNow = bot.HasModifier("modifier_teleporting");
     if (bWasTeleportingNow) {
         (bot as any)._teleportingLastSeen = DotaTime();
@@ -847,21 +835,18 @@ export function DefendThink(bot: Unit, lane: Lane) {
         if (jmz.Utils.IsBotThinkingMeaningfulAction(bot, Customize.ThinkLess, "defend")) return;
     }
 
-    // ---- EMERGÊNCIA: base sob ameaça real (T3/rax/Ancient) e estamos longe → TP/anda pra LÁ ----
-    // OHA MOD: antes mandava o bot pro Ancient mesmo com cerco em T3/rax, o que fazia ele
-    // "chegar e sair" — o bot TPava, então entrava no bloco de base-defense (abaixo) que
-    // ancorava no Ancient, ficava a >1200 dele, e era forçado a andar pra trás. Agora
-    // miramos no prédio realmente ameaçado desta lane.
+    // ---- EMERGÊNCIA: base sob ameaça real ----
     {
         const baseThreat = GetBaseThreatLevel();
         if (baseThreat >= 2) {
             const anc = GetAncient(nTeam);
+            // OHA FIX: Verifica se o Ancient está sob ataque
             const ancUnderAttack = anc && anc.GetHealth() < anc.GetMaxHealth();
 
-            // OHA FIX: Se o Ancient está sob ataque, o TP deve ser direto para ele.
             let targetLoc = null;
-            if (ancUnderAttack) {
-                targetLoc = anc!.GetLocation();
+            // OHA FIX: Se o Ancient está atacado, o TP deve ir para o Ancient, não para a T3/Rax
+            if (ancUnderAttack && anc) {
+                targetLoc = anc.GetLocation();
             } else {
                 const [threatBld] = GetFurthestBuildingOnLane(lane);
                 targetLoc = IsValidBuildingTarget(threatBld) ? threatBld.GetLocation() : null;
@@ -883,14 +868,12 @@ export function DefendThink(bot: Unit, lane: Lane) {
         }
     }
 
-    // a small don't-walk-through-fire guard - use cached enemies when possible
     const botLocation = bot.GetLocation();
-    const pathCacheKey = `pathEnemies_${bot.GetPlayerID()}_${Math.floor(now * 2)}`; // 500ms cache
+    const pathCacheKey = `pathEnemies_${bot.GetPlayerID()}_${Math.floor(now * 2)}`;
     let pathEnemies: Unit[];
     if (!(bot as any)[pathCacheKey]) {
         pathEnemies = jmz.GetLastSeenEnemiesNearLoc(botLocation, 1600);
         (bot as any)[pathCacheKey] = pathEnemies;
-        // Clean old cache entries
         Object.keys(bot).forEach(key => {
             if (key.startsWith("pathEnemies_") && key !== pathCacheKey) {
                 delete (bot as any)[key];
@@ -902,9 +885,6 @@ export function DefendThink(bot: Unit, lane: Lane) {
 
     const ds = getDefendState(bot);
 
-    // Flinch: recuar quando tomamos dano de herói E estamos em desvantagem visível.
-    // OHA MOD: NÃO fazer flinch quando a base está sob ameaça real — o objetivo é
-    // segurar o prédio, então mesmo sob foco o bot continua lá.
     const inBaseThreatNow = IsBaseThreatActive();
     if (!inBaseThreatNow && bot.WasRecentlyDamagedByAnyHero(5) && pathEnemies.length > ds.nInRangeEnemy.length) {
         const safe = jmz.AdjustLocationWithOffsetTowardsFountain(bot.GetLocation(), 700);
@@ -912,25 +892,20 @@ export function DefendThink(bot: Unit, lane: Lane) {
         return;
     }
 
-    // ---- Defesa ativa da base: ancorar no PRÉDIO AMEAÇADO e engajar ----
-    // OHA MOD 2026/09/27: o bloco antigo ancorava o bot no Ancient (200 unidades na
-    // direção da fonte) e forçava retorno ao Ancient sempre que o bot ficava >1200 dele.
-    // Isso fazia o bot "chegar e sair" de T3/rax: ele TPava pro T3, entrava neste bloco,
-    // via que estava longe do Ancient, e andava de volta — sem nunca engajar o invasor.
-    //
-    // Agora:
-    //   1. A âncora é o PRÉDIO AMEAÇADO desta lane (T3 > rax > Ancient).
-    //   2. Se houver herói vivo por perto, o bot ATACA ou AVANÇA sobre ele.
-    //   3. Sem herói visível, o bot fica no prédio (não no Ancient) e segura posição.
+    // ---- Defesa ativa da base ----
     if (inBaseThreatNow) {
         const anc = GetAncient(nTeam);
+        // OHA FIX: Verifica se o Ancient está sob ataque
         const ancUnderAttack = anc && anc.GetHealth() < anc.GetMaxHealth();
 
-        const [threatBld] = GetFurthestBuildingOnLane(lane);
-        // OHA FIX: Se o Ancient está sob ataque, a âncora é o Ancient, ignorando a lane.
-        const threatAnchor = ancUnderAttack
-            ? anc!.GetLocation()
-            : (IsValidBuildingTarget(threatBld) ? threatBld.GetLocation() : GetLaneFrontLocation(nTeam, lane, 0));
+        // OHA FIX: A âncora é o Ancient se ele estiver atacado. Senão, é a construção da lane.
+        let threatAnchor;
+        if (ancUnderAttack && anc) {
+            threatAnchor = anc.GetLocation();
+        } else {
+            const [threatBld] = GetFurthestBuildingOnLane(lane);
+            threatAnchor = IsValidBuildingTarget(threatBld) ? threatBld.GetLocation() : GetLaneFrontLocation(nTeam, lane, 0);
+        }
 
         // 1) Inimigos VIVOS e visíveis: engajar diretamente
         const liveEnemies = bot.GetNearbyHeroes(1600, true, BotMode.None);
@@ -964,14 +939,14 @@ export function DefendThink(bot: Unit, lane: Lane) {
             }
         }
 
-        // 2) Sem herói vivo visível: usar last-seen como referência (fog parcial)
+        // 2) Sem herói vivo visível: usar last-seen
         const seenEnemies = jmz.GetLastSeenEnemiesNearLoc(threatAnchor, 1600);
         if (seenEnemies.length > 0) {
             bot.Action_MoveToLocation(add(threatAnchor, jmz.RandomForwardVector(200)));
             return;
         }
 
-        // 3) Sem inimigo nenhum: ficar no prédio ameaçado, NÃO voltar pro Ancient
+        // 3) Ficar no prédio ameaçado
         const distToAnchor = GetUnitToLocationDistance(bot, threatAnchor);
         if (distToAnchor > 400) {
             bot.Action_MoveToLocation(add(threatAnchor, jmz.RandomForwardVector(200)));
@@ -981,7 +956,7 @@ export function DefendThink(bot: Unit, lane: Lane) {
         return;
     }
 
-    // Normal defend movement/targeting
+    // Normal defend movement
     const attackRange = bot.GetAttackRange();
     const nSearchRange = (attackRange < 900 && 900) || math.min(attackRange, SEARCH_RANGE_DEFAULT);
     if (!ds.defendLoc) ds.defendLoc = GetLaneFrontLocation(nTeam, lane, 0);
@@ -991,39 +966,30 @@ export function DefendThink(bot: Unit, lane: Lane) {
     if (IsValidBuildingTarget(bld)) hub = bld.GetLocation();
     if (!hub) hub = GetLaneFrontLocation(nTeam, lane, 0);
 
-    // OHA FIX: Evitar suicídio em push inimigo.
-    // Se estamos em desvantagem numérica local e não somos mais fortes, recuamos.
     const localAllies = jmz.GetAlliesNearLoc(bot.GetLocation(), 1600);
     const localEnemies = jmz.GetEnemiesNearLoc(bot.GetLocation(), 1600);
 
     if (localEnemies.length > localAllies.length && !jmz.WeAreStronger(bot, 1600)) {
-        // Recua em direção à fonte (ou para a próxima torre) em vez de avançar
         const retreatLoc = jmz.AdjustLocationWithOffsetTowardsFountain(bot.GetLocation(), 600);
         bot.Action_MoveToLocation(add(retreatLoc, jmz.RandomForwardVector(100)));
         return;
     }
 
-    // If we are defending tier ≥3 lane hold the edge of the high ground
     if (buildingTier >= 3) {
         const edgeInside = GetHighGroundEdgeWaitPoint(nTeam, lane);
-        const enemyAtHG = jmz.Utils.CountEnemyHeroesOnHighGround(nTeam); // 0/1/2+
+        const enemyAtHG = jmz.Utils.CountEnemyHeroesOnHighGround(nTeam);
         const nearEdgeEnemies = jmz.GetLastSeenEnemiesNearLoc(edgeInside, 1200);
         const nearEdgeAllies = jmz.GetAlliesNearLoc(edgeInside, 1400);
 
-        // Default: hold just inside HG. Only step out if we have clear numbers.
         if (enemyAtHG === 0 && nearEdgeEnemies.length > 0 && nearEdgeAllies.length >= nearEdgeEnemies.length + 1) {
-            const attackMoveLoc = add(edgeInside, jmz.RandomForwardVector(120));
-            bot.Action_AttackMove(attackMoveLoc);
+            bot.Action_AttackMove(add(edgeInside, jmz.RandomForwardVector(120)));
         } else {
-            // tuck slightly deeper if contested or alone
             const deeper = jmz.AdjustLocationWithOffsetTowardsFountain(edgeInside, 200);
-            const attackMoveLoc = add(deeper, jmz.RandomForwardVector(120));
-            bot.Action_AttackMove(attackMoveLoc);
+            bot.Action_AttackMove(add(deeper, jmz.RandomForwardVector(120)));
         }
         return;
     }
 
-    // Prefer nearest valid enemy hero within range (cheap local queries first)
     const enemiesAtHub = jmz.GetEnemiesNearLoc(hub, SEARCH_RANGE_DEFAULT);
     if (jmz.IsValidHero(enemiesAtHub[0]) && jmz.IsInRange(bot, enemiesAtHub[0], nSearchRange)) {
         bot.Action_AttackUnit(enemiesAtHub[0], true);
@@ -1036,9 +1002,6 @@ export function DefendThink(bot: Unit, lane: Lane) {
         return;
     }
 
-    // OHA FIX: Gank agressivo.
-    // Se o herói inimigo está visível e próximo (mas fora do alcance de ataque),
-    // e temos vantagem de força ou números, nós avançamos sobre ele em vez de ir para a estrutura.
     if (jmz.IsValidHero(nEnemyHeroes[0])) {
         const heroDist = GetUnitToUnitDistance(bot, nEnemyHeroes[0]);
         if (heroDist > nSearchRange && (ds.weAreStronger || ds.nInRangeAlly.length >= ds.nInRangeEnemy.length)) {
@@ -1047,7 +1010,6 @@ export function DefendThink(bot: Unit, lane: Lane) {
         }
     }
 
-    // Otherwise, clear strongest creep (avoid full scans)
     const creeps = bot.GetNearbyCreeps(900, true);
     if (creeps && creeps.length > 0 && (!enemiesAtHub || enemiesAtHub.length === 0)) {
         let best: Unit | null = null;
@@ -1067,23 +1029,18 @@ export function DefendThink(bot: Unit, lane: Lane) {
         }
     }
 
-    // Move with small jitter; prefer assertive move if ShouldDefend says we're the responder
     if (bld && ShouldDefend(bot, bld, 1600)) {
-        const attackMoveLoc = add(hub, jmz.RandomForwardVector(300));
-        bot.Action_AttackMove(attackMoveLoc);
+        bot.Action_AttackMove(add(hub, jmz.RandomForwardVector(300)));
         return;
     }
 
     const dist = ds.distanceToLane[lane] || GetUnitToLocationDistance(bot, hub);
     if ((ds.weAreStronger || ds.nInRangeAlly.length >= ds.nInRangeEnemy.length) && dist < SEARCH_RANGE_DEFAULT) {
-        const attackMoveLoc = add(hub, jmz.RandomForwardVector(300));
-        bot.Action_AttackMove(attackMoveLoc);
+        bot.Action_AttackMove(add(hub, jmz.RandomForwardVector(300)));
     } else if (dist > SEARCH_RANGE_DEFAULT * 1.7) {
-        const moveLoc = add(hub, jmz.RandomForwardVector(300));
-        bot.Action_MoveToLocation(moveLoc);
+        bot.Action_MoveToLocation(add(hub, jmz.RandomForwardVector(300)));
     } else {
-        const moveLoc = add(hub, jmz.RandomForwardVector(1000));
-        bot.Action_MoveToLocation(moveLoc);
+        bot.Action_MoveToLocation(add(hub, jmz.RandomForwardVector(1000)));
     }
 }
 

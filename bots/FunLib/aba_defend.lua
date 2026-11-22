@@ -1327,7 +1327,7 @@ function ____exports.DefendThink(bot, lane)
             local anc = GetAncient(nTeam)
             local ancUnderAttack = anc and anc:GetHealth() < anc:GetMaxHealth()
             local targetLoc = nil
-            if ancUnderAttack then
+            if ancUnderAttack and anc then
                 targetLoc = anc:GetLocation()
             else
                 local threatBld = unpack(____exports.GetFurthestBuildingOnLane(lane))
@@ -1384,15 +1384,20 @@ function ____exports.DefendThink(bot, lane)
     if inBaseThreatNow then
         local anc = GetAncient(nTeam)
         local ancUnderAttack = anc and anc:GetHealth() < anc:GetMaxHealth()
-        local threatBld = unpack(____exports.GetFurthestBuildingOnLane(lane))
-        local threatAnchor = ancUnderAttack and anc:GetLocation() or (IsValidBuildingTarget(threatBld) and threatBld:GetLocation() or GetLaneFrontLocation(nTeam, lane, 0))
+        local threatAnchor
+        if ancUnderAttack and anc then
+            threatAnchor = anc:GetLocation()
+        else
+            local threatBld = unpack(____exports.GetFurthestBuildingOnLane(lane))
+            threatAnchor = IsValidBuildingTarget(threatBld) and threatBld:GetLocation() or GetLaneFrontLocation(nTeam, lane, 0)
+        end
         local liveEnemies = bot:GetNearbyHeroes(1600, true, BotMode.None)
         for ____, e in ipairs(liveEnemies) do
             do
-                local __continue215
+                local __continue217
                 repeat
                     if not jmz.IsValidHero(e) or jmz.IsSuspiciousIllusion(e) then
-                        __continue215 = true
+                        __continue217 = true
                         break
                     end
                     if jmz.IsInRange(
@@ -1406,7 +1411,7 @@ function ____exports.DefendThink(bot, lane)
                     bot:Action_MoveToLocation(e:GetLocation())
                     return
                 until true
-                if not __continue215 then
+                if not __continue217 then
                     break
                 end
             end
@@ -1492,18 +1497,16 @@ function ____exports.DefendThink(bot, lane)
         local nearEdgeEnemies = jmz.GetLastSeenEnemiesNearLoc(edgeInside, 1200)
         local nearEdgeAllies = jmz.GetAlliesNearLoc(edgeInside, 1400)
         if enemyAtHG == 0 and #nearEdgeEnemies > 0 and #nearEdgeAllies >= #nearEdgeEnemies + 1 then
-            local attackMoveLoc = add(
+            bot:Action_AttackMove(add(
                 edgeInside,
                 jmz.RandomForwardVector(120)
-            )
-            bot:Action_AttackMove(attackMoveLoc)
+            ))
         else
             local deeper = jmz.AdjustLocationWithOffsetTowardsFountain(edgeInside, 200)
-            local attackMoveLoc = add(
+            bot:Action_AttackMove(add(
                 deeper,
                 jmz.RandomForwardVector(120)
-            )
-            bot:Action_AttackMove(attackMoveLoc)
+            ))
         end
         return
     end
@@ -1543,32 +1546,28 @@ function ____exports.DefendThink(bot, lane)
         end
     end
     if bld and ____exports.ShouldDefend(bot, bld, 1600) then
-        local attackMoveLoc = add(
+        bot:Action_AttackMove(add(
             hub,
             jmz.RandomForwardVector(300)
-        )
-        bot:Action_AttackMove(attackMoveLoc)
+        ))
         return
     end
     local dist = ds.distanceToLane[lane] or GetUnitToLocationDistance(bot, hub)
     if (ds.weAreStronger or #ds.nInRangeAlly >= #ds.nInRangeEnemy) and dist < SEARCH_RANGE_DEFAULT then
-        local attackMoveLoc = add(
+        bot:Action_AttackMove(add(
             hub,
             jmz.RandomForwardVector(300)
-        )
-        bot:Action_AttackMove(attackMoveLoc)
+        ))
     elseif dist > SEARCH_RANGE_DEFAULT * 1.7 then
-        local moveLoc = add(
+        bot:Action_MoveToLocation(add(
             hub,
             jmz.RandomForwardVector(300)
-        )
-        bot:Action_MoveToLocation(moveLoc)
+        ))
     else
-        local moveLoc = add(
+        bot:Action_MoveToLocation(add(
             hub,
             jmz.RandomForwardVector(1000)
-        )
-        bot:Action_MoveToLocation(moveLoc)
+        ))
     end
 end
 function ____exports.OnEnd()
