@@ -966,12 +966,18 @@ export function DefendThink(bot: Unit, lane: Lane) {
     if (IsValidBuildingTarget(bld)) hub = bld.GetLocation();
     if (!hub) hub = GetLaneFrontLocation(nTeam, lane, 0);
 
+    // OHA FIX: Verifica se o bot está vivo antes de calcular vetores
+    if (!bot.IsAlive()) return;
+
     const localAllies = jmz.GetAlliesNearLoc(bot.GetLocation(), 1600);
     const localEnemies = jmz.GetEnemiesNearLoc(bot.GetLocation(), 1600);
 
     if (localEnemies.length > localAllies.length && !jmz.WeAreStronger(bot, 1600)) {
         const retreatLoc = jmz.AdjustLocationWithOffsetTowardsFountain(bot.GetLocation(), 600);
-        bot.Action_MoveToLocation(add(retreatLoc, jmz.RandomForwardVector(100)));
+        // OHA FIX: Garante que o vetor calculado é válido
+        if (retreatLoc !== null && !isNaN(retreatLoc.x)) {
+            bot.Action_MoveToLocation(add(retreatLoc, jmz.RandomForwardVector(100)));
+        }
         return;
     }
 

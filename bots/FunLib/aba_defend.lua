@@ -252,6 +252,37 @@ local function __TS__ArrayForEach(self, callbackFn, thisArg)
         callbackFn(thisArg, self[i], i - 1, self)
     end
 end
+
+local function __TS__Number(value)
+    local valueType = type(value)
+    if valueType == "number" then
+        return value
+    elseif valueType == "string" then
+        local numberValue = tonumber(value)
+        if numberValue then
+            return numberValue
+        end
+        if value == "Infinity" then
+            return math.huge
+        end
+        if value == "-Infinity" then
+            return -math.huge
+        end
+        local stringWithoutSpaces = string.gsub(value, "%s", "")
+        if stringWithoutSpaces == "" then
+            return 0
+        end
+        return 0 / 0
+    elseif valueType == "boolean" then
+        return value and 1 or 0
+    else
+        return 0 / 0
+    end
+end
+
+local function __TS__NumberIsNaN(value)
+    return value ~= value
+end
 -- End of Lua Library inline imports
 local ____exports = {}
 local getDefendState, _q, _keyLoc, _recentHeroCountNear, IsValidBuildingTarget, IsBaseThreatActive, WeightedEnemiesAroundLocation, GetThreatenedLane, GetClosestAllyPos, IsThereNoTeammateTravelBootsDefender, ConsiderPingedDefend, okLoc, Localization, Customize, PING_DELTA, MAX_DESIRE_CAP, BASE_THREAT_RADIUS, BASE_THREAT_HOLD, CACHE_ENEMY_AROUND_LOC_HZ, CACHE_LASTSEEN_WINDOW, nTeam, _threatLaneSticky, baseThreatUntil, fTraveBootsDefendTime, _cacheEnemyAroundLoc
@@ -1472,6 +1503,9 @@ function ____exports.DefendThink(bot, lane)
     if not hub then
         hub = GetLaneFrontLocation(nTeam, lane, 0)
     end
+    if not bot:IsAlive() then
+        return
+    end
     local localAllies = jmz.GetAlliesNearLoc(
         bot:GetLocation(),
         1600
@@ -1485,10 +1519,12 @@ function ____exports.DefendThink(bot, lane)
             bot:GetLocation(),
             600
         )
-        bot:Action_MoveToLocation(add(
-            retreatLoc,
-            jmz.RandomForwardVector(100)
-        ))
+        if retreatLoc ~= nil and not __TS__NumberIsNaN(__TS__Number(retreatLoc.x)) then
+            bot:Action_MoveToLocation(add(
+                retreatLoc,
+                jmz.RandomForwardVector(100)
+            ))
+        end
         return
     end
     if buildingTier >= 3 then

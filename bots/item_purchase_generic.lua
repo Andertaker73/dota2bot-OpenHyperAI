@@ -323,28 +323,32 @@ local function GeneralPurchase()
 						local secretShopLoc = GetShopLocation(GetTeam(), SHOP_SECRET)
 						local courierSafe = false
 
-						-- Verifica se o courier está vivo e o caminho está seguro
-						if courier ~= nil and courier:IsAlive() then
-										local enemiesNearPath = bot:GetNearbyHeroes(1500, true, BOT_MODE_NONE)
-										if enemiesNearPath == nil or #enemiesNearPath == 0 then
-														courierSafe = true
+						-- OHA FIX: Só age se a loja secreta for um Vector válido
+						if secretShopLoc ~= nil then
+										if courier ~= nil and courier:IsAlive() then
+														local enemiesNearPath = bot:GetNearbyHeroes(1500, true, BOT_MODE_NONE)
+														if enemiesNearPath == nil or #enemiesNearPath == 0 then
+																		courierSafe = true
+														end
 										end
-						end
 
-						-- Ação 1: Envia o courier para o Secret Shop
-						if courierSafe and courier:DistanceFromSecretShop() > 0 then
-										courier:Action_MoveToLocation(secretShopLoc)
-										bot.SecretShop = false -- Reseta para evitar spam de ordens
-										return
-						end
-
-						-- Ação 2: Fallback para o bot (se o courier não for seguro ou estiver morto)
-						if not courierSafe then
-										-- Só vai se tiver muito ouro e estiver perto da base (fonte ou perto dela)
-										if bot:GetGold() > 3000 and bot:DistanceFromFountain() < 3000 then
-														bot:Action_MoveToLocation(secretShopLoc)
+										-- Ação 1: Envia o courier (com delay para não crashar o pathfinding)
+										if courierSafe and courier:DistanceFromSecretShop() > 0 then
+														-- OHA FIX: Verifica se o courier já está indo para lá para não spammar ordens
+														if not courier:IsMoving() or DotaTime() % 2 < 0.1 then
+																		courier:Action_MoveToLocation(secretShopLoc)
+														end
 														bot.SecretShop = false
 														return
+										end
+
+										-- Ação 2: Fallback para o bot
+										if not courierSafe then
+														if bot:GetGold() > 3000 and bot:DistanceFromFountain() < 3000 and bot:IsAlive() then
+																		bot:Action_MoveToLocation(secretShopLoc)
+																		bot.SecretShop = false
+																		return
+														end
 										end
 						end
 		end
