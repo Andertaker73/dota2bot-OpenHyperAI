@@ -352,7 +352,19 @@ local function GeneralPurchase()
 						ClearCurrBuyingBasicItemList()
 						bot.SecretShop = false
 					else
-						print( botName.." 未能购买物品 "..bot.currBuyingBasicItem.." : "..tostring( bot:ActionImmediate_PurchaseItem( bot.currBuyingBasicItem ) ) )
+									print( botName.." 未能购买物品 "..bot.currBuyingBasicItem.." : "..tostring( bot:ActionImmediate_PurchaseItem( bot.currBuyingBasicItem ) ) )
+
+									-- OHA FIX: Fallback para Secret Shop se a compra local falhar
+									if bot.bPurchaseFromSecret then
+													local secretShopLoc = GetShopLocation(GetTeam(), SHOP_SECRET)
+													if secretShopLoc then
+																	local enemiesNearby = bot:GetNearbyHeroes(1200, true, BOT_MODE_NONE)
+																	-- Só vai se estiver seguro (sem inimigos por perto)
+																	if enemiesNearby == nil or #enemiesNearby == 0 then
+																					bot:Action_MoveToLocation(secretShopLoc)
+																	end
+													end
+									end
 					end
 				end
 			end
@@ -397,7 +409,7 @@ local function TurboModeGeneralPurchase()
 	then
 		cost = GetItemCost( 'item_travel_boots' )
 	end
-	
+
 
 	if not bot.hasBuyShard
 		and DotaTime() > 8 * 60
@@ -430,7 +442,19 @@ local function TurboModeGeneralPurchase()
 				-- out of stock, skip that item.
 				ClearCurrBuyingBasicItemList()
 			else
-				print( botName.." 未能购买物品 "..bot.currBuyingBasicItem.." : "..tostring( bot:ActionImmediate_PurchaseItem( bot.currBuyingBasicItem ) ) )
+							print( botName.." 未能购买物品 "..bot.currBuyingBasicItem.." : "..tostring( bot:ActionImmediate_PurchaseItem( bot.currBuyingBasicItem ) ) )
+
+							-- OHA FIX: Fallback para Secret Shop se a compra local falhar
+							if bot.bPurchaseFromSecret then
+											local secretShopLoc = GetShopLocation(GetTeam(), SHOP_SECRET)
+											if secretShopLoc then
+															local enemiesNearby = bot:GetNearbyHeroes(1200, true, BOT_MODE_NONE)
+															-- Só vai se estiver seguro (sem inimigos por perto)
+															if enemiesNearby == nil or #enemiesNearby == 0 then
+																			bot:Action_MoveToLocation(secretShopLoc)
+															end
+											end
+							end
 			end
 		end
 	end
@@ -679,7 +703,7 @@ function ItemPurchaseThink()
 		if bear ~= nil then
 			local hEnemyList = J.GetNearbyHeroes(bot, 1000, true, BOT_MODE_NONE)
 			if #hEnemyList >= 1 then return end
-			
+
 			if not bear:IsAlive() or bear:IsChanneling() or bear:IsUsingAbility() or Utils.CountBackpackEmptySpace(bear) <= 0 then return end
 			if bear:HasModifier('modifier_item_ultimate_scepter_consumed') then return end
 
@@ -967,7 +991,7 @@ function ItemPurchaseThink()
 	then
 		bot:ActionImmediate_PurchaseItem( "item_tpscroll" )
 	end
-	
+
 	--正常买备用tp
 	if currentTime > 4 * 60
 		and botCourierValue <= 100
