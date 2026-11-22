@@ -2901,6 +2901,11 @@ end
 
 
 function J.IsValid( nTarget )
+	-- OHA FIX: Bloqueio absoluto do Watcher (npc_dota_lantern) devido ao bug do patch 7.42
+	if nTarget ~= nil and not nTarget:IsNull() and nTarget:GetUnitName() == "npc_dota_lantern" then
+		return false
+	end
+
 	return nTarget ~= nil
 			and not nTarget:IsNull()
 			and nTarget:CanBeSeen()
@@ -3588,6 +3593,10 @@ function J.GetBestTeamTarget(bot, enemyHeroes, allyHeroes)
 end
 
 function J.CanBeAttacked( unit )
+	-- OHA FIX: Bloqueio absoluto do Watcher (npc_dota_lantern)
+	if unit ~= nil and not unit:IsNull() and unit:GetUnitName() == "npc_dota_lantern" then
+		return false
+	end
 
 	return  unit ~= nil
 			and not J.HasForbiddenModifier( unit )

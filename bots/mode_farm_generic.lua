@@ -367,7 +367,7 @@ function GetDesireHelper()
 	   or (bot:GetLevel() >= 23 and nAlliesCount >= 3)
 	   or GetRoshanDesire() > BOT_MODE_DESIRE_VERYHIGH
 	then
-		local rawNeutrals = bot:GetNearbyNeutralCreeps( bot:GetAttackRange() );
+		local nNeutrals = bot:GetNearbyNeutralCreeps( bot:GetAttackRange() );
 		local nNeutrals = {}
 		for _, u in pairs(rawNeutrals) do
 				if u:GetUnitName() == "npc_dota_watcher" then
@@ -396,7 +396,7 @@ function GetDesireHelper()
 		local vDefendLocation  = GetLaneFrontLocation(GetTeam(), nDefendLane, -600)
 		local nDefendAllies = J.GetAlliesNearLoc(vDefendLocation, 2200)
 
-		local rawNeutrals = bot:GetNearbyNeutralCreeps(Min(bot:GetAttackRange(), 1600))
+		local nNeutrals = bot:GetNearbyNeutralCreeps(Min(bot:GetAttackRange(), 1600))
 		local nNeutrals = {}
 		for _, u in pairs(rawNeutrals) do
 				if u:GetUnitName() == "npc_dota_watcher" then
@@ -665,7 +665,7 @@ function Think()
 				return
 			end
 			-- 没有可反补的 → 打野（如果附近有野）
-			local rawNeutrals = bot:GetNearbyNeutralCreeps(800)
+			local nNeutrals = bot:GetNearbyNeutralCreeps(800)
 			local nNeutrals = {}
 			for _, u in pairs(rawNeutrals) do
 					if u:GetUnitName() == "npc_dota_watcher" then
@@ -698,7 +698,7 @@ function Think()
 		local farmTarget = J.Site.GetFarmLaneTarget(hLaneCreepList);
 		local nSearchRange = bot:GetAttackRange() + 180
 		if nSearchRange > 1600 then nSearchRange = 1600 end
-		local rawNeutrals = bot:GetNearbyNeutralCreeps(nSearchRange);
+		local nNeutrals = bot:GetNearbyNeutralCreeps(nSearchRange);
 		local nNeutrals = {}
 		for _, u in pairs(rawNeutrals) do
 				if u:GetUnitName() == "npc_dota_watcher" then
