@@ -327,7 +327,7 @@ function Think()
         end
 
         -- Anti-idle: atacar neutros próximos (comportamento existente)
-        local nNeutrals = bot:GetNearbyNeutralCreeps(800)
+        local nNeutrals = J.GetSafeNeutralCreeps(bot, 800)
         local bHumanFarmingHere = false
         for _, ally2 in ipairs(GetUnitList(UNIT_LIST_ALLIED_HEROES)) do
                 if J.IsValidHero(ally2) and not ally2:IsBot()

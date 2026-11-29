@@ -6714,5 +6714,20 @@ function J.ShouldChaseForKill(bot, target)
     return false
 end
 
+-- OHA FIX: Retorna neutros ignorando completamente o Watcher (npc_dota_watcher / npc_dota_lantern)
+function J.GetSafeNeutralCreeps(bot, radius)
+    local neutrals = bot:GetNearbyNeutralCreeps(radius)
+    local safeList = {}
+    if neutrals ~= nil then
+        for _, unit in pairs(neutrals) do
+            local name = unit:GetUnitName()
+            if name ~= "npc_dota_watcher" and name ~= "npc_dota_lantern" then
+                table.insert(safeList, unit)
+            end
+        end
+    end
+    return safeList
+end
+
 
 return J
