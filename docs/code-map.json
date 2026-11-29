@@ -12987,7 +12987,7 @@
     "name": "X.LowChanceToRun",
     "params": "",
     "returns": "",
-    "line": 425,
+    "line": 430,
     "exported": false,
     "callers": [
       "bots/mode_retreat_generic.lua"
@@ -12999,7 +12999,7 @@
     "name": "X.GetUnitDesire",
     "params": "nRadius",
     "returns": "",
-    "line": 445,
+    "line": 450,
     "exported": false,
     "callers": [
       "bots/mode_retreat_generic.lua"
@@ -13011,7 +13011,7 @@
     "name": "X.RetreatWhenTowerTargetedDesire",
     "params": "",
     "returns": "",
-    "line": 484,
+    "line": 489,
     "exported": false,
     "callers": [
       "bots/mode_retreat_generic.lua"
@@ -13023,7 +13023,7 @@
     "name": "X.ShouldRun",
     "params": "",
     "returns": "",
-    "line": 515,
+    "line": 520,
     "exported": false,
     "callers": [
       "bots/mode_farm_generic.lua",
@@ -13036,7 +13036,7 @@
     "name": "X.ConsiderCompleteItem",
     "params": "",
     "returns": "",
-    "line": 761,
+    "line": 766,
     "exported": false,
     "callers": [
       "bots/mode_retreat_generic.lua"

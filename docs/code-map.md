@@ -479,11 +479,11 @@
 | `buildContext` | — | — | não | — | 44 |
 | `GetDesire` | — | — | não | bots/--mode_item_generic.lua<br>bots/BotLib/hero_muerta.lua<br>bots/FunLib/aba_special_units.lua<br>bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/FunLib/override_generic/mode_laning_generic.lua | 120 |
 | `GetDesireHelper` | — | — | não | bots/mode_farm_generic.lua<br>bots/mode_outpost_generic.lua<br>bots/mode_roam_generic.lua<br>bots/mode_roshan_generic.lua<br>bots/mode_secret_shop_generic.lua | 151 |
-| `X.LowChanceToRun` | — | — | não | — | 425 |
-| `X.GetUnitDesire` | nRadius | — | não | — | 445 |
-| `X.RetreatWhenTowerTargetedDesire` | — | — | não | — | 484 |
-| `X.ShouldRun` | — | — | não | bots/mode_farm_generic.lua | 515 |
-| `X.ConsiderCompleteItem` | — | — | não | — | 761 |
+| `X.LowChanceToRun` | — | — | não | — | 430 |
+| `X.GetUnitDesire` | nRadius | — | não | — | 450 |
+| `X.RetreatWhenTowerTargetedDesire` | — | — | não | — | 489 |
+| `X.ShouldRun` | — | — | não | bots/mode_farm_generic.lua | 520 |
+| `X.ConsiderCompleteItem` | — | — | não | — | 766 |
 
 ## `bots/mode_retreat_generic_wip.lua`
 

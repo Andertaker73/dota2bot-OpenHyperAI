@@ -151,6 +151,11 @@ end
 function GetDesireHelper()
     botActiveMode = bot:GetActiveMode()
 
+        -- OHA FIX: Recuo de emergência se estiver sob o efeito do Wall of Replica
+    if bot:HasModifier("modifier_dark_seer_wall_of_replica") then
+        return BOT_MODE_DESIRE_ABSOLUTE
+    end
+
     if not bot:IsAlive()
     or bot:HasModifier('modifier_dazzle_nothl_projection_soul_clone')
     or bot:HasModifier('modifier_skeleton_king_reincarnation_scepter_active')
