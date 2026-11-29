@@ -150,6 +150,12 @@ function GetDesireHelper()
 end
 
 function Think()
+    -- OHA FIX: Se há um alvo letal, ignore o modo atual e persiga
+    local target = J.GetProperTarget(bot)
+    if J.ShouldChaseForKill(bot, target) then
+        bot:Action_AttackUnit(target, true)
+        return
+    end
     if J.CanNotUseAction(bot) then return end
 	if J.Utils.IsBotThinkingMeaningfulAction(bot, Customize.ThinkLess, "roam") then return end
 

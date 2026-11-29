@@ -239,6 +239,12 @@ function GetBestHarassTarget(nEnemyList, nRange)
 end
 
 function Think()
+        -- OHA FIX: Se há um alvo letal, ignore o modo atual e persiga
+        local target = J.GetProperTarget(bot)
+        if J.ShouldChaseForKill(bot, target) then
+                bot:Action_AttackUnit(target, true)
+                return
+        end
         -- =====================================================================
         -- ORDEM DE PRIORIDADE DO LANE (após esta mudança):
         --   1. Negar creep aliado (deny)          — do commit f3c52aa

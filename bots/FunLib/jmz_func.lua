@@ -6690,5 +6690,29 @@ function J.GetUltLoc(bot, target, nManaCost, nCastRange, s)
 	return dest
 end
 
+-- OHA FIX: Força a perseguição de alvos com HP baixo se tivermos vantagem
+function J.ShouldChaseForKill(bot, target)
+    if not J.IsValidHero(target) or not J.CanBeAttacked(target) then return false end
+    if not J.IsValidHero(bot) or not bot:IsAlive() then return false end
+
+    local targetHP = target:GetHealth() / target:GetMaxHealth()
+    local botHP = bot:GetHealth() / bot:GetMaxHealth()
+
+    -- Condições para perseguição letal:
+    -- 1. Alvo com menos de 25% de HP
+    -- 2. Bot com mais de 40% de HP (não está em risco iminente)
+    -- 3. Distância menor que 1500 (chance real de alcançar)
+    -- 4. Temos vantagem de força local (opcional, mas recomendado)
+    if targetHP < 0.25 and botHP > 0.40 and GetUnitToUnitDistance(bot, target) < 1500 then
+        -- Verifica se há inimigos próximos que possam virar a luta
+        local enemiesNearTarget = J.GetEnemiesNearLoc(target:GetLocation(), 1200)
+        local alliesNearTarget = J.GetAlliesNearLoc(target:GetLocation(), 1200)
+        if #alliesNearTarget >= #enemiesNearTarget then
+            return true
+        end
+    end
+    return false
+end
+
 
 return J
