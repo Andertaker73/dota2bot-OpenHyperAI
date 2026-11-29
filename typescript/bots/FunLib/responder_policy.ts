@@ -113,14 +113,72 @@ export function GetDesignatedResponders(
     const enemiesNear = jmz.GetEnemiesNearLoc(loc, 1600);
     const enemyHeroCount = enemiesNear.filter(u => jmz.IsValidHero(u)).length;
 
-    // OHA FIX: Ancient sob ataque = TODOS voltam (a menos que estejam vencendo a corrida acima)
+    // OHA FIX: Limita o número de defensores do Ancient, a menos que seja uma emergência real.
     if (threatLevel >= 3) {
-        const all: number[] = [];
-        for (let i = 1; i <= 5; i++) {
-            const m = GetTeamMember(i);
-            if (m && m.IsAlive()) all.push(m.GetPlayerID());
+        const anc = GetAncient(nTeam);
+        if (anc) {
+            const ancHpPct = anc.GetHealth() / anc.GetMaxHealth();
+            const enemiesNear = jmz.GetEnemiesNearLoc(anc.GetLocation(), 1600);
+
+            let enemyHeroCount = 0;
+            let creepCount = 0;
+            for (const u of enemiesNear) {
+                if (jmz.IsValidHero(u)) enemyHeroCount++;
+                else if (u.IsCreep() || u.IsAncientCreep()) creepCount++;
+            }
+
+            // Se o Ancient está em perigo crítico (< 30% HP) ou há 3+ heróis, TODOS defendem.
+            if (ancHpPct < 0.30 || enemyHeroCount >= 3) {
+                const all: number[] = [];
+                for (let i = 1; i <= 5; i++) {
+                    const m = GetTeamMember(i);
+                    if (m && m.IsAlive()) all.push(m.GetPlayerID());
+                }
+                return all;
+            }
+
+            // Caso contrário, apenas 1 ou 2 respondedores são suficientes.
+            let requiredResponders = 1;
+            if (enemyHeroCount >= 2) requiredResponders = 2;
+            else if (creepCount >= 3) requiredResponders = 2; // Mega creeps exigem 2 bots
+
+            // Seleciona os candidatos (mesma lógica de prioridade de posição)
+            type Candidate = { pid: number; pos: number; dist: number; hasTp: boolean };
+            const cands: Candidate[] = [];
+            for (let i = 1; i <= 5; i++) {
+                const m = GetTeamMember(i);
+                if (!m || !m.IsAlive()) continue;
+                const pos = jmz.GetPosition(m);
+                if (pos === 1) continue; // Pos 1 (carry) continua no push se não for crítico
+                const tp = jmz.GetItem2(m, "item_tpscroll");
+                cands.push({
+                    pid: m.GetPlayerID(),
+                    pos,
+                    dist: GetUnitToLocationDistance(m, anc.GetLocation()),
+                    hasTp: jmz.CanCastAbility(tp),
+                });
+            }
+
+            if (cands.length === 0) {
+                const p1 = GetTeamMember(1);
+                return (p1 && p1.IsAlive()) ? [p1.GetPlayerID()] : [];
+            }
+
+            const posOrder = [4, 5, 3, 2]; // Suportes e offlaners têm prioridade na defesa
+            cands.sort((a, b) => {
+                const pa = posOrder.indexOf(a.pos);
+                const pb = posOrder.indexOf(b.pos);
+                if (pa !== pb) return pa - pb;
+                if (a.hasTp !== b.hasTp) return a.hasTp ? -1 : 1;
+                return a.dist - b.dist;
+            });
+
+            const result: number[] = [];
+            for (let i = 0; i < requiredResponders && i < cands.length; i++) {
+                result.push(cands[i].pid);
+            }
+            return result;
         }
-        return all;
     }
 
     // --- Lógica para T3 / Rax (threatLevel === 2) ---

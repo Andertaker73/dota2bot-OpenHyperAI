@@ -176,34 +176,123 @@ function ____exports.GetDesignatedResponders(threatLevel, threatBuilding)
         function(____, u) return jmz.IsValidHero(u) end
     )
     if threatLevel >= 3 then
-        local all = {}
-        do
-            local i = 1
-            while i <= 5 do
-                local m = GetTeamMember(i)
-                if m and m:IsAlive() then
-                    all[#all + 1] = m:GetPlayerID()
+        local anc = GetAncient(nTeam)
+        if anc then
+            local ancHpPct = anc:GetHealth() / anc:GetMaxHealth()
+            local enemiesNear = jmz.GetEnemiesNearLoc(
+                anc:GetLocation(),
+                1600
+            )
+            local enemyHeroCount = 0
+            local creepCount = 0
+            for ____, u in ipairs(enemiesNear) do
+                if jmz.IsValidHero(u) then
+                    enemyHeroCount = enemyHeroCount + 1
+                elseif u:IsCreep() or u:IsAncientCreep() then
+                    creepCount = creepCount + 1
                 end
-                i = i + 1
             end
+            if ancHpPct < 0.3 or enemyHeroCount >= 3 then
+                local all = {}
+                do
+                    local i = 1
+                    while i <= 5 do
+                        local m = GetTeamMember(i)
+                        if m and m:IsAlive() then
+                            all[#all + 1] = m:GetPlayerID()
+                        end
+                        i = i + 1
+                    end
+                end
+                return all
+            end
+            local requiredResponders = 1
+            if enemyHeroCount >= 2 then
+                requiredResponders = 2
+            elseif creepCount >= 3 then
+                requiredResponders = 2
+            end
+            local cands = {}
+            do
+                local i = 1
+                while i <= 5 do
+                    do
+                        local __continue37
+                        repeat
+                            local m = GetTeamMember(i)
+                            if not m or not m:IsAlive() then
+                                __continue37 = true
+                                break
+                            end
+                            local pos = jmz.GetPosition(m)
+                            if pos == 1 then
+                                __continue37 = true
+                                break
+                            end
+                            local tp = jmz.GetItem2(m, "item_tpscroll")
+                            cands[#cands + 1] = {
+                                pid = m:GetPlayerID(),
+                                pos = pos,
+                                dist = GetUnitToLocationDistance(
+                                    m,
+                                    anc:GetLocation()
+                                ),
+                                hasTp = jmz.CanCastAbility(tp)
+                            }
+                            __continue37 = true
+                        until true
+                        if not __continue37 then
+                            break
+                        end
+                    end
+                    i = i + 1
+                end
+            end
+            if #cands == 0 then
+                local p1 = GetTeamMember(1)
+                return p1 and p1:IsAlive() and ({p1:GetPlayerID()}) or ({})
+            end
+            local posOrder = {4, 5, 3, 2}
+            __TS__ArraySort(
+                cands,
+                function(____, a, b)
+                    local pa = __TS__ArrayIndexOf(posOrder, a.pos)
+                    local pb = __TS__ArrayIndexOf(posOrder, b.pos)
+                    if pa ~= pb then
+                        return pa - pb
+                    end
+                    if a.hasTp ~= b.hasTp then
+                        return a.hasTp and -1 or 1
+                    end
+                    return a.dist - b.dist
+                end
+            )
+            local result = {}
+            do
+                local i = 0
+                while i < requiredResponders and i < #cands do
+                    result[#result + 1] = cands[i + 1].pid
+                    i = i + 1
+                end
+            end
+            return result
         end
-        return all
     end
     local cands = {}
     do
         local i = 1
         while i <= 5 do
             do
-                local __continue29
+                local __continue45
                 repeat
                     local m = GetTeamMember(i)
                     if not m or not m:IsAlive() then
-                        __continue29 = true
+                        __continue45 = true
                         break
                     end
                     local pos = jmz.GetPosition(m)
                     if pos == 1 then
-                        __continue29 = true
+                        __continue45 = true
                         break
                     end
                     local tp = jmz.GetItem2(m, "item_tpscroll")
@@ -213,9 +302,9 @@ function ____exports.GetDesignatedResponders(threatLevel, threatBuilding)
                         dist = GetUnitToLocationDistance(m, loc),
                         hasTp = jmz.CanCastAbility(tp)
                     }
-                    __continue29 = true
+                    __continue45 = true
                 until true
-                if not __continue29 then
+                if not __continue45 then
                     break
                 end
             end
