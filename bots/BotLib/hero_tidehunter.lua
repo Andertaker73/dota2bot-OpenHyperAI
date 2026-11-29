@@ -46,13 +46,13 @@ sRoleItemsBuyList['pos_3'] = {
 	"item_soul_ring",
 	"item_phase_boots",
 	"item_vladmir",--
-	"item_consecrated_wraps",--
+	"item_consecrated_wraps",
 	"item_blink",
 	"item_aghanims_shard",
 	"item_shivas_guard",--
 	sLotusHalberd,--
 	"item_ultimate_scepter",
-	"item_refresher",--
+	"item_refresher",
 	"item_overwhelming_blink",--
 	"item_ultimate_scepter_2",
 	"item_moon_shard",
@@ -99,7 +99,7 @@ sRoleItemsBuyList['pos_2'] = {
 	"item_aghanims_shard",
 	"item_ultimate_scepter",
 	"item_assault",--
-	"item_monkey_king_bar",--
+	"item_monkey_king_bar",
 	"item_overwhelming_blink",--
 	"item_ultimate_scepter_2",
 	"item_moon_shard",
@@ -114,14 +114,14 @@ sRoleItemsBuyList['pos_4'] = {
 
     "item_magic_wand",
     "item_arcane_boots",
-    "item_guardian_greaves",--
+    "item_guardian_greaves",
     "item_blink",
     "item_ultimate_scepter",
     "item_aghanims_shard",
     "item_black_king_bar",--
     "item_lotus_orb",--
 	"item_gungir",--
-    "item_wind_waker",--
+    "item_wind_waker",
     "item_overwhelming_blink",--
     "item_ultimate_scepter_2",
     "item_moon_shard",
@@ -141,8 +141,8 @@ sRoleItemsBuyList['pos_5'] = {
     "item_aghanims_shard",
     "item_black_king_bar",--
     "item_lotus_orb",--
-	"item_gungir",--
-    "item_wind_waker",--
+		"item_gungir",--
+    "item_wind_waker",
     "item_overwhelming_blink",--
     "item_ultimate_scepter_2",
     "item_moon_shard",
@@ -244,7 +244,7 @@ function X.SkillsComplement()
 	local aether = J.IsItemAvailable( "item_aether_lens" )
 	if aether ~= nil then aetherRange = 250 end
 
-	
+
 	castRDesire, sMotive = X.ConsiderR()
 	if castRDesire > 0
 	then
@@ -255,7 +255,7 @@ function X.SkillsComplement()
 		bot:ActionQueue_UseAbility( abilityR )
 		return
 	end
-	
+
 
 	castQDesire, castQTarget, sMotive = X.ConsiderQ()
 	if castQDesire > 0
@@ -263,7 +263,7 @@ function X.SkillsComplement()
 		J.SetReportMotive( bDebugMode, sMotive )
 
 		J.SetQueuePtToINT( bot, true )
-		
+
 		if bot:HasScepter()
 		and castQTarget ~= nil
 		then
@@ -360,17 +360,17 @@ function X.ConsiderQ()
 
 	local nSkillLV = abilityQ:GetLevel()
 	local nCastRange = abilityQ:GetCastRange() + aetherRange
-	
+
 	if bot:HasScepter() then nCastRange = 1400 end
-	
+
 	local nRadius = 600
 	local nCastPoint = abilityQ:GetCastPoint()
 	local nManaCost = abilityQ:GetManaCost()
-	
+
 	local nDamage = abilityQ:GetSpecialValueInt( 'gush_damage' )
 	if talent3:IsTrained() then nDamage = nDamage + talent3:GetSpecialValueInt( 'value' ) end
-	
-	local nDamageType = DAMAGE_TYPE_MAGICAL 
+
+	local nDamageType = DAMAGE_TYPE_MAGICAL
 	local nInRangeEnemyList = J.GetAroundEnemyHeroList( nCastRange )
 	local nInBonusEnemyList = J.GetAroundEnemyHeroList( nCastRange + 200 )
 	local hCastTarget = nil
@@ -378,7 +378,7 @@ function X.ConsiderQ()
 
 	--击杀敌人
 	for _, npcEnemy in pairs( nInBonusEnemyList )
-	do 
+	do
 		if J.IsValid( npcEnemy )
 			and J.CanCastOnNonMagicImmune( npcEnemy )
 			and J.CanCastOnTargetAdvanced( npcEnemy )
@@ -388,25 +388,25 @@ function X.ConsiderQ()
 			sCastMotive = 'Q-击杀'..J.Chat.GetNormName( hCastTarget )
 			return BOT_ACTION_DESIRE_HIGH, hCastTarget, sCastMotive
 		end
-	
+
 	end
-	
-	
+
+
 	--打架先手
 	if J.IsGoingOnSomeone( bot )
 	then
 		if J.IsValidHero( botTarget )
 			and J.IsInRange( botTarget, bot, nCastRange )
-			and J.CanCastOnNonMagicImmune( botTarget )			
+			and J.CanCastOnNonMagicImmune( botTarget )
 			and J.CanCastOnTargetAdvanced( botTarget )
-		then			
+		then
 			hCastTarget = botTarget
 			sCastMotive = 'Q-先手'..J.Chat.GetNormName( hCastTarget )
 			return BOT_ACTION_DESIRE_HIGH, hCastTarget, sCastMotive
 		end
 	end
-	
-	
+
+
 	--撤退时保护自己
 	if J.IsRetreating( bot )
 		and bot:WasRecentlyDamagedByAnyHero( 5.0 )
@@ -425,8 +425,8 @@ function X.ConsiderQ()
 			end
 		end
 	end
-	
-	
+
+
 	--对线期间补刀
 	if bot:GetActiveMode() == BOT_MODE_LANING or ( nLV <= 7 and #hAllyList <= 2 )
 	then
@@ -467,8 +467,8 @@ function X.ConsiderQ()
 			end
 		end
 	end
-	
-	
+
+
 	--带线补远程
 	if ( J.IsPushing( bot ) or J.IsDefending( bot ) or J.IsFarming( bot ) )
 		and J.IsAllowedToSpam( bot, nManaCost * 0.32 )
@@ -490,8 +490,8 @@ function X.ConsiderQ()
 			end
 		end
 	end
-	
-	
+
+
 	--打野削护甲
 	if J.IsFarming( bot )
 		and DotaTime() > 6 * 60
@@ -509,8 +509,8 @@ function X.ConsiderQ()
 			return BOT_ACTION_DESIRE_HIGH, hCastTarget, sCastMotive
 	    end
 	end
-	
-	
+
+
 	--辅助打肉山
 	if J.IsDoingRoshan( bot )
 	then
@@ -520,7 +520,7 @@ function X.ConsiderQ()
 			hCastTarget = botTarget
 			sCastMotive = 'Q-肉山'
 			return BOT_ACTION_DESIRE_HIGH, hCastTarget, sCastMotive
-		end	
+		end
 	end
 
 
@@ -538,7 +538,7 @@ function X.ConsiderE()
 
 	local nSkillLV = abilityE:GetLevel()
 	local nRadius = abilityE:GetSpecialValueInt( 'radius' )
-	local nCastRange = nRadius	
+	local nCastRange = nRadius
 	local nCastPoint = abilityE:GetCastPoint()
 	local nManaCost = abilityE:GetManaCost()
 	local nDamage = abilityE:GetSpecialValueInt( 'attack_damage' ) + bot:GetAttackDamage()
@@ -547,11 +547,11 @@ function X.ConsiderE()
 	local nInBonusEnemyList = J.GetAroundEnemyHeroList( nCastRange + 200 )
 	local hCastTarget = nil
 	local sCastMotive = nil
-	
-	
+
+
 	--击杀敌人
 	for _, npcEnemy in pairs( nInRangeEnemyList )
-	do 
+	do
 		if J.IsValid( npcEnemy )
 			and J.CanCastOnMagicImmune( npcEnemy )
 			and J.CanKillTarget( npcEnemy, nDamage, nDamageType )
@@ -560,34 +560,34 @@ function X.ConsiderE()
 			sCastMotive = 'E-击杀'..J.Chat.GetNormName( hCastTarget )
 			return BOT_ACTION_DESIRE_HIGH, sCastMotive
 		end
-	
+
 	end
-		
-	
+
+
 	--打架攻击
 	if J.IsGoingOnSomeone( bot )
 	then
 		if J.IsValidHero( botTarget )
 			and J.IsInRange( botTarget, bot, nRadius - 50 )
-			and J.CanCastOnMagicImmune( botTarget )			
-		then			
+			and J.CanCastOnMagicImmune( botTarget )
+		then
 			hCastTarget = botTarget
 			sCastMotive = 'E-攻击'..J.Chat.GetNormName( hCastTarget )
 			return BOT_ACTION_DESIRE_HIGH, sCastMotive
 		end
 	end
-	
-	
+
+
 	--团战AOE
 	if J.IsInTeamFight( bot, 1000 )
 	then
 		local nAoeCount = 0
 		for _, npcEnemy in pairs( nInRangeEnemyList )
-		do 
+		do
 			if J.IsValidHero( npcEnemy )
 				and J.CanCastOnMagicImmune( npcEnemy )
 			then
-				nAoeCount = nAoeCount + 1	
+				nAoeCount = nAoeCount + 1
 			end
 		end
 
@@ -598,8 +598,8 @@ function X.ConsiderE()
 			return BOT_ACTION_DESIRE_HIGH, sCastMotive
 		end
 	end
-	
-	
+
+
 	--撤退时保护自己
 	if J.IsRetreating( bot )
 	then
@@ -617,8 +617,8 @@ function X.ConsiderE()
 			end
 		end
 	end
-	
-	
+
+
 	--对线期间消耗收兵
 	if J.IsLaning( bot )
 	then
@@ -633,7 +633,7 @@ function X.ConsiderE()
 			then
 				local lastHitDamage = nDamage
 				if J.IsItemAvailable( "item_quelling_blade" ) then lastHitDamage = lastHitDamage + 12 end
-				
+
 				if J.WillKillTarget( creep, lastHitDamage, nDamageType, nCastPoint )
 				then
 					if J.IsKeyWordUnit( 'ranged', creep )
@@ -664,11 +664,11 @@ function X.ConsiderE()
 			and #nInRangeEnemyList >= 1
 			and nMP > 0.6
 		then
-			return BOT_ACTION_DESIRE_HIGH, 'E消耗'	
+			return BOT_ACTION_DESIRE_HIGH, 'E消耗'
 		end
 	end
-	
-	
+
+
 	--带线AOE
 	if ( J.IsPushing( bot ) or J.IsDefending( bot ) or J.IsFarming( bot ) )
 		and J.IsAllowedToSpam( bot, nManaCost * 0.32 )
@@ -678,15 +678,15 @@ function X.ConsiderE()
 		if ( #laneCreepList >= 3 or ( #laneCreepList >= 2 and nMP > 0.82 ) )
 			and not laneCreepList[1]:HasModifier( "modifier_fountain_glyph" )
 		then
-			
+
 			hCastTarget = creep
 			sCastMotive = 'E-带线AOE'..(#laneCreepList)
 			return BOT_ACTION_DESIRE_HIGH, sCastMotive
 		end
 	end
-	
-	
-	
+
+
+
 	--打野AOE
 	if J.IsFarming( bot )
 		and DotaTime() > 6 * 60
@@ -727,48 +727,48 @@ function X.ConsiderR()
 	local nInBonusEnemyList = J.GetAroundEnemyHeroList( nCastRange - 260 )
 	local hCastTarget = nil
 	local sCastMotive = nil
-	
-	
+
+
 	--打断敌人施法
 	for _, npcEnemy in pairs( nInRangeEnemyList )
-	do 
+	do
 		if npcEnemy:IsChanneling()
 			and not npcEnemy:IsMagicImmune()
 		then
 			hCastTarget = npcEnemy
 			sCastMotive = 'R-打断'..J.Chat.GetNormName( hCastTarget )
-			return BOT_ACTION_DESIRE_HIGH, sCastMotive		
+			return BOT_ACTION_DESIRE_HIGH, sCastMotive
 		end
 	end
-	
-	
+
+
 	--打架时先手
 	if J.IsGoingOnSomeone( bot )
 	then
 		if J.IsValidHero( botTarget )
 			and J.IsInRange( botTarget, bot, 600 )
-			and J.CanCastOnNonMagicImmune( botTarget )			
+			and J.CanCastOnNonMagicImmune( botTarget )
 			and not J.IsDisabled( botTarget )
-		then			
+		then
 			hCastTarget = botTarget
 			sCastMotive = 'R-先手'..J.Chat.GetNormName( hCastTarget )
 			return BOT_ACTION_DESIRE_HIGH, sCastMotive
 		end
 	end
-	
-	
-	
+
+
+
 	--团战AOE
 	if J.IsInTeamFight( bot, 1200 )
 	then
 		local nAoeCount = 0
 		for _, npcEnemy in pairs( nInRangeEnemyList )
-		do 
+		do
 			if J.IsValidHero( npcEnemy )
 				and J.CanCastOnNonMagicImmune( npcEnemy )
 				and not J.IsDisabled( npcEnemy )
 			then
-				nAoeCount = nAoeCount + 1	
+				nAoeCount = nAoeCount + 1
 			end
 		end
 
@@ -780,8 +780,8 @@ function X.ConsiderR()
 		end
 	end
 
-	
-	
+
+
 	--撤退时保护队友
 	if J.IsRetreating( bot )
 		and #nInBonusEnemyList >= 1
@@ -789,7 +789,7 @@ function X.ConsiderR()
 	then
 		local nAoeCount = 0
 		for _, npcEnemy in pairs( nInBonusEnemyList )
-		do 
+		do
 			if J.IsValidHero( npcEnemy )
 				and J.IsInRange( bot, npcEnemy, 450 )
 				and J.CanCastOnNonMagicImmune( npcEnemy )
@@ -805,7 +805,7 @@ function X.ConsiderR()
 			hCastTarget = botTarget
 			sCastMotive = 'R-撤退AOE'..nAoeCount
 			return BOT_ACTION_DESIRE_HIGH, sCastMotive
-		end		
+		end
 	end
 
 	return BOT_ACTION_DESIRE_NONE

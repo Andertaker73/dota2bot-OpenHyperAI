@@ -84,7 +84,7 @@ sRoleItemsBuyList['pos_4'] = {
 	"item_hand_of_midas",
 	"item_mekansm",
 	"item_glimmer_cape",--
-	"item_guardian_greaves",--
+	"item_guardian_greaves",
     "item_blink",
     "item_echo_sabre",
     "item_black_king_bar",--
@@ -102,7 +102,7 @@ sRoleItemsBuyList['pos_5'] = {
 	"item_hand_of_midas",
 	"item_mekansm",
 	"item_glimmer_cape",--
-	"item_pipe",--
+	"item_pipe",
     "item_blink",
     "item_echo_sabre",
     "item_black_king_bar",--
