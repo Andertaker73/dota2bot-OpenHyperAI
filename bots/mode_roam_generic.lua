@@ -1087,21 +1087,16 @@ function CheckLaneToGank(botPosition)
 				local bIsOwnLane = (lane[1] == bot:GetAssignedLane())
 
 				if not bTooFar and not bIsOwnLane then
-					-- Better gank conditions: enemy is pushed forward (closer to our tower)
-					-- AND we have at least 1 ally there to help
-					local bEnemyOverextended = laneFrontToT1Dist < 2500
-					local bAllyPresent = #nInRangeAlly >= 1
+					-- OHA FIX: Trava de segurança contra ganks suicidas.
+					-- Se o inimigo for muito mais numeroso e não formos mais fortes, pular esta lane.
+					local bTooManyEnemies = (enemyCountInLane > #nInRangeAlly + 1)
+					local bWeAreStronger = J.WeAreStronger(bot, 1200) -- avalia força na área do gank
 
-					if bEnemyOverextended and bAllyPresent then
+					if bTooManyEnemies and not bWeAreStronger then
+									-- Pula para a próxima lane (não faz nada aqui)
+					else
+						-- Lógica original de avaliação de gank
 						local desire = RemapValClamped(botDistToLane, 4000, 600, BOT_ACTION_DESIRE_MODERATE, BOT_ACTION_DESIRE_HIGH)
-
-						-- OHA FIX: Bônus de surpresa (Fog of War ou Invisibilidade)
-						local isHidden = not bot:CanBeSeen() or J.Utils.IsTruelyInvisible(bot)
-						if isHidden then
-										desire = desire + 0.3
-						end
-
-						-- Bonus desire if enemy is outnumbered
 						if enemyCountInLane <= #nInRangeAlly then
 										desire = desire + 0.1
 						end

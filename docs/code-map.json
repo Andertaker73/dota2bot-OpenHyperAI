@@ -13371,7 +13371,7 @@
     "name": "HasSufficientMana",
     "params": "nMana",
     "returns": "",
-    "line": 1127,
+    "line": 1122,
     "exported": false,
     "callers": [
       "bots/mode_roam_generic.lua"
@@ -13383,7 +13383,7 @@
     "name": "GetGateNearLane",
     "params": "laneLoc",
     "returns": "",
-    "line": 1131,
+    "line": 1126,
     "exported": false,
     "callers": [
       "bots/mode_roam_generic.lua"
@@ -13395,7 +13395,7 @@
     "name": "TinkerWaitInBaseAndHeal",
     "params": "",
     "returns": "",
-    "line": 1146,
+    "line": 1141,
     "exported": false,
     "callers": [
       "bots/mode_roam_generic.lua"
@@ -13407,7 +13407,7 @@
     "name": "GetMortimerKissesTarget",
     "params": "",
     "returns": "",
-    "line": 1157,
+    "line": 1152,
     "exported": false,
     "callers": [
       "bots/mode_roam_generic.lua"
@@ -13419,7 +13419,7 @@
     "name": "ConsiderUseTango",
     "params": "",
     "returns": "",
-    "line": 1194,
+    "line": 1189,
     "exported": false,
     "callers": [
       "bots/mode_roam_generic.lua"
@@ -13431,7 +13431,7 @@
     "name": "ConsiderWaitInBaseToHeal",
     "params": "",
     "returns": "",
-    "line": 1230,
+    "line": 1225,
     "exported": false,
     "callers": [
       "bots/mode_roam_generic.lua"
@@ -13443,7 +13443,7 @@
     "name": "ConsiderHeroMoveOutsideFountain",
     "params": "",
     "returns": "",
-    "line": 1272,
+    "line": 1267,
     "exported": false,
     "callers": [
       "bots/mode_roam_generic.lua"
@@ -13455,7 +13455,7 @@
     "name": "CanBeAffectedByChainFrost",
     "params": "",
     "returns": "",
-    "line": 1304,
+    "line": 1299,
     "exported": false,
     "callers": [
       "bots/mode_roam_generic.lua"
@@ -13467,7 +13467,7 @@
     "name": "ConsiderGeneralRoamingInConditions",
     "params": "",
     "returns": "",
-    "line": 1319,
+    "line": 1314,
     "exported": false,
     "callers": [
       "bots/mode_roam_generic.lua"
@@ -13479,7 +13479,7 @@
     "name": "GetTargetEnemy",
     "params": "unitName",
     "returns": "",
-    "line": 1601,
+    "line": 1596,
     "exported": false,
     "callers": [
       "bots/mode_roam_generic.lua"
@@ -13491,7 +13491,7 @@
     "name": "CheckHighPriorityChannelAbility",
     "params": "abilityName",
     "returns": "",
-    "line": 1622,
+    "line": 1617,
     "exported": false,
     "callers": [
       "bots/mode_roam_generic.lua"
@@ -13503,7 +13503,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1630,
+    "line": 1625,
     "exported": false,
     "callers": []
   },
@@ -13513,7 +13513,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1634,
+    "line": 1629,
     "exported": false,
     "callers": []
   },
@@ -13523,7 +13523,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1638,
+    "line": 1633,
     "exported": false,
     "callers": []
   },
@@ -13533,7 +13533,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1642,
+    "line": 1637,
     "exported": false,
     "callers": []
   },
@@ -13543,7 +13543,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1646,
+    "line": 1641,
     "exported": false,
     "callers": []
   },
@@ -13553,7 +13553,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1650,
+    "line": 1645,
     "exported": false,
     "callers": []
   },
@@ -13563,7 +13563,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1660,
+    "line": 1655,
     "exported": false,
     "callers": []
   },
@@ -13573,7 +13573,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1672,
+    "line": 1667,
     "exported": false,
     "callers": []
   },
@@ -13583,7 +13583,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1676,
+    "line": 1671,
     "exported": false,
     "callers": []
   },
@@ -13593,7 +13593,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1703,
+    "line": 1698,
     "exported": false,
     "callers": []
   },
@@ -13603,7 +13603,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1715,
+    "line": 1710,
     "exported": false,
     "callers": []
   },
@@ -13613,7 +13613,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1719,
+    "line": 1714,
     "exported": false,
     "callers": []
   },
@@ -13623,7 +13623,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1727,
+    "line": 1722,
     "exported": false,
     "callers": []
   },
@@ -13633,7 +13633,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1731,
+    "line": 1726,
     "exported": false,
     "callers": []
   },
@@ -13643,7 +13643,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1753,
+    "line": 1748,
     "exported": false,
     "callers": []
   },
@@ -13653,7 +13653,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1768,
+    "line": 1763,
     "exported": false,
     "callers": []
   },
@@ -13663,7 +13663,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1780,
+    "line": 1775,
     "exported": false,
     "callers": []
   },
@@ -13673,7 +13673,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1799,
+    "line": 1794,
     "exported": false,
     "callers": []
   },
@@ -13683,7 +13683,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1810,
+    "line": 1805,
     "exported": false,
     "callers": []
   },
@@ -13693,7 +13693,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1821,
+    "line": 1816,
     "exported": false,
     "callers": []
   },
@@ -13703,7 +13703,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1832,
+    "line": 1827,
     "exported": false,
     "callers": []
   },
@@ -13713,7 +13713,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1843,
+    "line": 1838,
     "exported": false,
     "callers": []
   },
@@ -13723,7 +13723,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1846,
+    "line": 1841,
     "exported": false,
     "callers": []
   },
@@ -13733,7 +13733,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1856,
+    "line": 1851,
     "exported": false,
     "callers": []
   },
@@ -13743,7 +13743,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1867,
+    "line": 1862,
     "exported": false,
     "callers": []
   },
@@ -13753,7 +13753,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1904,
+    "line": 1899,
     "exported": false,
     "callers": []
   },
@@ -13763,7 +13763,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1939,
+    "line": 1934,
     "exported": false,
     "callers": []
   },
@@ -13773,7 +13773,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1955,
+    "line": 1950,
     "exported": false,
     "callers": []
   },
@@ -13783,7 +13783,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1967,
+    "line": 1962,
     "exported": false,
     "callers": []
   },
@@ -13793,7 +13793,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1979,
+    "line": 1974,
     "exported": false,
     "callers": []
   },
@@ -13803,7 +13803,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1995,
+    "line": 1990,
     "exported": false,
     "callers": []
   },
@@ -13813,7 +13813,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 2008,
+    "line": 2003,
     "exported": false,
     "callers": []
   },
@@ -13823,7 +13823,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 2020,
+    "line": 2015,
     "exported": false,
     "callers": []
   },
