@@ -60,6 +60,12 @@ end
 -- Think (reference structure with local additions)
 --------------------------------------------------------------------
 function X.Think()
+		-- OHA FIX: Kill Securement Override
+	local properTarget = J.GetProperTarget(bot)
+	if J.ShouldChaseForKill(bot, properTarget) then
+					bot:Action_AttackUnit(properTarget, true)
+					return
+	end
 	if not bot:IsAlive() or J.CanNotUseAction(bot) or bot:IsUsingAbility() or bot:IsChanneling() or bot:IsDisarmed() then return end
 
 	local botAttackRange = bot:GetAttackRange()

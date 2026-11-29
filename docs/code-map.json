@@ -1479,6 +1479,7 @@
       "bots/FunLib/minion_lib/familiars.lua",
       "bots/FunLib/minion_lib/minion_with_skill.lua",
       "bots/FunLib/minion_lib/primal_split.lua",
+      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/FunLib/rubick_hero/abaddon.lua",
       "bots/FunLib/rubick_hero/abyssal_underlord.lua",
       "bots/FunLib/rubick_hero/alchemist.lua",
@@ -11191,6 +11192,7 @@
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
+      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_farm_generic.lua",
       "bots/mode_laning_generic.lua",
       "bots/mode_roam_generic.lua"
