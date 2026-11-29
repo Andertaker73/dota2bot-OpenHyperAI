@@ -276,8 +276,10 @@ function GetDesireHelper()
             return RemapValClamped(botHP, 0.9, 0.5, BOT_MODE_DESIRE_HIGH, BOT_MODE_DESIRE_ABSOLUTE)
         end
 
-        if (#nEnemyHeroes > #nAllyHeroes) and not bWeAreStronger and not J.CanBeAttacked(hTeamAncient)
-        then
+        -- OHA FIX: Recuo de emergência quando o HP está baixo e há desvantagem numérica,
+        -- independentemente de WeAreStronger (que pode estar superestimando a força).
+        local bEmergencyRetreat = (botHP < 0.40 and #nEnemyHeroes > #nAllyHeroes)
+        if bEmergencyRetreat or ((#nEnemyHeroes > #nAllyHeroes) and not bWeAreStronger and not J.CanBeAttacked(hTeamAncient)) then
             return RemapValClamped(botHP, 0.9, 0.5, BOT_MODE_DESIRE_HIGH, BOT_MODE_DESIRE_HIGH)
         end
     end
