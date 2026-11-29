@@ -562,6 +562,12 @@ function OnEnd()
 end
 
 function Think()
+	-- OHA FIX: Se há um alvo letal, ignore o modo atual e persiga
+	local properTarget = J.GetProperTarget(bot)
+	if J.ShouldChaseForKill(bot, properTarget) then
+					bot:Action_AttackUnit(properTarget, true)
+					return
+	end
 	if J.CanNotUseAction(bot) then return end
 	if J.Utils.IsBotThinkingMeaningfulAction(bot, Customize.ThinkLess, "farm") then return end
 	sec = math.floor(DotaTime()) % 60

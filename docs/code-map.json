@@ -11191,6 +11191,7 @@
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
+      "bots/mode_farm_generic.lua",
       "bots/mode_laning_generic.lua",
       "bots/mode_roam_generic.lua"
     ]
@@ -12210,7 +12211,7 @@
     "name": "X.IsNearLaneFront",
     "params": "bot",
     "returns": "",
-    "line": 908,
+    "line": 914,
     "exported": false,
     "callers": [
       "bots/BotLib/hero_skeleton_king.lua",
@@ -12223,7 +12224,7 @@
     "name": "X.IsUnitAroundLocation",
     "params": "vLoc, nRadius",
     "returns": "",
-    "line": 922,
+    "line": 928,
     "exported": false,
     "callers": [
       "bots/mode_farm_generic.lua",
@@ -12236,7 +12237,7 @@
     "name": "X.CouldBlade",
     "params": "bot, nLocation",
     "returns": "",
-    "line": 937,
+    "line": 943,
     "exported": false,
     "callers": [
       "bots/mode_farm_generic.lua"
@@ -12248,7 +12249,7 @@
     "name": "X.CouldBlink",
     "params": "bot, nLocation",
     "returns": "",
-    "line": 970,
+    "line": 976,
     "exported": false,
     "callers": [
       "bots/mode_farm_generic.lua",
@@ -12261,7 +12262,7 @@
     "name": "X.IsLocCanBeSeen",
     "params": "vLoc",
     "returns": "",
-    "line": 1041,
+    "line": 1047,
     "exported": false,
     "callers": [
       "bots/mode_farm_generic.lua"
@@ -12273,7 +12274,7 @@
     "name": "PickOneAnnouncer",
     "params": "",
     "returns": "",
-    "line": 1058,
+    "line": 1064,
     "exported": false,
     "callers": [
       "bots/mode_farm_generic.lua",
@@ -12286,7 +12287,7 @@
     "name": "AnnounceMessages",
     "params": "",
     "returns": "",
-    "line": 1070,
+    "line": 1076,
     "exported": false,
     "callers": [
       "bots/mode_farm_generic.lua",
@@ -12299,7 +12300,7 @@
     "name": "X.ShouldRun",
     "params": "bot",
     "returns": "",
-    "line": 1114,
+    "line": 1120,
     "exported": false,
     "callers": [
       "bots/mode_farm_generic.lua",
@@ -12312,7 +12313,7 @@
     "name": "X.IsThereT3Detroyed",
     "params": "",
     "returns": "",
-    "line": 1375,
+    "line": 1381,
     "exported": false,
     "callers": [
       "bots/mode_farm_generic.lua"
