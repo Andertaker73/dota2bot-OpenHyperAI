@@ -1422,50 +1422,43 @@ function ____exports.DefendThink(bot, lane)
             local threatBld = unpack(____exports.GetFurthestBuildingOnLane(lane))
             threatAnchor = IsValidBuildingTarget(threatBld) and threatBld:GetLocation() or GetLaneFrontLocation(nTeam, lane, 0)
         end
-        local liveEnemies = bot:GetNearbyHeroes(1600, true, BotMode.None)
-        for ____, e in ipairs(liveEnemies) do
-            do
-                local __continue217
-                repeat
-                    if not jmz.IsValidHero(e) or jmz.IsSuspiciousIllusion(e) then
-                        __continue217 = true
+        local localAllies = jmz.GetAlliesNearLoc(
+            bot:GetLocation(),
+            1600
+        )
+        local localEnemies = jmz.GetEnemiesNearLoc(
+            bot:GetLocation(),
+            1600
+        )
+        if #localAllies >= #localEnemies or jmz.WeAreStronger(bot, 1600) then
+            local liveEnemies = bot:GetNearbyHeroes(1600, true, BotMode.None)
+            for ____, e in ipairs(liveEnemies) do
+                do
+                    local __continue218
+                    repeat
+                        if not jmz.IsValidHero(e) or jmz.IsSuspiciousIllusion(e) then
+                            __continue218 = true
+                            break
+                        end
+                        bot:SetTarget(e)
+                        if jmz.IsInRange(
+                            bot,
+                            e,
+                            bot:GetAttackRange() + 250
+                        ) then
+                            bot:Action_AttackUnit(e, true)
+                            return
+                        end
+                        if GetUnitToUnitDistance(bot, e) < 1200 then
+                            bot:Action_MoveToLocation(e:GetLocation())
+                            return
+                        end
+                        __continue218 = true
+                    until true
+                    if not __continue218 then
                         break
                     end
-                    if jmz.IsInRange(
-                        bot,
-                        e,
-                        bot:GetAttackRange() + 250
-                    ) then
-                        bot:Action_AttackUnit(e, true)
-                        return
-                    end
-                    bot:Action_MoveToLocation(e:GetLocation())
-                    return
-                until true
-                if not __continue217 then
-                    break
                 end
-            end
-        end
-        if ancUnderAttack and anc then
-            local enemiesNearAncient = jmz.GetEnemiesNearLoc(
-                anc:GetLocation(),
-                1200
-            )
-            local bestCreep = nil
-            local minDist = 99999
-            for ____, c in ipairs(enemiesNearAncient) do
-                if jmz.IsValid(c) and jmz.CanBeAttacked(c) and (c:IsCreep() or c:IsAncientCreep()) then
-                    local d = GetUnitToUnitDistance(anc, c)
-                    if d < minDist then
-                        minDist = d
-                        bestCreep = c
-                    end
-                end
-            end
-            if bestCreep then
-                bot:Action_AttackUnit(bestCreep, true)
-                return
             end
         end
         local seenEnemies = jmz.GetLastSeenEnemiesNearLoc(threatAnchor, 1600)

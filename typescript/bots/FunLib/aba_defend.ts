@@ -895,10 +895,8 @@ export function DefendThink(bot: Unit, lane: Lane) {
     // ---- Defesa ativa da base ----
     if (inBaseThreatNow) {
         const anc = GetAncient(nTeam);
-        // OHA FIX: Verifica se o Ancient está sob ataque
         const ancUnderAttack = anc && anc.GetHealth() < anc.GetMaxHealth();
 
-        // OHA FIX: A âncora é o Ancient se ele estiver atacado. Senão, é a construção da lane.
         let threatAnchor;
         if (ancUnderAttack && anc) {
             threatAnchor = anc.GetLocation();
@@ -907,39 +905,32 @@ export function DefendThink(bot: Unit, lane: Lane) {
             threatAnchor = IsValidBuildingTarget(threatBld) ? threatBld.GetLocation() : GetLaneFrontLocation(nTeam, lane, 0);
         }
 
-        // 1) Inimigos VIVOS e visíveis: engajar diretamente
-        const liveEnemies = bot.GetNearbyHeroes(1600, true, BotMode.None);
-        for (const e of liveEnemies) {
-            if (!jmz.IsValidHero(e) || jmz.IsSuspiciousIllusion(e)) continue;
-            if (jmz.IsInRange(bot, e, bot.GetAttackRange() + 250)) {
-                bot.Action_AttackUnit(e, true);
-                return;
-            }
-            bot.Action_MoveToLocation(e.GetLocation());
-            return;
-        }
+        // OHA FIX: Agressão Defensiva (Coordenação de Reforço)
+        // Se temos mais aliados que inimigos por perto, ou se somos mais fortes, engajamos letalmente.
+        const localAllies = jmz.GetAlliesNearLoc(bot.GetLocation(), 1600);
+        const localEnemies = jmz.GetEnemiesNearLoc(bot.GetLocation(), 1600);
 
-        // OHA FIX: Se o Ancient está sob ataque de creeps, atacar ativamente os creeps
-        if (ancUnderAttack && anc) {
-            const enemiesNearAncient = jmz.GetEnemiesNearLoc(anc.GetLocation(), 1200);
-            let bestCreep: Unit | null = null;
-            let minDist = 99999;
-            for (const c of enemiesNearAncient) {
-                if (jmz.IsValid(c) && jmz.CanBeAttacked(c) && (c.IsCreep() || c.IsAncientCreep())) {
-                    const d = GetUnitToUnitDistance(anc, c);
-                    if (d < minDist) {
-                        minDist = d;
-                        bestCreep = c;
-                    }
+        if (localAllies.length >= localEnemies.length || jmz.WeAreStronger(bot, 1600)) {
+            const liveEnemies = bot.GetNearbyHeroes(1600, true, BotMode.None);
+            for (const e of liveEnemies) {
+                if (!jmz.IsValidHero(e) || jmz.IsSuspiciousIllusion(e)) continue;
+
+                // Seta o alvo explicitamente para as SkillsComplement (ex: Blink do Axe) agirem
+                bot.SetTarget(e);
+
+                if (jmz.IsInRange(bot, e, bot.GetAttackRange() + 250)) {
+                    bot.Action_AttackUnit(e, true);
+                    return;
+                }
+                // Se estiver a até 1200 de distância, avança para cima (permite a iniciação)
+                if (GetUnitToUnitDistance(bot, e) < 1200) {
+                    bot.Action_MoveToLocation(e.GetLocation());
+                    return;
                 }
             }
-            if (bestCreep) {
-                bot.Action_AttackUnit(bestCreep, true);
-                return;
-            }
         }
 
-        // 2) Sem herói vivo visível: usar last-seen
+        // 2) Sem herói vivo visível ou sem vantagem: usar last-seen
         const seenEnemies = jmz.GetLastSeenEnemiesNearLoc(threatAnchor, 1600);
         if (seenEnemies.length > 0) {
             bot.Action_MoveToLocation(add(threatAnchor, jmz.RandomForwardVector(200)));

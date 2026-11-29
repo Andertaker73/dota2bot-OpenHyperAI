@@ -511,50 +511,50 @@
 | `OnEnd` | — | — | não | bots/FunLib/aba_defend.lua<br>bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/FunLib/override_generic/mode_laning_generic.lua<br>bots/mode_assemble_generic.lua<br>bots/mode_attack_generic.lua | 1010 |
 | `IsInHealthyState` | — | — | não | — | 1018 |
 | `CheckLaneToGank` | botPosition | — | não | — | 1022 |
-| `HasSufficientMana` | nMana | — | não | — | 1114 |
-| `GetGateNearLane` | laneLoc | — | não | — | 1118 |
-| `TinkerWaitInBaseAndHeal` | — | — | não | — | 1133 |
-| `GetMortimerKissesTarget` | — | — | não | — | 1144 |
-| `ConsiderUseTango` | — | — | não | — | 1181 |
-| `ConsiderWaitInBaseToHeal` | — | — | não | — | 1217 |
-| `ConsiderHeroMoveOutsideFountain` | — | — | não | — | 1259 |
-| `CanBeAffectedByChainFrost` | — | — | não | — | 1291 |
-| `ConsiderGeneralRoamingInConditions` | — | — | não | — | 1306 |
-| `GetTargetEnemy` | unitName | — | não | — | 1588 |
-| `CheckHighPriorityChannelAbility` | abilityName | — | não | — | 1609 |
-| `<anon>` | — | — | não | — | 1617 |
-| `<anon>` | — | — | não | — | 1621 |
-| `<anon>` | — | — | não | — | 1625 |
-| `<anon>` | — | — | não | — | 1629 |
-| `<anon>` | — | — | não | — | 1633 |
-| `<anon>` | — | — | não | — | 1637 |
-| `<anon>` | — | — | não | — | 1647 |
-| `<anon>` | — | — | não | — | 1659 |
-| `<anon>` | — | — | não | — | 1663 |
-| `<anon>` | — | — | não | — | 1690 |
-| `<anon>` | — | — | não | — | 1702 |
-| `<anon>` | — | — | não | — | 1706 |
-| `<anon>` | — | — | não | — | 1714 |
-| `<anon>` | — | — | não | — | 1718 |
-| `<anon>` | — | — | não | — | 1740 |
-| `<anon>` | — | — | não | — | 1755 |
-| `<anon>` | — | — | não | — | 1767 |
-| `<anon>` | — | — | não | — | 1786 |
-| `<anon>` | — | — | não | — | 1797 |
-| `<anon>` | — | — | não | — | 1808 |
-| `<anon>` | — | — | não | — | 1819 |
-| `<anon>` | — | — | não | — | 1830 |
-| `<anon>` | — | — | não | — | 1833 |
-| `<anon>` | — | — | não | — | 1843 |
-| `<anon>` | — | — | não | — | 1854 |
-| `<anon>` | — | — | não | — | 1891 |
-| `<anon>` | — | — | não | — | 1926 |
-| `<anon>` | — | — | não | — | 1942 |
-| `<anon>` | — | — | não | — | 1954 |
-| `<anon>` | — | — | não | — | 1966 |
-| `<anon>` | — | — | não | — | 1982 |
-| `<anon>` | — | — | não | — | 1995 |
-| `<anon>` | — | — | não | — | 2007 |
+| `HasSufficientMana` | nMana | — | não | — | 1121 |
+| `GetGateNearLane` | laneLoc | — | não | — | 1125 |
+| `TinkerWaitInBaseAndHeal` | — | — | não | — | 1140 |
+| `GetMortimerKissesTarget` | — | — | não | — | 1151 |
+| `ConsiderUseTango` | — | — | não | — | 1188 |
+| `ConsiderWaitInBaseToHeal` | — | — | não | — | 1224 |
+| `ConsiderHeroMoveOutsideFountain` | — | — | não | — | 1266 |
+| `CanBeAffectedByChainFrost` | — | — | não | — | 1298 |
+| `ConsiderGeneralRoamingInConditions` | — | — | não | — | 1313 |
+| `GetTargetEnemy` | unitName | — | não | — | 1595 |
+| `CheckHighPriorityChannelAbility` | abilityName | — | não | — | 1616 |
+| `<anon>` | — | — | não | — | 1624 |
+| `<anon>` | — | — | não | — | 1628 |
+| `<anon>` | — | — | não | — | 1632 |
+| `<anon>` | — | — | não | — | 1636 |
+| `<anon>` | — | — | não | — | 1640 |
+| `<anon>` | — | — | não | — | 1644 |
+| `<anon>` | — | — | não | — | 1654 |
+| `<anon>` | — | — | não | — | 1666 |
+| `<anon>` | — | — | não | — | 1670 |
+| `<anon>` | — | — | não | — | 1697 |
+| `<anon>` | — | — | não | — | 1709 |
+| `<anon>` | — | — | não | — | 1713 |
+| `<anon>` | — | — | não | — | 1721 |
+| `<anon>` | — | — | não | — | 1725 |
+| `<anon>` | — | — | não | — | 1747 |
+| `<anon>` | — | — | não | — | 1762 |
+| `<anon>` | — | — | não | — | 1774 |
+| `<anon>` | — | — | não | — | 1793 |
+| `<anon>` | — | — | não | — | 1804 |
+| `<anon>` | — | — | não | — | 1815 |
+| `<anon>` | — | — | não | — | 1826 |
+| `<anon>` | — | — | não | — | 1837 |
+| `<anon>` | — | — | não | — | 1840 |
+| `<anon>` | — | — | não | — | 1850 |
+| `<anon>` | — | — | não | — | 1861 |
+| `<anon>` | — | — | não | — | 1898 |
+| `<anon>` | — | — | não | — | 1933 |
+| `<anon>` | — | — | não | — | 1949 |
+| `<anon>` | — | — | não | — | 1961 |
+| `<anon>` | — | — | não | — | 1973 |
+| `<anon>` | — | — | não | — | 1989 |
+| `<anon>` | — | — | não | — | 2002 |
+| `<anon>` | — | — | não | — | 2014 |
 
 ## `bots/mode_roshan_generic.lua`
 
@@ -711,7 +711,7 @@
 | `GetDefendDesire` | bot: Unit, lane: Lane | BotModeDesire | sim | bots/FunLib/aba_defend.lua<br>bots/mode_defend_tower_bot_generic.lua<br>bots/mode_defend_tower_mid_generic.lua<br>bots/mode_defend_tower_top_generic.lua | 505 |
 | `GetDefendDesireHelper` | bot: Unit, lane: Lane | BotModeDesire | sim | bots/FunLib/aba_defend.lua | 532 |
 | `DefendThink` | bot: Unit, lane: Lane | void | sim | bots/FunLib/aba_defend.lua<br>bots/mode_defend_tower_bot_generic.lua<br>bots/mode_defend_tower_mid_generic.lua<br>bots/mode_defend_tower_top_generic.lua | 814 |
-| `OnEnd` | — | void | sim | bots/FunLib/aba_defend.lua<br>bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/FunLib/override_generic/mode_laning_generic.lua<br>bots/mode_assemble_generic.lua<br>bots/mode_attack_generic.lua | 1053 |
+| `OnEnd` | — | void | sim | bots/FunLib/aba_defend.lua<br>bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/FunLib/override_generic/mode_laning_generic.lua<br>bots/mode_assemble_generic.lua<br>bots/mode_attack_generic.lua | 1044 |
 
 ## `typescript/bots/FunLib/aba_push.ts`
 

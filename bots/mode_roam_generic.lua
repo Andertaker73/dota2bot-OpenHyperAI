@@ -1088,13 +1088,20 @@ function CheckLaneToGank(botPosition)
 
 					if bEnemyOverextended and bAllyPresent then
 						local desire = RemapValClamped(botDistToLane, 4000, 600, BOT_ACTION_DESIRE_MODERATE, BOT_ACTION_DESIRE_HIGH)
+
+						-- OHA FIX: Bônus de surpresa (Fog of War ou Invisibilidade)
+						local isHidden = not bot:CanBeSeen() or J.Utils.IsTruelyInvisible(bot)
+						if isHidden then
+										desire = desire + 0.3
+						end
+
 						-- Bonus desire if enemy is outnumbered
 						if enemyCountInLane <= #nInRangeAlly then
-							desire = desire + 0.1
+										desire = desire + 0.1
 						end
 						if desire > bestDesire then
-							bestDesire = desire
-							bestLane = lane[1]
+										bestDesire = desire
+										bestLane = lane[1]
 						end
 					end
 				end
