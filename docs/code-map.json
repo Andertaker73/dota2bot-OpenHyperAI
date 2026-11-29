@@ -12138,7 +12138,7 @@
     "name": "OnStart",
     "params": "",
     "returns": "",
-    "line": 551,
+    "line": 528,
     "exported": false,
     "callers": [
       "bots/FunLib/override_generic/mode_attack_generic.lua",
@@ -12157,7 +12157,7 @@
     "name": "OnEnd",
     "params": "",
     "returns": "",
-    "line": 555,
+    "line": 532,
     "exported": false,
     "callers": [
       "bots/FunLib/aba_defend.lua",
@@ -12179,7 +12179,7 @@
     "name": "Think",
     "params": "",
     "returns": "",
-    "line": 564,
+    "line": 541,
     "exported": false,
     "callers": [
       "bots/BotLib/hero_muerta.lua",
@@ -12223,7 +12223,7 @@
     "name": "X.IsNearLaneFront",
     "params": "bot",
     "returns": "",
-    "line": 905,
+    "line": 870,
     "exported": false,
     "callers": [
       "bots/BotLib/hero_skeleton_king.lua",
@@ -12236,7 +12236,7 @@
     "name": "X.IsUnitAroundLocation",
     "params": "vLoc, nRadius",
     "returns": "",
-    "line": 919,
+    "line": 884,
     "exported": false,
     "callers": [
       "bots/mode_farm_generic.lua",
@@ -12249,7 +12249,7 @@
     "name": "X.CouldBlade",
     "params": "bot, nLocation",
     "returns": "",
-    "line": 934,
+    "line": 899,
     "exported": false,
     "callers": [
       "bots/mode_farm_generic.lua"
@@ -12261,7 +12261,7 @@
     "name": "X.CouldBlink",
     "params": "bot, nLocation",
     "returns": "",
-    "line": 967,
+    "line": 932,
     "exported": false,
     "callers": [
       "bots/mode_farm_generic.lua",
@@ -12274,7 +12274,7 @@
     "name": "X.IsLocCanBeSeen",
     "params": "vLoc",
     "returns": "",
-    "line": 1038,
+    "line": 1003,
     "exported": false,
     "callers": [
       "bots/mode_farm_generic.lua"
@@ -12286,7 +12286,7 @@
     "name": "PickOneAnnouncer",
     "params": "",
     "returns": "",
-    "line": 1055,
+    "line": 1020,
     "exported": false,
     "callers": [
       "bots/FunLib/override_generic/mode_laning_generic.lua",
@@ -12300,7 +12300,7 @@
     "name": "AnnounceMessages",
     "params": "",
     "returns": "",
-    "line": 1067,
+    "line": 1032,
     "exported": false,
     "callers": [
       "bots/FunLib/override_generic/mode_laning_generic.lua",
@@ -12314,7 +12314,7 @@
     "name": "X.ShouldRun",
     "params": "bot",
     "returns": "",
-    "line": 1111,
+    "line": 1076,
     "exported": false,
     "callers": [
       "bots/mode_farm_generic.lua",
@@ -12327,7 +12327,7 @@
     "name": "X.IsThereT3Detroyed",
     "params": "",
     "returns": "",
-    "line": 1372,
+    "line": 1337,
     "exported": false,
     "callers": [
       "bots/mode_farm_generic.lua"
