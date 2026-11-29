@@ -485,7 +485,6 @@
     "callers": [
       "bots/FunLib/aba_defend.lua",
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_assemble_generic.lua",
       "bots/mode_attack_generic.lua",
       "bots/mode_farm_generic.lua",
@@ -1637,6 +1636,7 @@
       "bots/FunLib/global_cache.lua",
       "bots/FunLib/jmz_func.lua",
       "bots/FunLib/override_generic/mode_attack_generic.lua",
+      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/FunLib/responder_policy.lua",
       "bots/FunLib/rubick_hero/abyssal_underlord.lua",
       "bots/FunLib/rubick_hero/antimage.lua",
@@ -1747,6 +1747,7 @@
       "bots/FunLib/minion_lib/minion_with_skill.lua",
       "bots/FunLib/minion_lib/primal_split.lua",
       "bots/FunLib/override_generic/mode_attack_generic.lua",
+      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/FunLib/responder_policy.lua",
       "bots/FunLib/rubick_hero/abyssal_underlord.lua",
       "bots/FunLib/rubick_hero/alchemist.lua",
@@ -2752,6 +2753,7 @@
       "bots/BotLib/hero_zuus.lua",
       "bots/FunLib/jmz_func.lua",
       "bots/FunLib/minion_lib/illusions.lua",
+      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/FunLib/rubick_hero/antimage.lua",
       "bots/FunLib/rubick_hero/bane.lua",
       "bots/FunLib/rubick_hero/bounty_hunter.lua",
@@ -2838,7 +2840,6 @@
     "callers": [
       "bots/BotLib/hero_life_stealer.lua",
       "bots/FunLib/jmz_func.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_retreat_generic.lua",
       "bots/mode_rune_generic.lua"
     ]
@@ -3063,6 +3064,7 @@
       "bots/FunLib/minion_lib/familiars.lua",
       "bots/FunLib/minion_lib/minion_with_skill.lua",
       "bots/FunLib/minion_lib/vengeful_spirit.lua",
+      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/FunLib/rubick_hero/abaddon.lua",
       "bots/FunLib/rubick_hero/abyssal_underlord.lua",
       "bots/FunLib/rubick_hero/alchemist.lua",
@@ -3288,7 +3290,6 @@
       "bots/FunLib/minion_lib/minion_with_skill.lua",
       "bots/FunLib/minion_lib/vengeful_spirit.lua",
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/FunLib/rubick_hero/abaddon.lua",
       "bots/FunLib/rubick_hero/abyssal_underlord.lua",
       "bots/FunLib/rubick_hero/alchemist.lua",
@@ -4756,7 +4757,6 @@
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_roam_generic.lua"
     ]
   },
@@ -5414,6 +5414,7 @@
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
+      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_laning_generic.lua"
     ]
   },
@@ -5461,6 +5462,7 @@
     "callers": [
       "bots/FunLib/aba_special_units.lua",
       "bots/FunLib/jmz_func.lua",
+      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/FunLib/utils.lua",
       "bots/mode_laning_generic.lua",
       "bots/mode_retreat_generic.lua",
@@ -6801,7 +6803,6 @@
       "bots/FunLib/minion_lib/illusions.lua",
       "bots/FunLib/minion_lib/minion_with_skill.lua",
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/FunLib/responder_policy.lua",
       "bots/FunLib/rubick_hero/clinkz.lua",
       "bots/FunLib/utils.lua",
@@ -7190,7 +7191,6 @@
       "bots/FunLib/jmz_func.lua",
       "bots/FunLib/minion_lib/familiars.lua",
       "bots/FunLib/minion_lib/minion_with_skill.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/FunLib/rubick_hero/abaddon.lua",
       "bots/FunLib/rubick_hero/abyssal_underlord.lua",
       "bots/FunLib/rubick_hero/alchemist.lua",
@@ -9074,6 +9074,7 @@
       "bots/BotLib/hero_alchemist.lua",
       "bots/FunLib/aba_site.lua",
       "bots/FunLib/jmz_func.lua",
+      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/FunLib/rubick_hero/alchemist.lua",
       "bots/FunLib/utils.lua",
       "bots/ability_item_usage_generic.lua",
@@ -9140,7 +9141,6 @@
       "bots/FunLib/jmz_func.lua",
       "bots/FunLib/minion_lib/vengeful_spirit.lua",
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/FunLib/rubick_hero/abaddon.lua",
       "bots/FunLib/rubick_hero/abyssal_underlord.lua",
       "bots/FunLib/rubick_hero/antimage.lua",
@@ -9170,6 +9170,7 @@
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
+      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_laning_generic.lua"
     ]
   },
@@ -9266,6 +9267,7 @@
       "bots/FunLib/jmz_func.lua",
       "bots/FunLib/minion_lib/illusions.lua",
       "bots/FunLib/override_generic/mode_attack_generic.lua",
+      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/ability_item_usage_generic.lua",
       "bots/mode_farm_generic.lua",
       "bots/mode_laning_generic.lua",
@@ -9504,6 +9506,7 @@
       "bots/BotLib/hero_winter_wyvern.lua",
       "bots/FunLib/aba_hero_skill.lua",
       "bots/FunLib/jmz_func.lua",
+      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/FunLib/rubick_hero/ancient_apparition.lua",
       "bots/mode_farm_generic.lua",
       "bots/mode_laning_generic.lua"
@@ -9874,6 +9877,7 @@
       "bots/FunLib/jmz_func.lua",
       "bots/FunLib/minion_lib/illusions.lua",
       "bots/FunLib/override_generic/mode_attack_generic.lua",
+      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/FunLib/rubick_hero/abyssal_underlord.lua",
       "bots/FunLib/rubick_hero/antimage.lua",
       "bots/FunLib/rubick_hero/brewmaster.lua",
@@ -10374,6 +10378,7 @@
       "bots/FunLib/aba_push.lua",
       "bots/FunLib/aba_role.lua",
       "bots/FunLib/jmz_func.lua",
+      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/FunLib/utils.lua",
       "bots/mode_farm_generic.lua",
       "bots/mode_laning_generic.lua",
@@ -10392,6 +10397,7 @@
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
+      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_laning_generic.lua",
       "bots/mode_outpost_generic.lua",
       "bots/mode_roshan_generic.lua",
@@ -11007,7 +11013,6 @@
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/item_purchase_generic.lua"
     ]
   },
@@ -11112,7 +11117,6 @@
       "bots/BotLib/hero_keeper_of_the_light.lua",
       "bots/FunLib/jmz_func.lua",
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_attack_generic.lua",
       "bots/mode_farm_generic.lua"
     ]
@@ -11246,7 +11250,6 @@
     "callers": [
       "bots/FunLib/aba_defend.lua",
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_assemble_generic.lua",
       "bots/mode_attack_generic.lua",
       "bots/mode_farm_generic.lua",
@@ -11445,7 +11448,6 @@
     "exported": false,
     "callers": [
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_attack_generic.lua",
       "bots/mode_farm_generic.lua",
       "bots/mode_outpost_generic.lua",
@@ -11466,7 +11468,6 @@
     "callers": [
       "bots/FunLib/aba_defend.lua",
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_assemble_generic.lua",
       "bots/mode_attack_generic.lua",
       "bots/mode_farm_generic.lua",
@@ -11663,7 +11664,6 @@
     "exported": false,
     "callers": [
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_attack_generic.lua",
       "bots/mode_farm_generic.lua",
       "bots/mode_outpost_generic.lua",
@@ -11684,7 +11684,6 @@
     "callers": [
       "bots/FunLib/aba_defend.lua",
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_assemble_generic.lua",
       "bots/mode_attack_generic.lua",
       "bots/mode_farm_generic.lua",
@@ -11787,7 +11786,6 @@
     "exported": false,
     "callers": [
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_attack_generic.lua",
       "bots/mode_farm_generic.lua",
       "bots/mode_outpost_generic.lua",
@@ -11808,7 +11806,6 @@
     "callers": [
       "bots/FunLib/aba_defend.lua",
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_assemble_generic.lua",
       "bots/mode_attack_generic.lua",
       "bots/mode_farm_generic.lua",
@@ -12130,7 +12127,6 @@
     "exported": false,
     "callers": [
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_attack_generic.lua",
       "bots/mode_farm_generic.lua",
       "bots/mode_outpost_generic.lua",
@@ -12151,7 +12147,6 @@
     "callers": [
       "bots/FunLib/aba_defend.lua",
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_assemble_generic.lua",
       "bots/mode_attack_generic.lua",
       "bots/mode_farm_generic.lua",
@@ -12279,6 +12274,7 @@
     "line": 1064,
     "exported": false,
     "callers": [
+      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_farm_generic.lua",
       "bots/mode_laning_generic.lua"
     ]
@@ -12292,6 +12288,7 @@
     "line": 1076,
     "exported": false,
     "callers": [
+      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_farm_generic.lua",
       "bots/mode_laning_generic.lua"
     ]
@@ -12406,6 +12403,7 @@
     "line": 193,
     "exported": false,
     "callers": [
+      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_laning_generic.lua"
     ]
   },
@@ -12462,6 +12460,7 @@
     "line": 364,
     "exported": false,
     "callers": [
+      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_farm_generic.lua",
       "bots/mode_laning_generic.lua"
     ]
@@ -12475,6 +12474,7 @@
     "line": 375,
     "exported": false,
     "callers": [
+      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_farm_generic.lua",
       "bots/mode_laning_generic.lua"
     ]
@@ -12546,7 +12546,6 @@
     "exported": false,
     "callers": [
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_attack_generic.lua",
       "bots/mode_farm_generic.lua",
       "bots/mode_outpost_generic.lua",
@@ -12567,7 +12566,6 @@
     "callers": [
       "bots/FunLib/aba_defend.lua",
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_assemble_generic.lua",
       "bots/mode_attack_generic.lua",
       "bots/mode_farm_generic.lua",
@@ -13312,7 +13310,6 @@
     "exported": false,
     "callers": [
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_attack_generic.lua",
       "bots/mode_farm_generic.lua",
       "bots/mode_outpost_generic.lua",
@@ -13333,7 +13330,6 @@
     "callers": [
       "bots/FunLib/aba_defend.lua",
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_assemble_generic.lua",
       "bots/mode_attack_generic.lua",
       "bots/mode_farm_generic.lua",
@@ -13947,7 +13943,6 @@
     "exported": false,
     "callers": [
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_attack_generic.lua",
       "bots/mode_farm_generic.lua",
       "bots/mode_outpost_generic.lua",
@@ -13968,7 +13963,6 @@
     "callers": [
       "bots/FunLib/aba_defend.lua",
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_assemble_generic.lua",
       "bots/mode_attack_generic.lua",
       "bots/mode_farm_generic.lua",
@@ -14345,7 +14339,6 @@
     "exported": false,
     "callers": [
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_attack_generic.lua",
       "bots/mode_farm_generic.lua",
       "bots/mode_outpost_generic.lua",
@@ -14366,7 +14359,6 @@
     "callers": [
       "bots/FunLib/aba_defend.lua",
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_assemble_generic.lua",
       "bots/mode_attack_generic.lua",
       "bots/mode_farm_generic.lua",
@@ -14770,7 +14762,6 @@
     "exported": false,
     "callers": [
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_attack_generic.lua",
       "bots/mode_farm_generic.lua",
       "bots/mode_outpost_generic.lua",
@@ -14791,7 +14782,6 @@
     "callers": [
       "bots/FunLib/aba_defend.lua",
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_assemble_generic.lua",
       "bots/mode_attack_generic.lua",
       "bots/mode_farm_generic.lua",
