@@ -397,6 +397,19 @@ export function ShouldDefend(bot: Unit, hBuilding: Unit | null, nRadius: number)
     const nNearby = enemyHeroNearby + math.floor(creepWeights);
     const pos = jmz.GetPosition(bot);
 
+    // OHA FIX: Defesa de emergência contra creeps (mega creeps ou wave forte na base)
+    const enemiesNearBuilding = jmz.GetEnemiesNearLoc(hBuilding.GetLocation(), 1200);
+    let creepCount = 0;
+    for (const u of enemiesNearBuilding) {
+        if (u.IsCreep() || u.IsAncientCreep()) creepCount++;
+    }
+
+    const isAncient = hBuilding === GetAncient(nTeam);
+    // Se houver 3+ creeps atacando uma torre, ou 1+ creep no Ancient, força a defesa.
+    if ((isAncient && creepCount >= 1) || (!isAncient && creepCount >= 3)) {
+        return true;
+    }
+
     // OHA MOD: Base interna usa a política de respondedores designados.
     // Detecção é global e sensível (§3.1 do doc), mas a resposta é limitada (§4).
     // Isso impede que todos os 5 bots abandonem o push para defender 1 herói.
@@ -428,21 +441,27 @@ export function ShouldDefend(bot: Unit, hBuilding: Unit | null, nRadius: number)
         if (DotaTime() - fTraveBootsDefendTime >= 20.0) {
             (bot as any).travel_boots_defender = false;
         }
-        if (
-            bot.GetUnitName() === "npc_dota_hero_tinker" &&
-            bot.GetLevel() >= 6 &&
-            jmz.CanCastAbility(bot.GetAbilityByName("tinker_keen_teleport")) &&
-            IsThereNoTeammateTravelBootsDefender(bot)
-        ) {
-            (bot as any).travel_boots_defender = true;
-            fTraveBootsDefendTime = DotaTime();
-            result = true;
-        } else {
-            const boots = jmz.GetItem2(bot, "item_travel_boots") || jmz.GetItem2(bot, "item_travel_boots_2");
-            if (jmz.CanCastAbility(boots) && IsThereNoTeammateTravelBootsDefender(bot)) {
+
+        // OHA FIX: Não tentar TP se já estiver engajado em combate na lane atual.
+        const isEngaged = bot.WasRecentlyDamagedByAnyHero(2.0) || bot.GetNearbyHeroes(800, true, BotMode.None).length > 0;
+
+        if (!isEngaged) {
+            if (
+                bot.GetUnitName() === "npc_dota_hero_tinker" &&
+                bot.GetLevel() >= 6 &&
+                jmz.CanCastAbility(bot.GetAbilityByName("tinker_keen_teleport")) &&
+                IsThereNoTeammateTravelBootsDefender(bot)
+            ) {
                 (bot as any).travel_boots_defender = true;
                 fTraveBootsDefendTime = DotaTime();
                 result = true;
+            } else {
+                const boots = jmz.GetItem2(bot, "item_travel_boots") || jmz.GetItem2(bot, "item_travel_boots_2");
+                if (jmz.CanCastAbility(boots) && IsThereNoTeammateTravelBootsDefender(bot)) {
+                    (bot as any).travel_boots_defender = true;
+                    fTraveBootsDefendTime = DotaTime();
+                    result = true;
+                }
             }
         }
 

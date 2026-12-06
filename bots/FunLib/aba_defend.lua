@@ -830,6 +830,20 @@ function ____exports.ShouldDefend(bot, hBuilding, nRadius)
     end
     local nNearby = enemyHeroNearby + math.floor(creepWeights)
     local pos = jmz.GetPosition(bot)
+    local enemiesNearBuilding = jmz.GetEnemiesNearLoc(
+        hBuilding:GetLocation(),
+        1200
+    )
+    local creepCount = 0
+    for ____, u in ipairs(enemiesNearBuilding) do
+        if u:IsCreep() or u:IsAncientCreep() then
+            creepCount = creepCount + 1
+        end
+    end
+    local isAncient = hBuilding == GetAncient(nTeam)
+    if isAncient and creepCount >= 1 or not isAncient and creepCount >= 3 then
+        return true
+    end
     local threatLevel = GetBaseThreatLevel()
     if threatLevel >= 2 then
         local responders = GetDesignatedResponders(threatLevel, hBuilding)
@@ -869,16 +883,19 @@ function ____exports.ShouldDefend(bot, hBuilding, nRadius)
         if DotaTime() - fTraveBootsDefendTime >= 20 then
             bot.travel_boots_defender = false
         end
-        if bot:GetUnitName() == "npc_dota_hero_tinker" and bot:GetLevel() >= 6 and jmz.CanCastAbility(bot:GetAbilityByName("tinker_keen_teleport")) and IsThereNoTeammateTravelBootsDefender(bot) then
-            bot.travel_boots_defender = true
-            fTraveBootsDefendTime = DotaTime()
-            result = true
-        else
-            local boots = jmz.GetItem2(bot, "item_travel_boots") or jmz.GetItem2(bot, "item_travel_boots_2")
-            if jmz.CanCastAbility(boots) and IsThereNoTeammateTravelBootsDefender(bot) then
+        local isEngaged = bot:WasRecentlyDamagedByAnyHero(2) or #bot:GetNearbyHeroes(800, true, BotMode.None) > 0
+        if not isEngaged then
+            if bot:GetUnitName() == "npc_dota_hero_tinker" and bot:GetLevel() >= 6 and jmz.CanCastAbility(bot:GetAbilityByName("tinker_keen_teleport")) and IsThereNoTeammateTravelBootsDefender(bot) then
                 bot.travel_boots_defender = true
                 fTraveBootsDefendTime = DotaTime()
                 result = true
+            else
+                local boots = jmz.GetItem2(bot, "item_travel_boots") or jmz.GetItem2(bot, "item_travel_boots_2")
+                if jmz.CanCastAbility(boots) and IsThereNoTeammateTravelBootsDefender(bot) then
+                    bot.travel_boots_defender = true
+                    fTraveBootsDefendTime = DotaTime()
+                    result = true
+                end
             end
         end
         if not result and pos == GetClosestAllyPos(
@@ -1434,10 +1451,10 @@ function ____exports.DefendThink(bot, lane)
             local liveEnemies = bot:GetNearbyHeroes(1600, true, BotMode.None)
             for ____, e in ipairs(liveEnemies) do
                 do
-                    local __continue218
+                    local __continue223
                     repeat
                         if not jmz.IsValidHero(e) or jmz.IsSuspiciousIllusion(e) then
-                            __continue218 = true
+                            __continue223 = true
                             break
                         end
                         bot:SetTarget(e)
@@ -1453,9 +1470,9 @@ function ____exports.DefendThink(bot, lane)
                             bot:Action_MoveToLocation(e:GetLocation())
                             return
                         end
-                        __continue218 = true
+                        __continue223 = true
                     until true
-                    if not __continue218 then
+                    if not __continue223 then
                         break
                     end
                 end
