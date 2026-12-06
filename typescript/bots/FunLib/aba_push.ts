@@ -191,6 +191,12 @@ export function GetPushDesireHelper(bot: Unit, lane: Lane): BotModeDesire {
     // Keep the intent: avoid pushing too early or when other team jobs override.
     if ((bot as any).laneToPush == null) (bot as any).laneToPush = lane;
 
+    // OHA FIX: Trava de agrupamento. Exige pelo menos 2 aliados por perto para pushar.
+    const alliesNear = jmz.GetAlliesNearLoc(bot.GetLocation(), 1500);
+    if (alliesNear.length < 2) {
+        return BotModeDesire.VeryLow; // Desencoraja push solitário
+    }
+
     // Update global caches
     autoCleanupCache();
     const gameState = getGlobalGameState();

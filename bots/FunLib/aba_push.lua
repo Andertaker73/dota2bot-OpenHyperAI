@@ -189,6 +189,13 @@ function ____exports.GetPushDesireHelper(bot, lane)
     if bot.laneToPush == nil then
         bot.laneToPush = lane
     end
+    local alliesNear = jmz.GetAlliesNearLoc(
+        bot:GetLocation(),
+        1500
+    )
+    if #alliesNear < 2 then
+        return BotModeDesire.VeryLow
+    end
     autoCleanupCache()
     local gameState = getGlobalGameState()
     local locationState = getGlobalLocationState()
@@ -271,15 +278,15 @@ function ____exports.GetPushDesireHelper(bot, lane)
     if not enemyT3OrRaxDown then
         for ____, slot in ipairs(NonTier1Towers) do
             do
-                local __continue30
+                local __continue31
                 repeat
                     local tw = GetTower(team, slot)
                     if not tw or not IsValidUnit(tw) or not tw:IsAlive() then
-                        __continue30 = true
+                        __continue31 = true
                         break
                     end
                     if tw:GetHealth() >= tw:GetMaxHealth() then
-                        __continue30 = true
+                        __continue31 = true
                         break
                     end
                     local enemiesAtTower = jmz.GetLastSeenEnemiesNearLoc(
@@ -289,9 +296,9 @@ function ____exports.GetPushDesireHelper(bot, lane)
                     if #enemiesAtTower >= 2 then
                         return BotModeDesire.ExtraLow
                     end
-                    __continue30 = true
+                    __continue31 = true
                 until true
-                if not __continue30 then
+                if not __continue31 then
                     break
                 end
             end
@@ -1062,24 +1069,24 @@ function ____exports.PushThink(bot, lane)
     local towerDistanceToFountain = bTowerNearby and GetUnitToLocationDistance(nEnemyTowers[1], vTeamFountain) or 0
     for ____, creep in ipairs(nCreeps) do
         do
-            local __continue161
+            local __continue162
             repeat
                 if not jmz.IsValid(creep) or not jmz.CanBeAttacked(creep) then
-                    __continue161 = true
+                    __continue162 = true
                     break
                 end
                 if jmz.IsTormentor(creep) or jmz.IsRoshan(creep) then
-                    __continue161 = true
+                    __continue162 = true
                     break
                 end
                 if bTowerNearby and GetUnitToLocationDistance(creep, vTeamFountain) >= towerDistanceToFountain then
-                    __continue161 = true
+                    __continue162 = true
                     break
                 end
                 bot:Action_AttackUnit(creep, true)
                 return
             until true
-            if not __continue161 then
+            if not __continue162 then
                 break
             end
         end
