@@ -174,10 +174,11 @@ export function GetHumanLanePressureLane(): Lane | null {
 }
 
 
-function GetThreatenedLane(): Lane {
+export function GetThreatenedLane(): Lane {
     const lanes: Lane[] = [Lane.Top, Lane.Mid, Lane.Bot];
     let bestLane = lanes[0];
     let bestScore = -1;
+    const laneScores: Partial<Record<Lane, number>> = {};
 
     const ancient = GetAncient(nTeam);
 
@@ -225,17 +226,57 @@ function GetThreatenedLane(): Lane {
 
         if (ln === Lane.Mid && threatCount === 0) score *= 1.2;
 
+        laneScores[ln] = score;
         if (score > bestScore) {
             bestScore = score;
             bestLane = ln;
         }
     }
 
-    if (DotaTime() <= _threatLaneSticky.until) {
-        return _threatLaneSticky.lane;
+    const now = DotaTime();
+    if (now <= _threatLaneSticky.until) {
+        const stickyScore = laneScores[_threatLaneSticky.lane] ?? -1;
+        if (stickyScore === bestScore || bestScore < 999) {
+            return _threatLaneSticky.lane;
+        }
     }
-    _threatLaneSticky = { lane: bestLane, until: DotaTime() + 1.8 };
+
+    _threatLaneSticky = { lane: bestLane, until: now + 1.8 };
     return bestLane;
+}
+
+export function GetThreatenedBuilding(lane: Lane): Unit | null {
+    const t3 = lane === Lane.Top
+        ? GetTower(nTeam, Tower.Top3)
+        : lane === Lane.Mid
+            ? GetTower(nTeam, Tower.Mid3)
+            : GetTower(nTeam, Tower.Bot3);
+    const barracks = lane === Lane.Top
+        ? [GetBarracks(nTeam, Barracks.TopMelee), GetBarracks(nTeam, Barracks.TopRanged)]
+        : lane === Lane.Mid
+            ? [GetBarracks(nTeam, Barracks.MidMelee), GetBarracks(nTeam, Barracks.MidRanged)]
+            : [GetBarracks(nTeam, Barracks.BotMelee), GetBarracks(nTeam, Barracks.BotRanged)];
+    const candidates = [t3, ...barracks];
+    let bestBuilding: Unit | null = null;
+    let bestEnemyCount = 0;
+
+    for (const building of candidates) {
+        if (!IsValidBuildingTarget(building)) continue;
+        const enemyCount = jmz.GetLastSeenEnemiesNearLoc(building.GetLocation(), 1800).length;
+        if (enemyCount > bestEnemyCount) {
+            bestBuilding = building;
+            bestEnemyCount = enemyCount;
+        }
+    }
+
+    if (bestBuilding !== null) return bestBuilding;
+    if (IsValidBuildingTarget(t3)) return t3;
+    for (const building of barracks) {
+        if (IsValidBuildingTarget(building)) return building;
+    }
+
+    const [furthestBuilding] = GetFurthestBuildingOnLane(lane);
+    return IsValidBuildingTarget(furthestBuilding) ? furthestBuilding : null;
 }
 
 // Closest ally role among a list to given location
@@ -549,6 +590,23 @@ export function GetDefendDesire(bot: Unit, lane: Lane): BotModeDesire {
 }
 
 export function GetDefendDesireHelper(bot: Unit, lane: Lane): BotModeDesire {
+    const committedLane = (bot as any)._defendCommitLane as Lane | undefined;
+    const commitUntil = (bot as any)._defendCommitUntil as number | undefined;
+    if (committedLane !== undefined && commitUntil !== undefined && DotaTime() < commitUntil) {
+        const currentThreatLevel = GetBaseThreatLevel();
+        const currentThreatLane = currentThreatLevel >= BaseThreatLevel.Inner ? GetThreatenedLane() : committedLane;
+        const humanPressureLane = GetHumanLanePressureLane();
+        if (currentThreatLane !== committedLane || (humanPressureLane !== null && humanPressureLane !== committedLane)) {
+            (bot as any)._defendCommitLane = undefined;
+            (bot as any)._defendCommitUntil = undefined;
+        } else {
+            return lane === committedLane ? BotModeDesire.High : BotModeDesire.VeryLow;
+        }
+    } else if (committedLane !== undefined) {
+        (bot as any)._defendCommitLane = undefined;
+        (bot as any)._defendCommitUntil = undefined;
+    }
+
     if ((bot as any).laneToDefend == null) (bot as any).laneToDefend = lane;
     if ((bot as any).DefendLaneDesire == null) (bot as any).DefendLaneDesire = [0, 0, 0];
 
@@ -618,9 +676,10 @@ export function GetDefendDesireHelper(bot: Unit, lane: Lane): BotModeDesire {
     const threatenedLane = baseThreatActiveNow
         ? GetThreatenedLane()
         : (humanPressureLane !== null ? humanPressureLane : GetThreatenedLane());
+    const threatenedBuilding = baseThreatActiveNow ? GetThreatenedBuilding(threatenedLane) : null;
 
     if (baseThreatActiveNow && lane !== threatenedLane) {
-        const responders = GetDesignatedResponders(baseThreatLevel, null);
+        const responders = GetDesignatedResponders(baseThreatLevel, threatenedBuilding);
         if (responders.indexOf(bot.GetPlayerID()) !== -1) {
             return BotModeDesire.VeryLow;
         }
@@ -633,7 +692,7 @@ export function GetDefendDesireHelper(bot: Unit, lane: Lane): BotModeDesire {
     }
 
     if (baseThreatActiveNow) {
-        const responders = GetDesignatedResponders(baseThreatLevel, null);
+        const responders = GetDesignatedResponders(baseThreatLevel, threatenedBuilding);
         if (responders.indexOf(bot.GetPlayerID()) !== -1) {
             baseThreatUntil = DotaTime() + BASE_THREAT_HOLD;
             const panicFloor = baseThreatSevere ? 0.97 : 0.9;
@@ -722,7 +781,10 @@ export function GetDefendDesireHelper(bot: Unit, lane: Lane): BotModeDesire {
     const [furthestBuilding, urgentMul, buildingTier] = GetFurthestBuildingOnLane(lane);
     if (!IsValidBuildingTarget(furthestBuilding)) return BotModeDesire.None;
 
-    const shouldDef = ShouldDefend(bot, furthestBuilding, 1600);
+    const buildingToDefend = baseThreatActiveNow && lane === threatenedLane && threatenedBuilding !== null
+        ? threatenedBuilding
+        : furthestBuilding;
+    const shouldDef = ShouldDefend(bot, buildingToDefend, 1600);
     const isBaseBuilding = buildingTier >= 3;
     const creepsNearBase = isBaseBuilding && unitState.enemyCreeps.some(u => jmz.IsValid(u) && GetUnitToUnitDistance(furthestBuilding, u) <= 1200);
 
@@ -862,13 +924,14 @@ export function DefendThink(bot: Unit, lane: Lane) {
             // OHA FIX: Verifica se o Ancient está sob ataque
             const ancUnderAttack = anc && anc.GetHealth() < anc.GetMaxHealth();
 
+            const targetLane = GetThreatenedLane();
+            const threatenedBuilding = GetThreatenedBuilding(targetLane);
             let targetLoc = null;
             // OHA FIX: Se o Ancient está atacado, o TP deve ir para o Ancient, não para a T3/Rax
             if (ancUnderAttack && anc) {
                 targetLoc = anc.GetLocation();
             } else {
-                const [threatBld] = GetFurthestBuildingOnLane(lane);
-                targetLoc = IsValidBuildingTarget(threatBld) ? threatBld.GetLocation() : null;
+                targetLoc = IsValidBuildingTarget(threatenedBuilding) ? threatenedBuilding.GetLocation() : null;
             }
 
             if (targetLoc) {
@@ -876,6 +939,9 @@ export function DefendThink(bot: Unit, lane: Lane) {
                 if (distToTarget > 2000) {
                     const dest = add(jmz.AdjustLocationWithOffsetTowardsFountain(targetLoc, 250), jmz.RandomForwardVector(150));
                     const tp = jmz.GetItem2(bot, "item_tpscroll");
+                    (bot as any)._defendCommitLane = targetLane;
+                    (bot as any)._defendCommitUntil = DotaTime() + BASE_THREAT_HOLD;
+                    (bot as any).laneToDefend = targetLane;
                     if (jmz.CanCastAbility(tp)) {
                         bot.Action_UseAbilityOnLocation(tp, dest);
                         return;
@@ -916,12 +982,15 @@ export function DefendThink(bot: Unit, lane: Lane) {
         const anc = GetAncient(nTeam);
         const ancUnderAttack = anc && anc.GetHealth() < anc.GetMaxHealth();
 
+        const targetLane = GetThreatenedLane();
+        const threatenedBuilding = GetThreatenedBuilding(targetLane);
         let threatAnchor;
         if (ancUnderAttack && anc) {
             threatAnchor = anc.GetLocation();
         } else {
-            const [threatBld] = GetFurthestBuildingOnLane(lane);
-            threatAnchor = IsValidBuildingTarget(threatBld) ? threatBld.GetLocation() : GetLaneFrontLocation(nTeam, lane, 0);
+            threatAnchor = IsValidBuildingTarget(threatenedBuilding)
+                ? threatenedBuilding.GetLocation()
+                : GetLaneFrontLocation(nTeam, targetLane, 0);
         }
 
         // OHA FIX: Agressão Defensiva (Coordenação de Reforço)

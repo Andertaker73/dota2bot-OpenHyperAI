@@ -4,8 +4,8 @@ import Customize = require("bots/Customize/general");
 import { Barracks, BotMode, BotModeDesire, DamageType, Lane, Team, Tower, Unit, UnitType, Vector } from "bots/ts_libs/dota";
 import { IsValidUnit, GetLocationToLocationDistance, RadiantFountainTpPoint, DireFountainTpPoint, NonTier1Towers } from "./utils";
 import { getGlobalGameState, getGlobalLocationState, getGlobalUnitState, getCachedAlliesNearLoc, getCachedEnemiesNearLoc, autoCleanupCache, getCachedData } from "./global_cache";
-import { GetDesignatedResponders, GetBaseThreatLevel } from "./responder_policy";
-import { GetFurthestBuildingOnLane } from "./aba_defend";
+import { BaseThreatLevel, GetDesignatedResponders, GetBaseThreatLevel } from "./responder_policy";
+import { GetThreatenedBuilding, GetThreatenedLane } from "./aba_defend";
 
 Customize.ThinkLess = Customize.Enable ? Customize.ThinkLess : 1;
 
@@ -187,13 +187,36 @@ function IsEnemyThreatNearOurBase(): boolean {
     return (ancientThreat && (highGroundThreat || barracksThreat >= 1)) || barracksThreat >= 2;
 }
 
+function getActivePushGroupSize(bot: Unit, lane: Lane): number {
+    const pushMode =
+        lane === Lane.Top ? BotMode.PushTowerTop :
+        lane === Lane.Mid ? BotMode.PushTowerMid :
+        BotMode.PushTowerBot;
+    let groupSize = 0;
+
+    for (let i = 1; i <= GetTeamPlayers(GetTeam()).length; i++) {
+        const member = GetTeamMember(i);
+        if (member && member !== bot && member.IsAlive() && member.GetActiveMode() === pushMode) {
+            groupSize++;
+        }
+    }
+
+    return groupSize;
+}
+
 export function GetPushDesireHelper(bot: Unit, lane: Lane): BotModeDesire {
     // Keep the intent: avoid pushing too early or when other team jobs override.
     if ((bot as any).laneToPush == null) (bot as any).laneToPush = lane;
 
-    // OHA FIX: Trava de agrupamento. Exige pelo menos 2 aliados por perto para pushar.
+    // Let a separated bot join an established push group, but don't start a solo push.
     const alliesNear = jmz.GetAlliesNearLoc(bot.GetLocation(), 1500);
-    if (alliesNear.length < 2) {
+    const activePushGroupSize = getActivePushGroupSize(bot, lane);
+    const isJoiningActivePush =
+        alliesNear.length < 2 &&
+        activePushGroupSize >= 2 &&
+        jmz.GetHP(bot) >= 0.35 &&
+        GetBaseThreatLevel() < BaseThreatLevel.Inner;
+    if (alliesNear.length < 2 && !isJoiningActivePush) {
         return BotModeDesire.VeryLow; // Desencoraja push solitário
     }
 
@@ -260,7 +283,8 @@ export function GetPushDesireHelper(bot: Unit, lane: Lane): BotModeDesire {
     // Apenas os bots designados pelo GetDesignatedResponders abandonam o push.
     const baseThreatLevel = GetBaseThreatLevel();
     if (baseThreatLevel >= 2) {
-        const threatBuilding = GetFurthestBuildingOnLane(lane)[0];
+        const threatenedLane = GetThreatenedLane();
+        const threatBuilding = GetThreatenedBuilding(threatenedLane);
         const responders = GetDesignatedResponders(baseThreatLevel, threatBuilding);
 
         // Se somos o respondedor designado, cancelamos o push.
@@ -482,6 +506,13 @@ export function GetPushDesireHelper(bot: Unit, lane: Lane): BotModeDesire {
         if (HasBackdoorProtect(botTarget!)) {
             return BOT_MODE_DESIRE_EXTRA_LOW as BotModeDesire;
         }
+    }
+
+    if (isJoiningActivePush) {
+        if (humanLanePressure !== null && humanLanePressure !== lane && !finishGame) {
+            return BotModeDesire.VeryLow;
+        }
+        return BotModeDesire.High;
     }
 
     // If close to enemy Ancient and it is hittable, prioritize it proportionally to HP

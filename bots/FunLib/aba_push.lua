@@ -48,7 +48,7 @@ local function __TS__ArrayIndexOf(self, searchElement, fromIndex)
 end
 -- End of Lua Library inline imports
 local ____exports = {}
-local GetHumanLanePressureLane, IsEnemyThreatNearOurBase, presence_adjust, Customize, pingTimeDelta, StartToPushTime, BOT_MODE_DESIRE_EXTRA_LOW, hEnemyAncient
+local GetHumanLanePressureLane, IsEnemyThreatNearOurBase, getActivePushGroupSize, presence_adjust, Customize, pingTimeDelta, StartToPushTime, BOT_MODE_DESIRE_EXTRA_LOW, hEnemyAncient
 local jmz = require(GetScriptDirectory().."/FunLib/jmz_func")
 local ____dota = require(GetScriptDirectory().."/ts_libs/dota/index")
 local Barracks = ____dota.Barracks
@@ -74,10 +74,12 @@ local getCachedEnemiesNearLoc = ____global_cache.getCachedEnemiesNearLoc
 local autoCleanupCache = ____global_cache.autoCleanupCache
 local getCachedData = ____global_cache.getCachedData
 local ____responder_policy = require(GetScriptDirectory().."/FunLib/responder_policy")
+local BaseThreatLevel = ____responder_policy.BaseThreatLevel
 local GetDesignatedResponders = ____responder_policy.GetDesignatedResponders
 local GetBaseThreatLevel = ____responder_policy.GetBaseThreatLevel
 local ____aba_defend = require(GetScriptDirectory().."/FunLib/aba_defend")
-local GetFurthestBuildingOnLane = ____aba_defend.GetFurthestBuildingOnLane
+local GetThreatenedBuilding = ____aba_defend.GetThreatenedBuilding
+local GetThreatenedLane = ____aba_defend.GetThreatenedLane
 function GetHumanLanePressureLane()
     local team = GetTeam()
     local enemyTeam = GetOpposingTeam()
@@ -185,6 +187,21 @@ function IsEnemyThreatNearOurBase()
     end
     return ancientThreat and (highGroundThreat or barracksThreat >= 1) or barracksThreat >= 2
 end
+function getActivePushGroupSize(bot, lane)
+    local pushMode = lane == Lane.Top and BotMode.PushTowerTop or (lane == Lane.Mid and BotMode.PushTowerMid or BotMode.PushTowerBot)
+    local groupSize = 0
+    do
+        local i = 1
+        while i <= #GetTeamPlayers(GetTeam()) do
+            local member = GetTeamMember(i)
+            if member and member ~= bot and member:IsAlive() and member:GetActiveMode() == pushMode then
+                groupSize = groupSize + 1
+            end
+            i = i + 1
+        end
+    end
+    return groupSize
+end
 function ____exports.GetPushDesireHelper(bot, lane)
     if bot.laneToPush == nil then
         bot.laneToPush = lane
@@ -193,7 +210,9 @@ function ____exports.GetPushDesireHelper(bot, lane)
         bot:GetLocation(),
         1500
     )
-    if #alliesNear < 2 then
+    local activePushGroupSize = getActivePushGroupSize(bot, lane)
+    local isJoiningActivePush = #alliesNear < 2 and activePushGroupSize >= 2 and jmz.GetHP(bot) >= 0.35 and GetBaseThreatLevel() < BaseThreatLevel.Inner
+    if #alliesNear < 2 and not isJoiningActivePush then
         return BotModeDesire.VeryLow
     end
     autoCleanupCache()
@@ -266,7 +285,8 @@ function ____exports.GetPushDesireHelper(bot, lane)
     local team = gameState.team
     local baseThreatLevel = GetBaseThreatLevel()
     if baseThreatLevel >= 2 then
-        local threatBuilding = GetFurthestBuildingOnLane(lane)[1]
+        local threatenedLane = GetThreatenedLane()
+        local threatBuilding = GetThreatenedBuilding(threatenedLane)
         local responders = GetDesignatedResponders(baseThreatLevel, threatBuilding)
         if __TS__ArrayIndexOf(
             responders,
@@ -278,15 +298,15 @@ function ____exports.GetPushDesireHelper(bot, lane)
     if not enemyT3OrRaxDown then
         for ____, slot in ipairs(NonTier1Towers) do
             do
-                local __continue31
+                local __continue34
                 repeat
                     local tw = GetTower(team, slot)
                     if not tw or not IsValidUnit(tw) or not tw:IsAlive() then
-                        __continue31 = true
+                        __continue34 = true
                         break
                     end
                     if tw:GetHealth() >= tw:GetMaxHealth() then
-                        __continue31 = true
+                        __continue34 = true
                         break
                     end
                     local enemiesAtTower = jmz.GetLastSeenEnemiesNearLoc(
@@ -296,9 +316,9 @@ function ____exports.GetPushDesireHelper(bot, lane)
                     if #enemiesAtTower >= 2 then
                         return BotModeDesire.ExtraLow
                     end
-                    __continue31 = true
+                    __continue34 = true
                 until true
-                if not __continue31 then
+                if not __continue34 then
                     break
                 end
             end
@@ -461,6 +481,12 @@ function ____exports.GetPushDesireHelper(bot, lane)
         if ____exports.HasBackdoorProtect(botTarget) then
             return BOT_MODE_DESIRE_EXTRA_LOW
         end
+    end
+    if isJoiningActivePush then
+        if humanLanePressure ~= nil and humanLanePressure ~= lane and not finishGame then
+            return BotModeDesire.VeryLow
+        end
+        return BotModeDesire.High
     end
     if hEnemyAncient and GetUnitToUnitDistance(bot, hEnemyAncient) < nSearchRange * 0.5 and jmz.CanBeAttacked(hEnemyAncient) and not bot:WasRecentlyDamagedByAnyHero(1) and jmz.GetHP(bot) > 0.5 and not ____exports.HasBackdoorProtect(hEnemyAncient) then
         bot:SetTarget(hEnemyAncient)
@@ -1069,24 +1095,24 @@ function ____exports.PushThink(bot, lane)
     local towerDistanceToFountain = bTowerNearby and GetUnitToLocationDistance(nEnemyTowers[1], vTeamFountain) or 0
     for ____, creep in ipairs(nCreeps) do
         do
-            local __continue162
+            local __continue167
             repeat
                 if not jmz.IsValid(creep) or not jmz.CanBeAttacked(creep) then
-                    __continue162 = true
+                    __continue167 = true
                     break
                 end
                 if jmz.IsTormentor(creep) or jmz.IsRoshan(creep) then
-                    __continue162 = true
+                    __continue167 = true
                     break
                 end
                 if bTowerNearby and GetUnitToLocationDistance(creep, vTeamFountain) >= towerDistanceToFountain then
-                    __continue162 = true
+                    __continue167 = true
                     break
                 end
                 bot:Action_AttackUnit(creep, true)
                 return
             until true
-            if not __continue162 then
+            if not __continue167 then
                 break
             end
         end

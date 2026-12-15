@@ -342,10 +342,27 @@
     "params": "",
     "returns": "Lane",
     "line": 177,
-    "exported": false,
+    "exported": true,
     "callers": [
       "bots/FunLib/aba_defend.lua",
-      "typescript/bots/FunLib/aba_defend.ts"
+      "bots/FunLib/aba_push.lua",
+      "typescript/bots/FunLib/aba_defend.ts",
+      "typescript/bots/FunLib/aba_push.ts"
+    ]
+  },
+  {
+    "file": "typescript/bots/FunLib/aba_defend.ts",
+    "lang": "ts",
+    "name": "GetThreatenedBuilding",
+    "params": "lane: Lane",
+    "returns": "Unit | null",
+    "line": 248,
+    "exported": true,
+    "callers": [
+      "bots/FunLib/aba_defend.lua",
+      "bots/FunLib/aba_push.lua",
+      "typescript/bots/FunLib/aba_defend.ts",
+      "typescript/bots/FunLib/aba_push.ts"
     ]
   },
   {
@@ -354,7 +371,7 @@
     "name": "GetClosestAllyPos",
     "params": "tPosList: number[], vLocation: Vector",
     "returns": "number",
-    "line": 242,
+    "line": 283,
     "exported": false,
     "callers": [
       "bots/FunLib/aba_defend.lua",
@@ -367,13 +384,11 @@
     "name": "GetFurthestBuildingOnLane",
     "params": "lane: Lane",
     "returns": "[Unit | any, number, number]",
-    "line": 265,
+    "line": 306,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_defend.lua",
-      "bots/FunLib/aba_push.lua",
-      "typescript/bots/FunLib/aba_defend.ts",
-      "typescript/bots/FunLib/aba_push.ts"
+      "typescript/bots/FunLib/aba_defend.ts"
     ]
   },
   {
@@ -382,7 +397,7 @@
     "name": "GetFurthestBuildingOnLaneHelper",
     "params": "lane: Lane",
     "returns": "[Unit | any, number, number]",
-    "line": 278,
+    "line": 319,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_defend.lua",
@@ -395,7 +410,7 @@
     "name": "IsThereNoTeammateTravelBootsDefender",
     "params": "bot: Unit",
     "returns": "boolean",
-    "line": 344,
+    "line": 385,
     "exported": false,
     "callers": [
       "bots/FunLib/aba_defend.lua",
@@ -408,7 +423,7 @@
     "name": "ShouldDefend",
     "params": "bot: Unit, hBuilding: Unit | null, nRadius: number",
     "returns": "boolean",
-    "line": 355,
+    "line": 396,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_defend.lua",
@@ -422,7 +437,7 @@
     "name": "ConsiderPingedDefend",
     "params": "bot: Unit, lane: Lane, desire: number, building: Unit | null, tier: number, nEffAllies: number, nEnemies: number",
     "returns": "void",
-    "line": 488,
+    "line": 529,
     "exported": false,
     "callers": [
       "bots/FunLib/aba_defend.lua",
@@ -435,7 +450,7 @@
     "name": "GetDefendDesire",
     "params": "bot: Unit, lane: Lane",
     "returns": "BotModeDesire",
-    "line": 524,
+    "line": 565,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_defend.lua",
@@ -451,7 +466,7 @@
     "name": "GetDefendDesireHelper",
     "params": "bot: Unit, lane: Lane",
     "returns": "BotModeDesire",
-    "line": 551,
+    "line": 592,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_defend.lua",
@@ -464,7 +479,7 @@
     "name": "DefendThink",
     "params": "bot: Unit, lane: Lane",
     "returns": "void",
-    "line": 833,
+    "line": 895,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_defend.lua",
@@ -480,7 +495,7 @@
     "name": "OnEnd",
     "params": "",
     "returns": "void",
-    "line": 1063,
+    "line": 1132,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_defend.lua",
@@ -558,10 +573,23 @@
   {
     "file": "typescript/bots/FunLib/aba_push.ts",
     "lang": "ts",
+    "name": "getActivePushGroupSize",
+    "params": "bot: Unit, lane: Lane",
+    "returns": "number",
+    "line": 190,
+    "exported": false,
+    "callers": [
+      "bots/FunLib/aba_push.lua",
+      "typescript/bots/FunLib/aba_push.ts"
+    ]
+  },
+  {
+    "file": "typescript/bots/FunLib/aba_push.ts",
+    "lang": "ts",
     "name": "GetPushDesireHelper",
     "params": "bot: Unit, lane: Lane",
     "returns": "BotModeDesire",
-    "line": 190,
+    "line": 207,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_push.lua",
@@ -574,7 +602,7 @@
     "name": "presence_adjust",
     "params": "score: number, loc: Vector",
     "returns": "number",
-    "line": 584,
+    "line": 615,
     "exported": false,
     "callers": [
       "bots/FunLib/aba_push.lua",
@@ -587,7 +615,7 @@
     "name": "UnitIsValidObjective",
     "params": "u: Unit | null",
     "returns": "u is Unit",
-    "line": 590,
+    "line": 621,
     "exported": false,
     "callers": [
       "bots/FunLib/aba_push.lua",
@@ -600,7 +628,7 @@
     "name": "UnitIsBarracks",
     "params": "u: Unit",
     "returns": "boolean",
-    "line": 594,
+    "line": 625,
     "exported": false,
     "callers": [
       "bots/FunLib/aba_push.lua",
@@ -613,7 +641,7 @@
     "name": "UnitIsMeleeBarracks",
     "params": "u: Unit",
     "returns": "boolean",
-    "line": 598,
+    "line": 629,
     "exported": false,
     "callers": [
       "bots/FunLib/aba_push.lua",
@@ -626,7 +654,7 @@
     "name": "UnitIsRangedBarracks",
     "params": "u: Unit",
     "returns": "boolean",
-    "line": 601,
+    "line": 632,
     "exported": false,
     "callers": [
       "bots/FunLib/aba_push.lua",
@@ -639,7 +667,7 @@
     "name": "UnitIsT3",
     "params": "u: Unit",
     "returns": "boolean",
-    "line": 604,
+    "line": 635,
     "exported": false,
     "callers": [
       "bots/FunLib/aba_push.lua",
@@ -652,7 +680,7 @@
     "name": "UnitIsT4",
     "params": "u: Unit",
     "returns": "boolean",
-    "line": 607,
+    "line": 638,
     "exported": false,
     "callers": [
       "bots/FunLib/aba_push.lua",
@@ -665,7 +693,7 @@
     "name": "ObjectiveScore",
     "params": "bot: Unit, u: Unit | null, targetLoc: Vector | null",
     "returns": "number",
-    "line": 621,
+    "line": 652,
     "exported": false,
     "callers": [
       "bots/FunLib/aba_push.lua",
@@ -678,7 +706,7 @@
     "name": "SelectOrStickHGTarget",
     "params": "bot: Unit, lane: Lane, targetLoc: Vector | null",
     "returns": "Unit | null",
-    "line": 643,
+    "line": 674,
     "exported": false,
     "callers": [
       "bots/FunLib/aba_push.lua",
@@ -691,7 +719,7 @@
     "name": "WhichLaneToPush",
     "params": "_bot: Unit, _lane: Lane",
     "returns": "Lane",
-    "line": 698,
+    "line": 729,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_push.lua",
@@ -704,7 +732,7 @@
     "name": "PushThink",
     "params": "bot: Unit, lane: Lane",
     "returns": "void",
-    "line": 822,
+    "line": 853,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_push.lua",
@@ -720,7 +748,7 @@
     "name": "TryClearingOtherLaneHighGround",
     "params": "_bot: Unit, vLocation: Vector",
     "returns": "Unit | null",
-    "line": 996,
+    "line": 1027,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_push.lua",
@@ -733,7 +761,7 @@
     "name": "CanBeAttacked",
     "params": "building: Unit | null",
     "returns": "boolean",
-    "line": 1055,
+    "line": 1086,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_antimage.lua",
@@ -832,7 +860,7 @@
     "name": "IsEnemyTP",
     "params": "nID: number",
     "returns": "boolean",
-    "line": 1059,
+    "line": 1090,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_push.lua",
@@ -845,7 +873,7 @@
     "name": "IsInDangerWithinTower",
     "params": "hUnit: Unit, fThreshold: number, fDuration: number",
     "returns": "boolean",
-    "line": 1068,
+    "line": 1099,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_push.lua",
@@ -858,7 +886,7 @@
     "name": "GetSpecialUnitsNearby",
     "params": "bot: Unit, hUnitList: Unit[], nRadius: number",
     "returns": "Unit[]",
-    "line": 1080,
+    "line": 1111,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_push.lua",
@@ -871,7 +899,7 @@
     "name": "IsHealthyInsideFountain",
     "params": "hUnit: Unit",
     "returns": "boolean",
-    "line": 1108,
+    "line": 1139,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_push.lua",
@@ -884,7 +912,7 @@
     "name": "GetAllyHeroesAttackingUnit",
     "params": "hUnit: Unit",
     "returns": "Unit[]",
-    "line": 1112,
+    "line": 1143,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_push.lua",
@@ -898,7 +926,7 @@
     "name": "GetAllyCreepsAttackingUnit",
     "params": "hUnit: Unit",
     "returns": "Unit[]",
-    "line": 1123,
+    "line": 1154,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_push.lua",
@@ -912,7 +940,7 @@
     "name": "GetLaneBuildingTier",
     "params": "nLane: Lane",
     "returns": "number",
-    "line": 1135,
+    "line": 1166,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_push.lua",
@@ -926,7 +954,7 @@
     "name": "ShouldWaitForImportantItemsSpells",
     "params": "vLocation: Vector",
     "returns": "boolean",
-    "line": 1161,
+    "line": 1192,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_push.lua",
@@ -940,7 +968,7 @@
     "name": "HasBackdoorProtect",
     "params": "target: Unit",
     "returns": "boolean",
-    "line": 1170,
+    "line": 1201,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_push.lua",
@@ -954,7 +982,7 @@
     "name": "IsAnyTargetBackdooredAt",
     "params": "_bot: Unit, lane: Lane",
     "returns": "boolean",
-    "line": 1187,
+    "line": 1218,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_push.lua",
@@ -968,7 +996,7 @@
     "name": "FindBestHGTarget",
     "params": "bot: Unit, radius: number, targetLoc: Vector | null",
     "returns": "Unit | null",
-    "line": 1213,
+    "line": 1244,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_push.lua",

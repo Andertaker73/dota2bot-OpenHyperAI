@@ -32,7 +32,9 @@ número limitado de respondedores.
 | Bots abandonam push com 4 kills para defender 1 split-pusher | `GetBaseThreatLevel` dispara com 1 inimigo + `GetPushDesire` retorna `ExtraLow` global | Modelo de respondedores (§4) | **Pendente** |
 | Todos os 5 teleportam para defender 1-2 heróis | `ShouldDefend` retorna `true` para todos em estrutura interna | Política de respondedores (§4) | **Pendente** |
 | Ancient cai livre enquanto bots estão em outra lane | Reversão anterior aplicou kill-advantage gating na detecção (§3) | Detecção sempre sensível (§3.1) | **Corrigido** |
-| Bots ficam parados após TP de defesa | `CanNotUseAction` bloqueava `Think()` por fila residual | `MustReactNow` + grace period pós-TP | **Corrigido** |
+| Bot deixa a defesa assim que termina o TP | Não havia compromisso por bot/lane; supressão de defesa durante push podia reduzir o desejo imediatamente | Compromisso de defesa por 8 s após iniciar resposta por TP; ameaça nova pode substituí-lo | **Implementado; validar no jogo** |
+| Respondedor de T3/rax TP para outra lane | Lane sticky sobrepunha ameaça direta nova; respondedores eram selecionados com prédio `null` (Ancient como referência) e o Think usava o prédio da lane ativa | Ameaça direta prevalece sobre sticky; seleção e destino usam prédio/lane ameaçados | **Implementado; validar no jogo** |
+| Bot isolado na base não se junta ao grupo que já está pushando | O gate de Push exigia 2 aliados no raio local de 1500 e retornava `VERYLOW` antes de considerar grupo ativo | Bot saudável pode juntar-se a 2+ aliados já em modo Push na mesma lane, salvo resposta defensiva prioritária | **Implementado; validar no jogo** |
 
 ---
 ## 2. Arquitetura atual
@@ -125,7 +127,11 @@ A função `GetThreatenedLane()` escolhe qual rota é a mais crítica para a def
 * **+ Equivalência de creeps**: pressão de creeps (com teto de 0.9).
 * **Bônus de 20%**: para a lane do meio (Mid), *se não houver* ameaça de High Ground nas outras rotas.
 
-A lane vencedora fica "sticky" (travada) por 1.8 segundos (`_threatLaneSticky`) para evitar que o bot mude de destino no meio do caminho.
+A lane vencedora fica sticky por 1.8 segundos (`_threatLaneSticky`) para
+reduzir oscilação quando os scores são equivalentes ou não há ameaça direta.
+Uma nova ameaça direta com score superior substitui a lane sticky imediatamente;
+a histerese não deve manter um respondedor mirando uma rota que deixou de ser a
+mais ameaçada.
 
 ---
 
@@ -161,6 +167,12 @@ Para escolher o respondedor, aplique em ordem:
 4. **Prioridade de TP**: se dois candidatos estão a distâncias similares, o que tem TP disponível vence.
 
 Se **nenhum** candidato tem TP disponível e o prédio está a > 4000 de todos, o respondedor é o mais próximo **mesmo sem TP** (correr é melhor que não vir).
+
+**Implementação**: ao selecionar respondedores, sempre passe o prédio real
+ameaçado. Passar `null` faz a política usar o Ancient como fallback, o que
+seleciona a pessoa errada quando a ameaça é um T3/rax. O modo de defesa também
+deve calcular o destino pela lane ameaçada, não pela lane do wrapper que
+eventualmente venceu a seleção do runtime.
 
 ### 4.4 Implementação da política
 A política requer **3 mudanças coordenadas** descritas abaixo.
@@ -296,6 +308,8 @@ Lista de comportamentos que **nunca** devem ocorrer. Se algum acontecer, é bug 
 3. ❌ **Nunca o mesmo bot é designado como respondedor em 2 lanes simultâneas** (seleção por prédio, não por lane).
 4. ❌ **Nunca o modo ativo troca 3 vezes em 2 segundos** (histerese `BASE_THREAT_HOLD` e `_threatLaneSticky` cobrem isso).
 5. ❌ **Nunca todos os respondedores estão a > 5000 do prédio ameaçado e sem TP** (seleção escolhe pelo menos 1 com TP).
+6. ❌ **Nunca um bot abandona a resposta logo após iniciar o TP**: manter a lane comprometida por 8 s, salvo ameaça direta mais urgente ou ping humano para outra lane.
+7. ❌ **Nunca deixar um aliado saudável isolado na base quando 2+ aliados já estão em Push na mesma lane**, desde que não seja o respondedor prioritário.
 
 ---
 
@@ -314,7 +328,11 @@ Lista de comportamentos que **nunca** devem ocorrer. Se algum acontecer, é bug 
 
 ### 7.2 Grace period pós-TP
 
-Após `modifier_teleporting` desaparecer, a fila de ações ainda contém a ordem de TP por alguns frames. `HasQueuedAction` retorna `false` durante 500ms para permitir que `DefendThink` emita ações imediatamente.
+Após `modifier_teleporting` desaparecer, `MustReactNow` abre o gate comum por
+500 ms. `DefendThink` também reconhece a conclusão do TP por até 1 s e evita
+que uma fila residual impeça a primeira ação. Isso só resolve a execução
+imediata: o compromisso de lane por 8 s é uma regra separada para impedir que
+o bot saia da defesa no tick seguinte.
 
 **Sem essa janela**, o bot chega no prédio e fica parado 1-2s.
 
@@ -329,6 +347,7 @@ Todos os limiares que afetam a defesa, com sua localização e efeito:
 | `BASE_THREAT_RADIUS` | `aba_defend.ts` §Tunables | 2600 | Raio de detecção de ameaça ao Ancient |
 | `BASE_THREAT_HOLD` | `aba_defend.ts` §Tunables | 8.0s | Janela sticky de ameaça |
 | `_threatLaneSticky.until` | `aba_defend.ts` `GetThreatenedLane` | +1.8s | Anti-oscilação de lane |
+| `_defendCommitUntil` | `aba_defend.ts` após iniciar TP/resposta | 8.0s | Mantém o respondedor na lane-alvo após TP; interrompido por ameaça direta mais urgente ou ping humano noutra lane |
 | `DEFEND_CACHE_TTL` | `aba_defend.ts` | 0.5s | TTL de cache de estado |
 | `MAX_DESIRE_CAP` | `aba_defend.ts` | 0.98 | Cap de desire sem panic |
 | `PING_DELTA` | `aba_defend.ts` | 5.0s | Janela de ping humano |
@@ -381,6 +400,19 @@ Para ajustar "quantos respondem":
 - **Correção**: gate `enemyT3OrRaxDown` desabilita o bloco durante finishing strike.
 - **Teste de regressão**: §10, cenário E.
 
+### 9.5 Lane incorreta / saída após TP / grupo de push dividido
+
+- **Causas observadas**: a lane sticky podia vencer uma ameaça direta mais
+  recente; a política recebia `null` e escolhia respondedores por distância ao
+  Ancient; `DefendThink` podia usar a lane do modo em vez da lane ameaçada; não
+  havia compromisso pós-TP; o gate local de Push rejeitava o bot distante do
+  grupo.
+- **Correções**: respondedor recebe o prédio ameaçado; novo score direto
+  substitui sticky; destino de defesa vem da lane/prédio ameaçados; após TP há
+  compromisso temporário de lane; bot saudável pode alcançar grupo ativo de
+  Push na mesma lane.
+- **Teste de regressão**: §10, cenários G–I.
+
 ---
 
 ## 10. Protocolo de teste
@@ -422,6 +454,39 @@ Cenários canônicos para validar qualquer mudança em defesa. Cada um correspon
 
 **Setup**: Ancient nosso com HP < 30%, 4+ inimigos atacando.
 **Esperado**: todos os 5 bots respondem (exceção da tabela §4.2).
+
+### 10.G — TP para a lane realmente ameaçada
+
+**Setup**: grupo inimigo pressiona T3/rax mid; outra lane tem estruturas
+intactas e não está sob ataque. Deixe o respondedor designado longe das duas
+lanes.
+
+**Esperado**:
+- O TP aponta para a estrutura ameaçada em mid, não para o Ancient por fallback
+  nem para o prédio da lane do wrapper ativo.
+- Uma ameaça direta nova em outra lane pode substituir a lane sticky.
+
+### 10.H — Permanecer e ajudar após TP
+
+**Setup**: bot inicia TP para defender T3/rax; aliados continuam em Push noutra
+lane; inimigos ainda estão visíveis ou em last-seen perto do alvo.
+
+**Esperado**:
+- O bot permanece comprometido com a lane de defesa por até 8 s.
+- Ao chegar, ataca o inimigo se houver condição local; caso contrário, fica no
+  ponto de defesa/usa attack-move, sem trocar imediatamente para Push/Farm.
+- Um sinal de ameaça direta mais urgente ou ping humano em outra lane pode
+  substituir o compromisso.
+
+### 10.I — Reunir o quinto aliado ao grupo de Push
+
+**Setup**: 4 aliados estão em modo Push na mesma lane e avançam juntos; bot
+saudável está na base, sem ser respondedor de defesa e sem ping de defesa ativo.
+
+**Esperado**:
+- O bot escolhe a mesma lane e parte para juntar-se ao grupo.
+- Não inicia Push isolado quando não existe grupo ativo.
+- HP abaixo de 35% ou ameaça defensiva prioritária impede a regra de reunião.
 
 ---
 
