@@ -1,0 +1,24 @@
+# Atualizações de Arquitetura e Comportamento (Auditoria)
+
+Este documento registra as refatorações e correções estruturais implementadas no fork para melhorar a estabilidade e a inteligência dos bots.
+
+## 1. Refatorações Estruturais
+- **Desacoplamento Push/Defend:** A lógica de quem deve defender a base foi isolada no `responder_policy.ts`. Tanto `aba_push.ts` quanto `aba_defend.ts` importam desse módulo neutro, quebrando a dependência circular.
+- **Cache Unificado:** Todos os caches locais de Push e Defend foram movidos para `global_cache.ts`. O estado do jogo (networth, torres, localizações) é calculado uma vez por tick e compartilhado.
+- **Desmembramento do jmz_func.lua:** O arquivo deixou de ser um "God Object". As lógicas de "Action Gates" (pode agir?) e "Hero Init" foram movidas para `action_gates.lua` e `hero_init.lua`. O `jmz_func.lua` agora apenas agrega e expõe as funções.
+
+## 2. Comportamentos e Regras de Negócio Adicionadas
+- **Defesa do Ancient:** `aba_defend.ts` agora força a âncora (ponto de encontro) no Ancient se ele estiver sob ataque, ignorando a lane.
+- **Kill Securement:** A função `J.ShouldChaseForKill` (em `jmz_func.lua`) é chamada no início do `Think()` dos modos para garantir que o bot não desista de alvos com menos de 25% de HP se tiver vantagem.
+- **Recuos de Emergência:** O `mode_retreat_generic.lua` agora força recuo absoluto se o HP estiver < 40% e em desvantagem numérica, ou se o bot estiver sob o efeito da ultimate do Dark Seer (Wall of Replica).
+- **Ganks e Surpresa:** O `mode_roam_generic.lua` agora dá um bônus de desejo para ganks quando o bot está em Fog of War ou invisível. Além disso, as builds de iniciadores (como Axe) foram corrigidas para incluir Blink Dagger.
+- **Watcher (npc_dota_lantern):** Devido a um bug da Valve (patch 7.42), os bots travavam tentando interagir. Criamos a função `J.GetSafeNeutralCreeps` que filtra essa unidade da lista de neutros nativos. Ela é usada no `mode_laning_generic.lua`, `override_generic/mode_laning_generic.lua` e `mode_farm_generic.lua`.
+- **Coordenação no Push:** `aba_push.ts` agora exige pelo menos 2 aliados por perto (raio de 1500) para o bot continuar pushando, evitando que ele se disperse e morra sozinho.
+- **Defesa contra Creeps:** `ShouldDefend` no `aba_defend.ts` agora força a defesa imediata se houver 3+ creeps atacando uma torre, ou 1+ creep no Ancient.
+- **TP Incoerente:** `aba_defend.ts` agora bloqueia o TP de botas/Tinker se o bot já estiver engajado em combate na lane atual.
+
+## 3. Regras Críticas de Workflow (Build e Deploy)
+1. Alterações em TypeScript exigem `npm run build` e validação com `grep -E "error TS" /tmp/build.log`.
+2. Alterações em Lua exigem validação de sintaxe (`luac5.1 -p <arquivo>.lua`).
+3. O script de deploy local é o `~/Workspace/scripts/update-oha.sh`.
+4. Sempre avisar se a alteração exige reiniciar o Dota 2 (🔴) ou se basta usar `script_reload` (🟢).
