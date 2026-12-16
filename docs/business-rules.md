@@ -214,7 +214,7 @@ unidade/posição ou desejo, conforme indicado.
 | `bots/mode_laning_generic.lua` | `GetDesire()` / `Think()` | nenhum; estado de bot/mundo | Desejo Laning; `Think` escolhe deny, last hit, harass, neutro ou posição. |
 | `bots/mode_laning_generic.lua` | `GetBestHarassTarget(enemies, range)` | lista de inimigos, alcance | `Unit \| nil`; melhor alvo de harass pelo score local. |
 | `bots/mode_farm_generic.lua` | `GetDesire()` / `GetDesireHelper()` | nenhum | Desejo Farm; helper aplica exclusões, cap e seleção de local/camp. |
-| `bots/mode_farm_generic.lua` | `Think()` / `OnStart()` / `OnEnd()` | nenhum | `Think` envia ataques e movimentos pela ponte do árbitro; clear de fila e casts de itens/habilidades continuam diretos. Hooks inicializam/resetam estado do modo. |
+| `bots/mode_farm_generic.lua` | `Think()` / `OnStart()` / `OnEnd()` | nenhum | `Think` envia ataques, movimentos e a limpeza de fila pendente de `runMode` pela ponte. O pedido é marcado em `GetDesire` e consumido apenas no modo ativo; limpezas de Blink do Anti-Mage e casts de itens/habilidades continuam diretos. Hooks inicializam/resetam estado do modo. |
 | `bots/mode_roam_generic.lua` | `GetDesire()` / `GetDesireHelper()` / `Think()` | nenhum | Desejo Roam; `Think` despacha ações compatíveis e limpezas explícitas de fila do Tinker/Spirit Breaker pelo árbitro, preservando `stop`. A retaliação após dano de torre só registra alvo durante a avaliação do desejo e é consumida pelo `Think` ativo; outros casts e ações enfileiradas continuam diretos. |
 | `bots/mode_roam_generic.lua` | `ActualGankDesire()` / `CheckLaneToGank(position)` | posição do bot | Desejo; `CheckLaneToGank` guarda lane escolhida em estado do módulo. |
 | `bots/mode_rune_generic.lua` | `GetDesire()` / `Think()` | nenhum | Desejo para runas/Wisdom; despacha pelo árbitro movimento comum/direto, ataques, Bottle sem alvo, coleta de runa, Blink e limpeza de fila com `stop=false`. |
@@ -493,7 +493,8 @@ coleta intenções de modos inativos, não altera o contrato de seleção `GetDe
 do runtime nem substitui `CanNotUseAction`/`MustReactNow`. A intent
 `clear_actions` só é executada quando um modo a submete; ela não estabelece uma
 política global de preempção. Roam usa `stop=true` para a espera de cura do
-Tinker e `stop=false` durante a carga do Spirit Breaker.
+Tinker e `stop=false` durante a carga do Spirit Breaker; Farm submete a limpeza
+`stop=true` de `runMode` somente em seu `Think` ativo.
 Outros modos e ações sem intent correspondente ainda podem emitir comandos
 diretamente. Portanto, isto não é a arbitragem global nem resolve por si só
 conflitos entre modos.
@@ -513,6 +514,7 @@ conflitos entre modos.
 | `bots/mode_secret_shop_generic.lua` | Despachar aproximação/reposicionamento até a loja pelo árbitro, preservando seleção da loja, desejo e gates. |
 | `bots/mode_side_shop_generic.lua` | Despachar movimentos e ataques compatíveis no fluxo de Tormentor; preservar chat, ping, seleção e gates. |
 | `bots/mode_roam_generic.lua` | Despachar as limpezas explícitas de fila do Tinker e Spirit Breaker, preservando respectivamente `stop=true` e `stop=false`. |
+| `bots/mode_farm_generic.lua` | Registrar a limpeza de fila de `runMode` durante `GetDesire` e executá-la em `Think` apenas quando Farm for o modo ativo; preservar a limpeza direta da sequência Blink de Anti-Mage. |
 | `bots/mode_retreat_generic.lua` | Só calcula desejo; não implementa `Think()` nem chamadas `Action_*`. Não criar executor paralelo sem validar o contrato do runtime. |
 | `bots/mode_push_tower_{top,mid,bot}_generic.lua` e `bots/mode_defend_tower_{top,mid,bot}_generic.lua` | Tornar wrappers adaptadores finos; garantir que desejos/intenção sejam coletados no ciclo correto. |
 | `bots/FunLib/action_gates.lua` / `bots/FunLib/jmz_func.lua` | Separar “ocupado” de “fila pendente”; fornecer ao árbitro a política única de preempção. Manter aliases `J.*` enquanto houver consumidores antigos. |

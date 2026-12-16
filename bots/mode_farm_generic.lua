@@ -52,6 +52,7 @@ local CleanupCachedVarsTime = -100
 local runTime = 0;
 local shouldRunTime = 0
 local runMode = false;
+local runModeQueueClearPending = false
 
 
 if bot.farmLocation == nil then bot.farmLocation = bot:GetLocation() end
@@ -88,6 +89,7 @@ function GetDesireHelper()
 		else
 			runTime = 0;
 			runMode = false;
+			runModeQueueClearPending = false
 		end
 
 		shouldRunTime = X.ShouldRun(bot);
@@ -97,7 +99,7 @@ function GetDesireHelper()
 				runTime = DotaTime();
 				runMode = true;
 				preferedCamp = nil;
-				bot:Action_ClearActions(true);
+				runModeQueueClearPending = true
 			end
 			return BOT_MODE_DESIRE_ABSOLUTE * 1.1;
 		end
@@ -537,10 +539,21 @@ function OnEnd()
 	hLaneCreepList  = {};
 	runMode = false;
 	runTime = 0;
+	runModeQueueClearPending = false
 	bot:SetTarget(nil);
 end
 
 function Think()
+	if runModeQueueClearPending then
+		if not dispatchActionIntent(bot, "farm.run-mode-clear-queue", 100, {
+			kind = "clear_actions",
+			stop = true,
+		}) then
+			return
+		end
+		runModeQueueClearPending = false
+	end
+
 	-- OHA FIX: Se há um alvo letal, ignore o modo atual e persiga
 	local properTarget = J.GetProperTarget(bot)
 	if J.ShouldChaseForKill(bot, properTarget) then

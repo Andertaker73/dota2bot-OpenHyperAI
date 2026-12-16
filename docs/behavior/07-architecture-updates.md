@@ -10,7 +10,7 @@ Este documento registra as refatorações e correções estruturais implementada
 - **Dispatch no Attack:** Os modos de Attack genérico e de heróis especiais agora enviam seus movimentos/ataques selecionados ao dispatcher. Permanecem os gates e as regras de escolha existentes; esta etapa não arbitra entre modos nem muda casts, itens ou limpezas de fila.
 - **Dispatch em Defend:** Movimentos, ataques, `Action_AttackMove` e TP para localização de `DefendThink` passam pelo árbitro. O TP ainda é validado por `jmz.CanCastAbility` antes do dispatch; seleção de destino, compromisso pós-TP e gates permanecem inalterados. Outros tipos de cast continuam diretos.
 - **Dispatch em Push:** Ataques e movimentos de `PushThink` agora usam a ponte TypeScript compartilhada com Defend. `GetPushDesire` deixou de emitir o ataque ao Ancient durante a avaliação do desejo; a intenção equivalente é executada somente pelo `Think` do Push ativo. Isso continua sendo dispatch por modo, não arbitragem global.
-- **Dispatch em Farm:** Ataques e movimentos de `mode_farm_generic.lua` usam a mesma ponte. O clear de fila ao entrar em `runMode` e casts de itens/habilidades permanecem diretos, pois não são intents suportadas; os gates e a seleção de alvo/localização não mudaram.
+- **Dispatch em Farm:** Ataques, movimentos e a limpeza de fila de `runMode` usam a ponte. O pedido de limpeza é registrado durante `GetDesire` e executado apenas pelo `Think` ativo; a limpeza anterior à sequência de Blink do Anti-Mage e casts de itens/habilidades permanecem diretos.
 - **Dispatch em Team Roam:** Ataques e evasão de zona de habilidade no `Think()` de `mode_team_roam_generic.lua` usam a ponte. A coleta de itens, `Action_PickUpItem`, helpers externos de unidades especiais, casts e seleção de alvo permanecem inalterados; isso não é arbitragem global.
 - **Dispatch em Roam solo:** Movimentos, ataques, `Action_AttackMove`, uso do Twin Gate, retaliação após dano de torre e as limpezas explícitas de fila de Tinker/Spirit Breaker usam a ponte. Os valores de `stop` são preservados. A avaliação de desejo apenas registra temporariamente o alvo da retaliação; o `Think()` ativo o consome depois dos gates. O primeiro dispatch válido no `Think()` impede que rotinas posteriores sobrescrevam a ação no mesmo tick. Outros casts e ações enfileiradas permanecem fora desta migração. Não há arbitragem global entre modos.
 - **Intents de habilidade:** O árbitro suporta `use_ability_on_location` e `use_ability_on_entity`; TP de resposta à ameaça de base em Defend e uso do Twin Gate em Roam usam essas intents. A integração continua por modo ativo, sem alterar gates nem mover outros casts para o árbitro.
@@ -50,6 +50,7 @@ cada cenário foi reproduzido em jogo:
   fora desse ciclo.
 - **Há modos com ações diretas ainda não integradas:** vários modos ainda
   limpam filas diretamente; Rune já despacha sua chamada explícita de limpeza.
+  Farm mantém diretas as limpezas associadas à sequência de Blink do Anti-Mage;
   Side Shop ainda mantém chat e ping diretos.
   Outpost, Ward, Assemble, Secret Shop e as ações compatíveis de Side Shop/Rune
   já usam a ponte.
