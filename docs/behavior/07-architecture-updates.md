@@ -21,7 +21,7 @@ Este documento registra as refatorações e correções estruturais implementada
 - **Dispatch em Team Roam:** Ataques, evasão, ataque a unidades especiais e coleta de itens usam a ponte. A coleta ocorre como fallback, só quando o desejo ativo está abaixo de `HIGH`, e não substitui combate/posicionamento. A flag para atacar unidades especiais é renovada em cada `GetDesire`. A recuperação ociosa só é executada no `Think` ativo, com fallback `LOW` quando necessário. Casts continuam diretos; isso não arbitra desejos entre modos.
 - **Dispatch de compras e recuperação de itens:** Movimentos para Secret Shop e recuperação de itens do herói e do urso do Lone Druid passam pela ponte com prioridade baixa; são suspensos durante Retreat ou quando o desejo do modo ativo é `HIGH` ou maior. O courier mantém suas próprias ordens; nenhum comando do courier participa da arbitragem do herói.
 - **Dispatch em Roam solo:** Movimentos, ataques, `Action_AttackMove`, uso do Twin Gate, retaliação após dano de torre e as limpezas explícitas de fila de Tinker/Spirit Breaker usam a ponte. Os valores de `stop` são preservados. A avaliação de desejo apenas registra temporariamente o alvo da retaliação; o `Think()` ativo o consome depois dos gates. O primeiro dispatch válido no `Think()` impede que rotinas posteriores sobrescrevam a ação no mesmo tick. Outros casts e ações enfileiradas permanecem fora desta migração. Não há arbitragem global entre modos.
-- **Intents de habilidade e itens:** O árbitro suporta `use_ability_on_location`, `use_ability_on_entity`, coleta de runa e coleta de item; TP de resposta à ameaça de base, Twin Gate e recuperações de item usam essas intents. A seleção de modo continua com o runtime.
+- **Intents de habilidade e itens:** O árbitro suporta habilidades/itens sem alvo, em localização, em entidade ou em árvore, coleta de runa e coleta de item. Os usos genéricos imediatos de itens que não exigem sequência (`sCastType ~= 'twice'`) e todos os usos ativos de habilidade em árvore passam pela ponte; TP de resposta à ameaça de base, Twin Gate e recuperações de item também usam intents. A seleção de modo continua com o runtime.
 - **Dispatch em Outpost:** Aproximação, captura e ataque de `mode_outpost_generic.lua` usam a ponte compartilhada; o gate, a seleção do posto e a escolha entre habilidade de captura e ataque permanecem inalterados.
 - **Dispatch em Ward:** Aproximação, plantio de Observer/Sentry e alternância de `item_ward_dispenser` usam intents existentes do árbitro. Seleção de spots, segurança de localização, gates e timestamps de plantio permanecem no modo.
 - **Dispatch em Rune:** Movimento por localização e em linha reta, ataques, Bottle sem alvo, coleta de runa, Blink e limpeza da fila sem parar a ação atual (`stop=false`) usam intents do árbitro.
@@ -81,11 +81,12 @@ concorrentes ou de interrupção de ações válidas.
    contém chamadas diretas, mas seu nome indica que não é um modo genérico
    ativo.
 5. **Intents ainda incompletas.** O dispatcher cobre limpeza, movimento,
-   ataque, habilidades sem alvo/em localização/em entidade, coleta de runa e
-   coleta de item. Ainda faltam formas explícitas para
-   `Action_UseAbilityOnTree` e ações de inventário. Side Shop mantém chat/ping
-   diretos; casts e filas de algumas sequências continuam diretos e podem
-   substituir intents da ponte.
+   ataque, habilidades/itens sem alvo, em localização, entidade ou árvore,
+   coleta de runa e coleta de item. Os usos genéricos de itens sem sequência
+   foram migrados; sequências que exigem `ActionQueue_*`, ações especiais de
+   inventário, chat/ping do Side Shop e algumas chamadas diretas em scripts de
+   herói ainda não são compostas como intents atômicas e podem substituir
+   intents da ponte.
 6. **Retreat não tem executor próprio neste fork.** `mode_retreat_generic.lua`
    calcula desejo, mas não define `Think()` nem emite `Action_*`; o recuo
    explícito depende do comportamento padrão do runtime.

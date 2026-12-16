@@ -8,6 +8,7 @@ local supportedIntents = {
     move_directly = true,
     use_ability_on_location = true,
     use_ability_on_entity = true,
+    use_ability_on_tree = true,
     use_ability = true,
     pick_up_rune = true,
     pick_up_item = true,
@@ -50,11 +51,13 @@ function ActionArbiter:Submit(tick, candidate)
         or intent.kind == "use_ability_on_location"
     then
         assert(intent.location ~= nil, "location intent requires a location")
+    elseif intent.kind == "use_ability_on_tree" then
+        assert(type(intent.tree) == "number", "use_ability_on_tree intent requires a numeric tree")
     elseif intent.kind ~= "use_ability" then
         assert(intent.target ~= nil, intent.kind .. " intent requires a target")
     end
     if intent.kind == "use_ability" or intent.kind == "use_ability_on_location"
-        or intent.kind == "use_ability_on_entity"
+        or intent.kind == "use_ability_on_entity" or intent.kind == "use_ability_on_tree"
     then
         assert(intent.ability ~= nil, intent.kind .. " intent requires an ability")
     end
@@ -72,6 +75,7 @@ function ActionArbiter:Submit(tick, candidate)
             target = intent.target,
             location = intent.location,
             ability = intent.ability,
+            tree = intent.tree,
             once = intent.once,
             rune = intent.rune,
             stop = intent.stop,
@@ -141,6 +145,8 @@ function ActionArbiter:Resolve(tick, now)
             intentIsActionable = intent.ability ~= nil
         elseif intent.kind == "use_ability_on_location" then
             intentIsActionable = intent.ability ~= nil and intent.location ~= nil
+        elseif intent.kind == "use_ability_on_tree" then
+            intentIsActionable = intent.ability ~= nil and type(intent.tree) == "number"
         elseif intent.kind == "use_ability_on_entity" then
             intentIsActionable = intent.ability ~= nil
                 and intent.target ~= nil
@@ -253,6 +259,14 @@ function ActionArbiter:Execute(bot, candidate)
             return false
         end
         bot:Action_UseAbilityOnEntity(intent.ability, intent.target)
+        return true
+    end
+
+    if intent.kind == "use_ability_on_tree" then
+        if intent.ability == nil or type(intent.tree) ~= "number" then
+            return false
+        end
+        bot:Action_UseAbilityOnTree(intent.ability, intent.tree)
         return true
     end
 

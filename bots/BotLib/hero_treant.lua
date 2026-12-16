@@ -198,7 +198,11 @@ function X.SkillsComplement()
     EyesInTheForestDesire, EyesInTheForestTarget = X.ConsiderEyesInTheForest()
     if EyesInTheForestDesire > 0
     then
-        bot:Action_UseAbilityOnTree(EyesInTheForest, EyesInTheForestTarget)
+        dispatchActionIntent(bot, "hero-treant.eyes-in-the-forest", 70, {
+            kind = "use_ability_on_tree",
+            ability = EyesInTheForest,
+            tree = EyesInTheForestTarget,
+        })
         return
     end
 

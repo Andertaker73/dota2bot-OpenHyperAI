@@ -2,6 +2,8 @@ local X = {}
 local bot = GetBot()
 
 local J = require( GetScriptDirectory()..'/FunLib/jmz_func' )
+local ActionArbiterBridge = require( GetScriptDirectory()..'/FunLib/action_arbiter_bridge' )
+local dispatchActionIntent = ActionArbiterBridge.dispatchActionIntent
 local Minion = dofile( GetScriptDirectory()..'/FunLib/aba_minion' )
 local sTalentList = J.Skill.GetTalentList( bot )
 local sAbilityList = J.Skill.GetAbilityList( bot )
@@ -171,7 +173,11 @@ function X.SkillsComplement()
     TreeDanceDesire, TreeDanceTarget = X.ConsiderTreeDance()
     if TreeDanceDesire > 0
     then
-        bot:Action_UseAbilityOnTree(TreeDance, TreeDanceTarget)
+        dispatchActionIntent(bot, "hero-monkey-king.tree-dance", 70, {
+            kind = "use_ability_on_tree",
+            ability = TreeDance,
+            tree = TreeDanceTarget,
+        })
         return
     end
 

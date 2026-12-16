@@ -9,6 +9,8 @@ local bDebugMode = ( 10 == 10 )
 
 local J = require( GetScriptDirectory()..'/FunLib/jmz_func' )
 local Utils = require( GetScriptDirectory()..'/FunLib/utils' )
+local ActionArbiterBridge = require( GetScriptDirectory()..'/FunLib/action_arbiter_bridge' )
+local dispatchActionIntent = ActionArbiterBridge.dispatchActionIntent
 local BotBuild = dofile( GetScriptDirectory().."/BotLib/"..string.gsub( botName, "npc_dota_", "" ) )
 local Localization = require( GetScriptDirectory()..'/FunLib/localization' )
 local Customize = require(GetScriptDirectory()..'/Customize/general')
@@ -1032,19 +1034,34 @@ function X.SetUseItem( hItem, hItemTarget, sCastType )
 
 	if sCastType == 'none'
 	then
-		bot:Action_UseAbility( hItem )
+		dispatchActionIntent(bot, "item-use.generic", 60, {
+			kind = "use_ability",
+			ability = hItem,
+		})
 		return
 	elseif sCastType == 'unit' and type(hItemTarget) == 'table'
 	then
-		bot:Action_UseAbilityOnEntity( hItem, hItemTarget )
+		dispatchActionIntent(bot, "item-use.generic", 60, {
+			kind = "use_ability_on_entity",
+			ability = hItem,
+			target = hItemTarget,
+		})
 		return
 	elseif sCastType == 'ground' or (hItemTarget and type(hItemTarget) ~= 'number' and type(hItemTarget) ~= 'table' and hItemTarget.x ~= nil) -- in case target is a location
 	then
-		bot:Action_UseAbilityOnLocation( hItem, hItemTarget )
+		dispatchActionIntent(bot, "item-use.generic", 60, {
+			kind = "use_ability_on_location",
+			ability = hItem,
+			location = hItemTarget,
+		})
 		return
 	elseif sCastType == 'tree'
 	then
-		bot:Action_UseAbilityOnTree( hItem, hItemTarget )
+		dispatchActionIntent(bot, "item-use.generic", 60, {
+			kind = "use_ability_on_tree",
+			ability = hItem,
+			tree = hItemTarget,
+		})
 		return
 	elseif sCastType == 'twice'
 	then

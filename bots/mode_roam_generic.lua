@@ -232,7 +232,11 @@ end
 function ThinkIndividualRoaming()
 	if tangoDesire and tangoDesire > 0 and tangoTarget then
 		local hItem = bot:GetItemInSlot( tangoSlot )
-		bot:Action_UseAbilityOnTree( hItem, tangoTarget )
+		RoamDispatchIntent({
+			kind = "use_ability_on_tree",
+			ability = hItem,
+			tree = tangoTarget,
+		})
 		return
 	end
 

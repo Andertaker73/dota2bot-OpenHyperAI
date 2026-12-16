@@ -3,6 +3,8 @@ local bot = GetBot()
 local bDebugMode = ( 1 == 10 )
 
 local J = require( GetScriptDirectory()..'/FunLib/jmz_func' )
+local ActionArbiterBridge = require( GetScriptDirectory()..'/FunLib/action_arbiter_bridge' )
+local dispatchActionIntent = ActionArbiterBridge.dispatchActionIntent
 local Minion = dofile( GetScriptDirectory()..'/FunLib/aba_minion' )
 local sTalentList = J.Skill.GetTalentList( bot )
 local sAbilityList = J.Skill.GetAbilityList( bot )
@@ -235,7 +237,11 @@ function X.SkillsComplement()
             bot:Action_UseAbilityOnEntity(GrapplingClaw, castGrapplingClawTarget)
             return
         elseif sType == 'tree' then
-            bot:Action_UseAbilityOnTree(GrapplingClaw, castGrapplingClawTarget)
+            dispatchActionIntent(bot, "hero-kez.grappling-claw-tree", 70, {
+                kind = "use_ability_on_tree",
+                ability = GrapplingClaw,
+                tree = castGrapplingClawTarget,
+            })
             return
         end
 		return

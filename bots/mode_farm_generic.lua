@@ -1007,7 +1007,11 @@ function X.CouldBlade(bot,nLocation)
 				   and tResult.distance <= 96
 				   and J.GetLocationToLocationDistance(treeLoc,nLocation) < dist
 				then
-					bot:Action_UseAbilityOnTree(blade, t);
+					dispatchActionIntent(bot, "farm.clear-tree", 55, {
+						kind = "use_ability_on_tree",
+						ability = blade,
+						tree = t,
+					})
 					return true;
 				end
 			end

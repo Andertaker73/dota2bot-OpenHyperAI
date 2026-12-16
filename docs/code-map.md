@@ -6,12 +6,12 @@
 
 | Função | Parâmetros | Retorno | Exportada | Chamada por | Linha |
 |---|---|---|---|---|---|
-| `ActionArbiter.NewTick` | now | — | não | bots/FunLib/action_arbiter_bridge.lua<br>bots/mode_laning_generic.lua<br>typescript/bots/FunLib/action_arbiter_bridge.ts | 17 |
-| `ActionArbiter.Submit` | tick, candidate | — | não | bots/FunLib/action_arbiter_bridge.lua<br>bots/mode_laning_generic.lua<br>typescript/bots/FunLib/action_arbiter_bridge.ts | 27 |
-| `ActionArbiter.CanDispatch` | bot, candidate, now | — | não | bots/FunLib/action_arbiter_bridge.lua<br>typescript/bots/FunLib/action_arbiter_bridge.ts | 85 |
-| `ActionArbiter.RecordDispatch` | bot, candidate, now | — | não | bots/FunLib/action_arbiter_bridge.lua<br>typescript/bots/FunLib/action_arbiter_bridge.ts | 102 |
-| `ActionArbiter.Resolve` | tick, now | — | não | bots/FunLib/action_arbiter_bridge.lua<br>bots/mode_laning_generic.lua<br>typescript/bots/FunLib/action_arbiter_bridge.ts | 120 |
-| `ActionArbiter.Execute` | bot, candidate | — | não | bots/FunLib/action_arbiter_bridge.lua<br>typescript/bots/FunLib/action_arbiter_bridge.ts | 164 |
+| `ActionArbiter.NewTick` | now | — | não | bots/FunLib/action_arbiter_bridge.lua<br>bots/mode_laning_generic.lua<br>typescript/bots/FunLib/action_arbiter_bridge.ts | 18 |
+| `ActionArbiter.Submit` | tick, candidate | — | não | bots/FunLib/action_arbiter_bridge.lua<br>bots/mode_laning_generic.lua<br>typescript/bots/FunLib/action_arbiter_bridge.ts | 28 |
+| `ActionArbiter.CanDispatch` | bot, candidate, now | — | não | bots/FunLib/action_arbiter_bridge.lua<br>typescript/bots/FunLib/action_arbiter_bridge.ts | 89 |
+| `ActionArbiter.RecordDispatch` | bot, candidate, now | — | não | bots/FunLib/action_arbiter_bridge.lua<br>typescript/bots/FunLib/action_arbiter_bridge.ts | 106 |
+| `ActionArbiter.Resolve` | tick, now | — | não | bots/FunLib/action_arbiter_bridge.lua<br>bots/mode_laning_generic.lua<br>typescript/bots/FunLib/action_arbiter_bridge.ts | 124 |
+| `ActionArbiter.Execute` | bot, candidate | — | não | bots/FunLib/action_arbiter_bridge.lua<br>typescript/bots/FunLib/action_arbiter_bridge.ts | 170 |
 
 ## `bots/FunLib/jmz_func.lua`
 
@@ -433,12 +433,12 @@
 | `X.IsNearLaneFront` | bot | — | não | bots/BotLib/hero_skeleton_king.lua | 959 |
 | `X.IsUnitAroundLocation` | vLoc, nRadius | — | não | bots/mode_rune_generic.lua | 973 |
 | `X.CouldBlade` | bot, nLocation | — | não | — | 988 |
-| `X.CouldBlink` | bot, nLocation | — | não | bots/mode_rune_generic.lua | 1021 |
-| `X.IsLocCanBeSeen` | vLoc | — | não | — | 1098 |
-| `PickOneAnnouncer` | — | — | não | bots/mode_laning_generic.lua | 1115 |
-| `AnnounceMessages` | — | — | não | bots/mode_laning_generic.lua | 1127 |
-| `X.ShouldRun` | bot | — | não | bots/mode_retreat_generic.lua | 1171 |
-| `X.IsThereT3Detroyed` | — | — | não | — | 1432 |
+| `X.CouldBlink` | bot, nLocation | — | não | bots/mode_rune_generic.lua | 1025 |
+| `X.IsLocCanBeSeen` | vLoc | — | não | — | 1102 |
+| `PickOneAnnouncer` | — | — | não | bots/mode_laning_generic.lua | 1119 |
+| `AnnounceMessages` | — | — | não | bots/mode_laning_generic.lua | 1131 |
+| `X.ShouldRun` | bot | — | não | bots/mode_retreat_generic.lua | 1175 |
+| `X.IsThereT3Detroyed` | — | — | não | — | 1436 |
 
 ## `bots/mode_laning_generic.lua`
 
@@ -522,62 +522,62 @@
 | `RoamUseAbilityOnEntity` | ability, target | — | não | — | 190 |
 | `Think` | — | — | não | bots/BotLib/hero_muerta.lua<br>bots/Buff/Timers.lua<br>bots/FretBots/Timers.lua<br>bots/FunLib/aba_minion.lua<br>bots/FunLib/aba_special_units.lua | 198 |
 | `ThinkIndividualRoaming` | — | — | não | — | 232 |
-| `DoTrample` | vLoc | — | não | — | 795 |
-| `TrampleToBase` | — | — | não | — | 804 |
-| `ThinkGeneralRoaming` | — | — | não | — | 810 |
-| `GeneralReactToStackedDebuff` | enemyHeroName | — | não | — | 985 |
-| `MoveAwayFromTarget` | target, keepDistance | — | não | — | 998 |
-| `ActualGankDesire` | — | — | não | — | 1008 |
-| `SetupTwinGates` | — | — | não | — | 1024 |
-| `ThinkActualGankingInLanes` | — | — | não | — | 1041 |
-| `OnStart` | — | — | não | bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/mode_attack_generic.lua<br>bots/mode_farm_generic.lua<br>bots/mode_outpost_generic.lua<br>bots/mode_rune_generic.lua | 1082 |
-| `OnEnd` | — | — | não | bots/FunLib/aba_defend.lua<br>bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/mode_assemble_generic.lua<br>bots/mode_attack_generic.lua<br>bots/mode_farm_generic.lua | 1085 |
-| `IsInHealthyState` | — | — | não | — | 1093 |
-| `CheckLaneToGank` | botPosition | — | não | — | 1097 |
-| `HasSufficientMana` | nMana | — | não | — | 1191 |
-| `GetGateNearLane` | laneLoc | — | não | — | 1195 |
-| `TinkerWaitInBaseAndHeal` | — | — | não | — | 1210 |
-| `GetMortimerKissesTarget` | — | — | não | — | 1221 |
-| `ConsiderUseTango` | — | — | não | — | 1258 |
-| `ConsiderWaitInBaseToHeal` | — | — | não | — | 1294 |
-| `ConsiderHeroMoveOutsideFountain` | — | — | não | — | 1336 |
-| `CanBeAffectedByChainFrost` | — | — | não | — | 1368 |
-| `ConsiderGeneralRoamingInConditions` | — | — | não | — | 1383 |
-| `GetTargetEnemy` | unitName | — | não | — | 1668 |
-| `CheckHighPriorityChannelAbility` | abilityName | — | não | — | 1689 |
-| `<anon>` | — | — | não | — | 1697 |
+| `DoTrample` | vLoc | — | não | — | 799 |
+| `TrampleToBase` | — | — | não | — | 808 |
+| `ThinkGeneralRoaming` | — | — | não | — | 814 |
+| `GeneralReactToStackedDebuff` | enemyHeroName | — | não | — | 989 |
+| `MoveAwayFromTarget` | target, keepDistance | — | não | — | 1002 |
+| `ActualGankDesire` | — | — | não | — | 1012 |
+| `SetupTwinGates` | — | — | não | — | 1028 |
+| `ThinkActualGankingInLanes` | — | — | não | — | 1045 |
+| `OnStart` | — | — | não | bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/mode_attack_generic.lua<br>bots/mode_farm_generic.lua<br>bots/mode_outpost_generic.lua<br>bots/mode_rune_generic.lua | 1086 |
+| `OnEnd` | — | — | não | bots/FunLib/aba_defend.lua<br>bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/mode_assemble_generic.lua<br>bots/mode_attack_generic.lua<br>bots/mode_farm_generic.lua | 1089 |
+| `IsInHealthyState` | — | — | não | — | 1097 |
+| `CheckLaneToGank` | botPosition | — | não | — | 1101 |
+| `HasSufficientMana` | nMana | — | não | — | 1195 |
+| `GetGateNearLane` | laneLoc | — | não | — | 1199 |
+| `TinkerWaitInBaseAndHeal` | — | — | não | — | 1214 |
+| `GetMortimerKissesTarget` | — | — | não | — | 1225 |
+| `ConsiderUseTango` | — | — | não | — | 1262 |
+| `ConsiderWaitInBaseToHeal` | — | — | não | — | 1298 |
+| `ConsiderHeroMoveOutsideFountain` | — | — | não | — | 1340 |
+| `CanBeAffectedByChainFrost` | — | — | não | — | 1372 |
+| `ConsiderGeneralRoamingInConditions` | — | — | não | — | 1387 |
+| `GetTargetEnemy` | unitName | — | não | — | 1672 |
+| `CheckHighPriorityChannelAbility` | abilityName | — | não | — | 1693 |
 | `<anon>` | — | — | não | — | 1701 |
 | `<anon>` | — | — | não | — | 1705 |
 | `<anon>` | — | — | não | — | 1709 |
 | `<anon>` | — | — | não | — | 1713 |
 | `<anon>` | — | — | não | — | 1717 |
-| `<anon>` | — | — | não | — | 1727 |
-| `<anon>` | — | — | não | — | 1739 |
+| `<anon>` | — | — | não | — | 1721 |
+| `<anon>` | — | — | não | — | 1731 |
 | `<anon>` | — | — | não | — | 1743 |
-| `<anon>` | — | — | não | — | 1770 |
-| `<anon>` | — | — | não | — | 1782 |
+| `<anon>` | — | — | não | — | 1747 |
+| `<anon>` | — | — | não | — | 1774 |
 | `<anon>` | — | — | não | — | 1786 |
-| `<anon>` | — | — | não | — | 1794 |
+| `<anon>` | — | — | não | — | 1790 |
 | `<anon>` | — | — | não | — | 1798 |
-| `<anon>` | — | — | não | — | 1820 |
-| `<anon>` | — | — | não | — | 1835 |
-| `<anon>` | — | — | não | — | 1847 |
-| `<anon>` | — | — | não | — | 1866 |
-| `<anon>` | — | — | não | — | 1877 |
-| `<anon>` | — | — | não | — | 1888 |
-| `<anon>` | — | — | não | — | 1899 |
-| `<anon>` | — | — | não | — | 1910 |
-| `<anon>` | — | — | não | — | 1913 |
-| `<anon>` | — | — | não | — | 1923 |
-| `<anon>` | — | — | não | — | 1934 |
-| `<anon>` | — | — | não | — | 1971 |
-| `<anon>` | — | — | não | — | 2006 |
-| `<anon>` | — | — | não | — | 2022 |
-| `<anon>` | — | — | não | — | 2034 |
-| `<anon>` | — | — | não | — | 2046 |
-| `<anon>` | — | — | não | — | 2062 |
-| `<anon>` | — | — | não | — | 2075 |
-| `<anon>` | — | — | não | — | 2087 |
+| `<anon>` | — | — | não | — | 1802 |
+| `<anon>` | — | — | não | — | 1824 |
+| `<anon>` | — | — | não | — | 1839 |
+| `<anon>` | — | — | não | — | 1851 |
+| `<anon>` | — | — | não | — | 1870 |
+| `<anon>` | — | — | não | — | 1881 |
+| `<anon>` | — | — | não | — | 1892 |
+| `<anon>` | — | — | não | — | 1903 |
+| `<anon>` | — | — | não | — | 1914 |
+| `<anon>` | — | — | não | — | 1917 |
+| `<anon>` | — | — | não | — | 1927 |
+| `<anon>` | — | — | não | — | 1938 |
+| `<anon>` | — | — | não | — | 1975 |
+| `<anon>` | — | — | não | — | 2010 |
+| `<anon>` | — | — | não | — | 2026 |
+| `<anon>` | — | — | não | — | 2038 |
+| `<anon>` | — | — | não | — | 2050 |
+| `<anon>` | — | — | não | — | 2066 |
+| `<anon>` | — | — | não | — | 2079 |
+| `<anon>` | — | — | não | — | 2091 |
 
 ## `bots/mode_roshan_generic.lua`
 

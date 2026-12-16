@@ -199,7 +199,11 @@ function X.SkillsComplement()
 	TreeGrabDesire, TreeGrabTarget = X.ConsiderTreeGrab()
 	if TreeGrabDesire > 0
 	then
-		bot:Action_UseAbilityOnTree(TreeGrab, TreeGrabTarget)
+		dispatchActionIntent(bot, "hero-tiny.tree-grab", 70, {
+			kind = "use_ability_on_tree",
+			ability = TreeGrab,
+			tree = TreeGrabTarget,
+		})
 		return
 	end
 
