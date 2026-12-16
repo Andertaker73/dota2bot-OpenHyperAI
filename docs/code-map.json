@@ -497,7 +497,7 @@
     "name": "OnEnd",
     "params": "",
     "returns": "void",
-    "line": 1191,
+    "line": 1195,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_defend.lua",
@@ -11244,7 +11244,7 @@
     "name": "ActionArbiter.NewTick",
     "params": "now",
     "returns": "",
-    "line": 10,
+    "line": 11,
     "exported": false,
     "callers": [
       "bots/FunLib/action_arbiter.lua",
@@ -11261,7 +11261,7 @@
     "name": "ActionArbiter.Submit",
     "params": "tick, candidate",
     "returns": "",
-    "line": 20,
+    "line": 21,
     "exported": false,
     "callers": [
       "bots/FunLib/action_arbiter.lua",
@@ -11278,7 +11278,7 @@
     "name": "ActionArbiter.Resolve",
     "params": "tick, now",
     "returns": "",
-    "line": 61,
+    "line": 68,
     "exported": false,
     "callers": [
       "bots/FunLib/action_arbiter.lua",
@@ -11295,7 +11295,7 @@
     "name": "ActionArbiter.Execute",
     "params": "bot, candidate",
     "returns": "",
-    "line": 87,
+    "line": 95,
     "exported": false,
     "callers": [
       "bots/FunLib/action_arbiter.lua",

@@ -944,7 +944,11 @@ export function DefendThink(bot: Unit, lane: Lane) {
                     (bot as any)._defendCommitUntil = DotaTime() + BASE_THREAT_HOLD;
                     (bot as any).laneToDefend = targetLane;
                     if (jmz.CanCastAbility(tp)) {
-                        bot.Action_UseAbilityOnLocation(tp, dest);
+                        dispatchActionIntent(bot, "defend.base-threat-tp", 110, {
+                            kind: "use_ability_on_location",
+                            ability: tp,
+                            location: dest,
+                        });
                         return;
                     }
                     dispatchActionIntent(bot, "defend.base-threat-position", 100, {

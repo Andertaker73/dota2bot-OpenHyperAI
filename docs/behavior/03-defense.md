@@ -336,10 +336,10 @@ o bot saia da defesa no tick seguinte.
 
 **Sem essa janela**, o bot chega no prédio e fica parado 1-2s.
 
-Os ataques, movimentos e comandos `Action_AttackMove` de `DefendThink` agora
-passam pelo `action_arbiter.lua`; o uso do TP (`Action_UseAbilityOnLocation`)
-permanece direto até o árbitro ter suporte tipado e validado a intents de
-habilidade. Os gates e a seleção atual de destino não foram alterados.
+Os ataques, movimentos, comandos `Action_AttackMove` e TP para localização de
+`DefendThink` passam pelo `action_arbiter.lua`. O TP ainda é validado por
+`jmz.CanCastAbility` antes do dispatch. Os gates e a seleção atual de destino
+não foram alterados.
 
 ---
 

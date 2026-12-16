@@ -5,6 +5,7 @@ local supportedIntents = {
     attack_move = true,
     move_to_unit = true,
     move_to_location = true,
+    use_ability_on_location = true,
 }
 
 function ActionArbiter:NewTick(now)
@@ -32,10 +33,15 @@ function ActionArbiter:Submit(tick, candidate)
     local intent = candidate.intent
     assert(supportedIntents[intent.kind], "ActionArbiter received an unsupported intent kind")
 
-    if intent.kind == "move_to_location" or intent.kind == "attack_move" then
-        assert(intent.location ~= nil, "move_to_location intent requires a location")
+    if intent.kind == "move_to_location" or intent.kind == "attack_move"
+        or intent.kind == "use_ability_on_location"
+    then
+        assert(intent.location ~= nil, "location intent requires a location")
     else
         assert(intent.target ~= nil, intent.kind .. " intent requires a target")
+    end
+    if intent.kind == "use_ability_on_location" then
+        assert(intent.ability ~= nil, "use_ability_on_location intent requires an ability")
     end
     if intent.kind == "attack_unit" then
         assert(type(intent.once) == "boolean", "attack_unit intent requires a once flag")
@@ -50,6 +56,7 @@ function ActionArbiter:Submit(tick, candidate)
             kind = intent.kind,
             target = intent.target,
             location = intent.location,
+            ability = intent.ability,
             once = intent.once,
         },
     }
@@ -67,11 +74,12 @@ function ActionArbiter:Resolve(tick, now)
     local winner = nil
     for _, candidate in ipairs(tick.candidates) do
         local intent = candidate.intent
-        local targetIsAlive =
+        local intentIsActionable =
             intent.kind == "move_to_location" or
                 intent.kind == "attack_move" or
+                intent.kind == "use_ability_on_location" or
             (intent.target ~= nil and intent.target:IsAlive())
-        if candidate.expiresAt >= now and targetIsAlive
+        if candidate.expiresAt >= now and intentIsActionable
             and (winner == nil
                 or candidate.priority > winner.priority
                 or (candidate.priority == winner.priority and candidate.desire > winner.desire))
@@ -120,6 +128,14 @@ function ActionArbiter:Execute(bot, candidate)
             return false
         end
         bot:Action_AttackMove(intent.location)
+        return true
+    end
+
+    if intent.kind == "use_ability_on_location" then
+        if intent.ability == nil or intent.location == nil then
+            return false
+        end
+        bot:Action_UseAbilityOnLocation(intent.ability, intent.location)
         return true
     end
 
