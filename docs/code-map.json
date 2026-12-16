@@ -13209,7 +13209,7 @@
     "name": "GetDesire",
     "params": "",
     "returns": "",
-    "line": 54,
+    "line": 55,
     "exported": false,
     "callers": [
       "bots/--mode_item_generic.lua",
@@ -13246,7 +13246,7 @@
     "name": "GetDesireHelper",
     "params": "",
     "returns": "",
-    "line": 73,
+    "line": 77,
     "exported": false,
     "callers": [
       "bots/mode_farm_generic.lua",
@@ -13266,7 +13266,7 @@
     "name": "RoamDispatchIntent",
     "params": "intent",
     "returns": "",
-    "line": 155,
+    "line": 159,
     "exported": false,
     "callers": [
       "bots/mode_roam_generic.lua"
@@ -13278,7 +13278,7 @@
     "name": "RoamMoveToLocation",
     "params": "location",
     "returns": "",
-    "line": 164,
+    "line": 168,
     "exported": false,
     "callers": [
       "bots/mode_roam_generic.lua"
@@ -13290,7 +13290,7 @@
     "name": "RoamAttackUnit",
     "params": "target, once",
     "returns": "",
-    "line": 171,
+    "line": 175,
     "exported": false,
     "callers": [
       "bots/mode_roam_generic.lua"
@@ -13302,7 +13302,7 @@
     "name": "RoamAttackMove",
     "params": "location",
     "returns": "",
-    "line": 179,
+    "line": 183,
     "exported": false,
     "callers": [
       "bots/mode_roam_generic.lua"
@@ -13314,7 +13314,7 @@
     "name": "RoamUseAbilityOnEntity",
     "params": "ability, target",
     "returns": "",
-    "line": 186,
+    "line": 190,
     "exported": false,
     "callers": [
       "bots/mode_roam_generic.lua"
@@ -13326,7 +13326,7 @@
     "name": "Think",
     "params": "",
     "returns": "",
-    "line": 194,
+    "line": 198,
     "exported": false,
     "callers": [
       "bots/BotLib/hero_muerta.lua",
@@ -13369,7 +13369,7 @@
     "name": "ThinkIndividualRoaming",
     "params": "",
     "returns": "",
-    "line": 214,
+    "line": 232,
     "exported": false,
     "callers": [
       "bots/mode_roam_generic.lua"
@@ -13381,7 +13381,7 @@
     "name": "DoTrample",
     "params": "vLoc",
     "returns": "",
-    "line": 771,
+    "line": 789,
     "exported": false,
     "callers": [
       "bots/mode_roam_generic.lua"
@@ -13393,7 +13393,7 @@
     "name": "TrampleToBase",
     "params": "",
     "returns": "",
-    "line": 780,
+    "line": 798,
     "exported": false,
     "callers": [
       "bots/mode_roam_generic.lua"
@@ -13405,7 +13405,7 @@
     "name": "ThinkGeneralRoaming",
     "params": "",
     "returns": "",
-    "line": 786,
+    "line": 804,
     "exported": false,
     "callers": [
       "bots/mode_roam_generic.lua"
@@ -13417,7 +13417,7 @@
     "name": "GeneralReactToStackedDebuff",
     "params": "enemyHeroName",
     "returns": "",
-    "line": 961,
+    "line": 979,
     "exported": false,
     "callers": [
       "bots/mode_roam_generic.lua"
@@ -13429,7 +13429,7 @@
     "name": "MoveAwayFromTarget",
     "params": "target, keepDistance",
     "returns": "",
-    "line": 974,
+    "line": 992,
     "exported": false,
     "callers": [
       "bots/mode_roam_generic.lua"
@@ -13441,7 +13441,7 @@
     "name": "ActualGankDesire",
     "params": "",
     "returns": "",
-    "line": 984,
+    "line": 1002,
     "exported": false,
     "callers": [
       "bots/mode_roam_generic.lua"
@@ -13453,7 +13453,7 @@
     "name": "SetupTwinGates",
     "params": "",
     "returns": "",
-    "line": 1000,
+    "line": 1018,
     "exported": false,
     "callers": [
       "bots/mode_roam_generic.lua"
@@ -13465,7 +13465,7 @@
     "name": "ThinkActualGankingInLanes",
     "params": "",
     "returns": "",
-    "line": 1017,
+    "line": 1035,
     "exported": false,
     "callers": [
       "bots/mode_roam_generic.lua"
@@ -13477,7 +13477,7 @@
     "name": "OnStart",
     "params": "",
     "returns": "",
-    "line": 1058,
+    "line": 1076,
     "exported": false,
     "callers": [
       "bots/FunLib/override_generic/mode_attack_generic.lua",
@@ -13496,7 +13496,7 @@
     "name": "OnEnd",
     "params": "",
     "returns": "",
-    "line": 1061,
+    "line": 1079,
     "exported": false,
     "callers": [
       "bots/FunLib/aba_defend.lua",
@@ -13518,7 +13518,7 @@
     "name": "IsInHealthyState",
     "params": "",
     "returns": "",
-    "line": 1069,
+    "line": 1087,
     "exported": false,
     "callers": [
       "bots/mode_roam_generic.lua"
@@ -13530,7 +13530,7 @@
     "name": "CheckLaneToGank",
     "params": "botPosition",
     "returns": "",
-    "line": 1073,
+    "line": 1091,
     "exported": false,
     "callers": [
       "bots/mode_roam_generic.lua"
@@ -13542,7 +13542,7 @@
     "name": "HasSufficientMana",
     "params": "nMana",
     "returns": "",
-    "line": 1167,
+    "line": 1185,
     "exported": false,
     "callers": [
       "bots/mode_roam_generic.lua"
@@ -13554,7 +13554,7 @@
     "name": "GetGateNearLane",
     "params": "laneLoc",
     "returns": "",
-    "line": 1171,
+    "line": 1189,
     "exported": false,
     "callers": [
       "bots/mode_roam_generic.lua"
@@ -13566,7 +13566,7 @@
     "name": "TinkerWaitInBaseAndHeal",
     "params": "",
     "returns": "",
-    "line": 1186,
+    "line": 1204,
     "exported": false,
     "callers": [
       "bots/mode_roam_generic.lua"
@@ -13578,7 +13578,7 @@
     "name": "GetMortimerKissesTarget",
     "params": "",
     "returns": "",
-    "line": 1197,
+    "line": 1215,
     "exported": false,
     "callers": [
       "bots/mode_roam_generic.lua"
@@ -13590,7 +13590,7 @@
     "name": "ConsiderUseTango",
     "params": "",
     "returns": "",
-    "line": 1234,
+    "line": 1252,
     "exported": false,
     "callers": [
       "bots/mode_roam_generic.lua"
@@ -13602,7 +13602,7 @@
     "name": "ConsiderWaitInBaseToHeal",
     "params": "",
     "returns": "",
-    "line": 1270,
+    "line": 1288,
     "exported": false,
     "callers": [
       "bots/mode_roam_generic.lua"
@@ -13614,7 +13614,7 @@
     "name": "ConsiderHeroMoveOutsideFountain",
     "params": "",
     "returns": "",
-    "line": 1312,
+    "line": 1330,
     "exported": false,
     "callers": [
       "bots/mode_roam_generic.lua"
@@ -13626,7 +13626,7 @@
     "name": "CanBeAffectedByChainFrost",
     "params": "",
     "returns": "",
-    "line": 1344,
+    "line": 1362,
     "exported": false,
     "callers": [
       "bots/mode_roam_generic.lua"
@@ -13638,7 +13638,7 @@
     "name": "ConsiderGeneralRoamingInConditions",
     "params": "",
     "returns": "",
-    "line": 1359,
+    "line": 1377,
     "exported": false,
     "callers": [
       "bots/mode_roam_generic.lua"
@@ -13650,7 +13650,7 @@
     "name": "GetTargetEnemy",
     "params": "unitName",
     "returns": "",
-    "line": 1641,
+    "line": 1662,
     "exported": false,
     "callers": [
       "bots/mode_roam_generic.lua"
@@ -13662,7 +13662,7 @@
     "name": "CheckHighPriorityChannelAbility",
     "params": "abilityName",
     "returns": "",
-    "line": 1662,
+    "line": 1683,
     "exported": false,
     "callers": [
       "bots/mode_roam_generic.lua"
@@ -13674,7 +13674,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1670,
+    "line": 1691,
     "exported": false,
     "callers": []
   },
@@ -13684,7 +13684,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1674,
+    "line": 1695,
     "exported": false,
     "callers": []
   },
@@ -13694,7 +13694,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1678,
+    "line": 1699,
     "exported": false,
     "callers": []
   },
@@ -13704,7 +13704,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1682,
+    "line": 1703,
     "exported": false,
     "callers": []
   },
@@ -13714,7 +13714,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1686,
+    "line": 1707,
     "exported": false,
     "callers": []
   },
@@ -13724,7 +13724,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1690,
+    "line": 1711,
     "exported": false,
     "callers": []
   },
@@ -13734,7 +13734,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1700,
+    "line": 1721,
     "exported": false,
     "callers": []
   },
@@ -13744,7 +13744,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1712,
+    "line": 1733,
     "exported": false,
     "callers": []
   },
@@ -13754,7 +13754,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1716,
+    "line": 1737,
     "exported": false,
     "callers": []
   },
@@ -13764,7 +13764,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1743,
+    "line": 1764,
     "exported": false,
     "callers": []
   },
@@ -13774,7 +13774,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1755,
+    "line": 1776,
     "exported": false,
     "callers": []
   },
@@ -13784,7 +13784,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1759,
+    "line": 1780,
     "exported": false,
     "callers": []
   },
@@ -13794,7 +13794,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1767,
+    "line": 1788,
     "exported": false,
     "callers": []
   },
@@ -13804,7 +13804,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1771,
+    "line": 1792,
     "exported": false,
     "callers": []
   },
@@ -13814,7 +13814,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1793,
+    "line": 1814,
     "exported": false,
     "callers": []
   },
@@ -13824,7 +13824,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1808,
+    "line": 1829,
     "exported": false,
     "callers": []
   },
@@ -13834,7 +13834,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1820,
+    "line": 1841,
     "exported": false,
     "callers": []
   },
@@ -13844,7 +13844,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1839,
+    "line": 1860,
     "exported": false,
     "callers": []
   },
@@ -13854,7 +13854,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1850,
+    "line": 1871,
     "exported": false,
     "callers": []
   },
@@ -13864,7 +13864,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1861,
+    "line": 1882,
     "exported": false,
     "callers": []
   },
@@ -13874,7 +13874,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1872,
+    "line": 1893,
     "exported": false,
     "callers": []
   },
@@ -13884,27 +13884,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1883,
-    "exported": false,
-    "callers": []
-  },
-  {
-    "file": "bots/mode_roam_generic.lua",
-    "lang": "lua",
-    "name": "<anon>",
-    "params": "",
-    "returns": "",
-    "line": 1886,
-    "exported": false,
-    "callers": []
-  },
-  {
-    "file": "bots/mode_roam_generic.lua",
-    "lang": "lua",
-    "name": "<anon>",
-    "params": "",
-    "returns": "",
-    "line": 1896,
+    "line": 1904,
     "exported": false,
     "callers": []
   },
@@ -13924,7 +13904,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1944,
+    "line": 1917,
     "exported": false,
     "callers": []
   },
@@ -13934,7 +13914,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1979,
+    "line": 1928,
     "exported": false,
     "callers": []
   },
@@ -13944,7 +13924,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 1995,
+    "line": 1965,
     "exported": false,
     "callers": []
   },
@@ -13954,7 +13934,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 2007,
+    "line": 2000,
     "exported": false,
     "callers": []
   },
@@ -13964,7 +13944,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 2019,
+    "line": 2016,
     "exported": false,
     "callers": []
   },
@@ -13974,7 +13954,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 2035,
+    "line": 2028,
     "exported": false,
     "callers": []
   },
@@ -13984,7 +13964,7 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 2048,
+    "line": 2040,
     "exported": false,
     "callers": []
   },
@@ -13994,7 +13974,27 @@
     "name": "<anon>",
     "params": "",
     "returns": "",
-    "line": 2060,
+    "line": 2056,
+    "exported": false,
+    "callers": []
+  },
+  {
+    "file": "bots/mode_roam_generic.lua",
+    "lang": "lua",
+    "name": "<anon>",
+    "params": "",
+    "returns": "",
+    "line": 2069,
+    "exported": false,
+    "callers": []
+  },
+  {
+    "file": "bots/mode_roam_generic.lua",
+    "lang": "lua",
+    "name": "<anon>",
+    "params": "",
+    "returns": "",
+    "line": 2081,
     "exported": false,
     "callers": []
   },

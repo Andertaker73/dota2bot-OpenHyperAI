@@ -96,7 +96,7 @@ modos.
 Gates e seleção de alvo/localização permanecem iguais. O uso do Twin Gate passa
 pela intent `use_ability_on_entity`, ainda condicionado a
 `gateWarp:IsFullyCastable()`. Outros casts, compras, `Action_ClearActions` e
-`ActionQueue_AttackUnit` continuam diretos. Os dois ataques condicionais
-executados em `GetDesireHelper()` após dano de torre também permanecem diretos,
-pois são efeitos laterais durante o cálculo de desejo e não fazem parte do
-fluxo de `Think()`.
+`ActionQueue_AttackUnit` continuam diretos. Após dano de torre, a avaliação de
+desejo apenas seleciona o alvo de retaliação; o `Think()` ativo consome essa
+intenção, respeitando o gate e despachando-a pelo árbitro. A intenção expira
+após 0,2s para não usar uma seleção antiga.

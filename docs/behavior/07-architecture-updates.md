@@ -51,8 +51,10 @@ cada cenário foi reproduzido em jogo:
   explícitas para `Action_UseAbility` (sem alvo), `Action_UseAbilityOnTree`,
   limpeza/fila de ações e ações de inventário. Chamadas existentes desses tipos
   permanecem diretas nos modos.
-- **Roam ainda tem efeitos colaterais em `GetDesireHelper()`:** dois ataques são
-  emitidos após dano de torre durante avaliação de desejo, não no `Think()`.
+- **Retaliação de Roam sem ação lateral no cálculo de desejo:** após dano de
+  torre, a avaliação de Roam apenas registra temporariamente o alvo; o `Think()`
+  ativo consome a intenção pelo árbitro após os gates, com expiração de 0,2s.
+  Isso não cria arbitragem global.
 - **Retreat não tem executor próprio neste fork:** `mode_retreat_generic.lua`
   calcula desejo, mas não define `Think()` nem emite `Action_*`; o recuo
   explícito depende do comportamento padrão do runtime.

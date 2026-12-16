@@ -44,6 +44,7 @@ local cachedTombstoneZombieSlowState = 0
 local nInRangeEnemy, nInRangeAlly, allyTowers, enemyTowers, trySeduce, shouldTempRetreat, botTarget, shouldGoBackToFountain, nInCloseRangeEnemy, nInCloseRangeAlly
 
 local tangoDesire, tangoTarget, tangoSlot
+local towerRetaliationTarget, towerRetaliationTime
 
 local laneAndT1s = {
 	{LANE_TOP, TOWER_TOP_1},
@@ -52,6 +53,9 @@ local laneAndT1s = {
 }
 
 function GetDesire()
+	towerRetaliationTarget = nil
+	towerRetaliationTime = nil
+
 	-- local cacheKey = 'GetRoamDesire'..tostring(bot:GetPlayerID())
 	-- local cachedVar = J.Utils.GetCachedVars(cacheKey, 0.5 * (1 + Customize.ThinkLess))
 	-- if DotaTime() > 30 and cachedVar ~= nil then return cachedVar end
@@ -200,6 +204,20 @@ function Think()
         return
     end
     if J.CanNotUseAction(bot) then return end
+
+	local retaliationTarget = towerRetaliationTarget
+	local retaliationTime = towerRetaliationTime
+	towerRetaliationTarget = nil
+	towerRetaliationTime = nil
+	if retaliationTarget ~= nil
+	and retaliationTime ~= nil
+	and DotaTime() - retaliationTime <= 0.2
+	and J.IsValid(retaliationTarget)
+	then
+		RoamAttackUnit(retaliationTarget, true)
+		if roamActionDispatched then return end
+	end
+
 	if J.Utils.IsBotThinkingMeaningfulAction(bot, Customize.ThinkLess, "roam") then return end
 
 	nInRangeEnemy = bot:GetNearbyHeroes(1200, true, BOT_MODE_NONE)
@@ -1621,12 +1639,15 @@ function ConsiderGeneralRoamingInConditions()
 
 	if bot:WasRecentlyDamagedByTower(0.2) then
 		if #nInCloseRangeAlly >= 2 and J.GetHP(nInCloseRangeAlly[2]) > J.GetHP(bot) then
-			bot:Action_AttackUnit(nInCloseRangeAlly[2], true)
+			towerRetaliationTarget = nInCloseRangeAlly[2]
 		else
 			local allyCreeps = bot:GetNearbyCreeps(1000, false)
 			if #allyCreeps >= 1 and J.IsValid(allyCreeps[1]) and string.find(allyCreeps[1]:GetUnitName(), 'npc_dota_creep_') then
-				bot:Action_AttackUnit(allyCreeps[1], true)
+				towerRetaliationTarget = allyCreeps[1]
 			end
+		end
+		if towerRetaliationTarget ~= nil then
+			towerRetaliationTime = DotaTime()
 		end
 	end
 
