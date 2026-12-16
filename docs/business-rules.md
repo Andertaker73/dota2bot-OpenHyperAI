@@ -296,8 +296,10 @@ intenções de todos os modos. Há um dispatcher por modo ativo em
 `bots/FunLib/action_arbiter.lua` e pela ponte compartilhada, usados por Laning,
 Attack, Defend, Push, Farm, Team Roam, Roam solo, Outpost, Ward, Assemble,
 Secret Shop, Side Shop, compras/recuperação de itens e pelas ações compatíveis
-de Rune. Intents compatíveis do mesmo bot são comparadas por prioridade quando
-emitidas no mesmo `DotaTime`; chamadas `Action_*` diretas ainda não participam.
+de Rune. Cada chamada da ponte cria um contexto com um único candidato e o
+compara com o último despacho registrado para o bot; isso é preempção
+sequencial, não coleta simultânea de intents. Chamadas `Action_*` diretas ainda
+não participam.
 Os arquivos `mode_*.lua` expõem `GetDesire` e `Think` ao runtime; em
 particular, só o modo selecionado executa seu `Think`. Além disso, as rotinas
 de ação atuais estão misturadas com os `Think`, enquanto os `GetDesire`
@@ -485,19 +487,25 @@ exemplificativa: a tabela final deve ser definida e testada antes da migração.
 
 ### 5.5 Estado da primeira integração
 
-`bots/FunLib/action_arbiter.lua` implementa contexto efêmero por tick,
-submissão de candidatos, expiração, desempate por prioridade semântica e
-desejo do modo, despacho de ataque, movimento comum/em linha reta, limpeza
-explícita de ações, habilidades sem alvo, por localização ou entidade, coleta
-de runa e coleta de item. A ponte mantém a maior prioridade executada por bot
-no mesmo `DotaTime`; prioridades iguais mantêm a primeira intent.
+`bots/FunLib/action_arbiter.lua` implementa contexto por tick,
+validação/expiração de candidatos, desempate por prioridade semântica e desejo
+do modo, despacho de ataque, movimento comum/em linha reta, limpeza explícita,
+habilidades/itens sem alvo, por localização, entidade ou árvore, coleta de
+runa/item e sequências de ações enfileiradas. Cada chamada do bridge envia um
+candidato; a ponte compara sequencialmente com o despacho anterior do bot no
+mesmo `DotaTime`, e prioridade/desejo iguais mantêm o primeiro despacho.
+Sequências atômicas mantêm um bloqueio contra ações inferiores enquanto a fila,
+o cast ou a canalização estiver ativa; uma ação mais urgente ainda pode
+preemptar.
 Laning submete kill secure, deny, last hit, harass, neutros e reposicionamento.
 Attack, tanto no modo genérico quanto no override especial, submete escape de
 torre, ataque ao alvo, aproximação, reposicionamento, assistência e perseguição
 em fog. Defend submete ataques, movimentos e attack-move com prioridade
 defensiva; o TP de defesa usa a intent tipada `use_ability_on_location` após a
 validação de `jmz.CanCastAbility`. Os candidatos expiram após `0.25s`, e alvos
-são validados na seleção e novamente no despacho.
+são validados na seleção e novamente no despacho. Os usos imediatos genéricos
+de itens sem sequência (`sCastType ~= 'twice'`) e todos os usos ativos de
+habilidades em árvores também passam pela ponte.
 
 Esta integração existe **somente para ações enviadas à ponte**. Não coleta
 desejos de modos inativos, não altera o contrato `GetDesire` do runtime nem
@@ -509,12 +517,13 @@ prioridade e não iniciam deslocamentos durante Retreat ou desejo ativo `HIGH`.
 Roam usa `stop=true` para a espera de cura do
 Tinker e `stop=false` durante a carga do Spirit Breaker; Farm submete as
 limpezas `stop=true` de `runMode` e do Blink do Anti-Mage em seu `Think` ativo.
-As sequências Blink + Primal Roar e Blink + Flaming Lasso dos scripts de Rubick
-também submetem a limpeza preparatória com `stop=false`; BKB/Firefly, Blink e
-ultimate continuam como ações enfileiradas diretas após a limpeza. Outros modos
-e ações sem intent correspondente ainda podem emitir comandos diretamente.
-`J.SetQueuePtToINT` também submete sua limpeza `stop=false` pelo dispatcher;
-Soul Ring e troca de atributo continuam enfileirados diretamente pelo helper.
+Os combos Blink + Primal Roar/Flaming Lasso de Beastmaster/Batrider (nativos e
+roubados por Rubick), Blink + Toss de Tiny e Blink + Overgrowth de Treant agora
+submetem a sequência completa como uma intent, preservando ordem e delays.
+Outros modos e ações sem intent correspondente ainda podem emitir comandos
+diretamente. `J.SetQueuePtToINT` ainda submete a limpeza `stop=false` pelo
+dispatcher, mas Soul Ring e troca de atributo continuam enfileirados
+diretamente pelo helper.
 Portanto, isto ainda não arbitra os desejos de modo do runtime nem resolve
 chamadas diretas fora da ponte.
 
@@ -522,7 +531,7 @@ chamadas diretas fora da ponte.
 
 | Arquivo | Alteração proposta |
 |---|---|
-| `bots/FunLib/action_arbiter.lua` (dispatcher de intents) | Contexto por tick, seleção de candidato, prioridade compartilhada para intents da ponte no mesmo `DotaTime`, e dispatch de ataque, movimento, limpeza, habilidades compatíveis, coleta de runa e coleta de item; sem coleta global de desejos de modo ou captura de ações diretas. |
+| `bots/FunLib/action_arbiter.lua` (dispatcher de intents) | Valida e executa intents compatíveis; a ponte compara um candidato por chamada com o último despacho e suporta bloqueio persistente de sequências enfileiradas; sem coleta global de desejos de modo ou captura de ações diretas. |
 | `typescript/bots/FunLib/action_arbiter.ts` (futuro) | Possível implementação tipada do coletor global, somente após validar ponto de integração e contrato de preempção. |
 | `typescript/bots/FunLib/aba_push.ts` | Separar cálculo de intenção de `PushThink`; submeter movimento/ataque ao árbitro; remover ações diretas somente após adapter estar conectado. |
 | `typescript/bots/FunLib/aba_defend.ts` | Ataques, movimentos, attack-move e TP de defesa passam pelo árbitro. Preservar urgências de Ancient/respondedor sobre push/farm. |
@@ -550,8 +559,8 @@ chamadas diretas fora da ponte.
    alegar arbitragem global.
 4. Laning, Attack, Defend, Push, Farm, Team Roam, Roam solo, Outpost, Ward,
    Assemble, Secret Shop, compras/recuperação de itens e ações compatíveis de
-   Side Shop usam a ponte para ações compatíveis. Ela compara prioridade entre
-   intents do mesmo bot no mesmo `DotaTime`; não coleta desejos dos modos antes
+   Side Shop usam a ponte para ações compatíveis. Ela compara sequencialmente
+   comandos enviados no mesmo `DotaTime`; não coleta desejos dos modos antes
    da escolha do runtime nem intercepta ações diretas. Rune também usa intents
    para movimento/ataque/Blink e coleta de runa. Retreat não tem ações
    explícitas no Lua auditado. Casts, inventário e algumas filas de heróis
