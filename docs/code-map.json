@@ -12599,7 +12599,7 @@
     "name": "GetDesire",
     "params": "",
     "returns": "",
-    "line": 16,
+    "line": 18,
     "exported": false,
     "callers": [
       "bots/--mode_item_generic.lua",
@@ -12636,7 +12636,7 @@
     "name": "GetDesireHelper",
     "params": "",
     "returns": "",
-    "line": 24,
+    "line": 26,
     "exported": false,
     "callers": [
       "bots/mode_farm_generic.lua",
@@ -12656,7 +12656,7 @@
     "name": "OnStart",
     "params": "",
     "returns": "",
-    "line": 93,
+    "line": 95,
     "exported": false,
     "callers": [
       "bots/FunLib/override_generic/mode_attack_generic.lua",
@@ -12675,7 +12675,7 @@
     "name": "OnEnd",
     "params": "",
     "returns": "",
-    "line": 97,
+    "line": 99,
     "exported": false,
     "callers": [
       "bots/FunLib/aba_defend.lua",
@@ -12697,7 +12697,7 @@
     "name": "Think",
     "params": "",
     "returns": "",
-    "line": 103,
+    "line": 105,
     "exported": false,
     "callers": [
       "bots/BotLib/hero_muerta.lua",
@@ -12740,7 +12740,7 @@
     "name": "GetClosestOutpost",
     "params": "",
     "returns": "",
-    "line": 124,
+    "line": 137,
     "exported": false,
     "callers": [
       "bots/mode_outpost_generic.lua"
@@ -12752,7 +12752,7 @@
     "name": "IsEnemyCloserToOutpostLoc",
     "params": "opLoc, botDist",
     "returns": "",
-    "line": 144,
+    "line": 157,
     "exported": false,
     "callers": [
       "bots/mode_outpost_generic.lua"
@@ -12764,7 +12764,7 @@
     "name": "IsSuitableToCaptureOutpost",
     "params": "",
     "returns": "",
-    "line": 167,
+    "line": 180,
     "exported": false,
     "callers": [
       "bots/mode_outpost_generic.lua"

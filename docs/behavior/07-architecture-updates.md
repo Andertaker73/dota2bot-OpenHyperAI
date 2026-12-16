@@ -14,6 +14,7 @@ Este documento registra as refatorações e correções estruturais implementada
 - **Dispatch em Team Roam:** Ataques e evasão de zona de habilidade no `Think()` de `mode_team_roam_generic.lua` usam a ponte. A coleta de itens, `Action_PickUpItem`, helpers externos de unidades especiais, casts e seleção de alvo permanecem inalterados; isso não é arbitragem global.
 - **Dispatch em Roam solo:** Movimentos, ataques, `Action_AttackMove` e uso do Twin Gate do fluxo ativo de `mode_roam_generic.lua` usam a ponte. O primeiro dispatch válido no `Think()` impede que rotinas posteriores sobrescrevam a ação no mesmo tick. Outros casts, fila e os ataques que ainda ocorrem durante `GetDesireHelper()` permanecem fora desta migração. Não há arbitragem global entre modos.
 - **Intents de habilidade:** O árbitro suporta `use_ability_on_location` e `use_ability_on_entity`; TP de resposta à ameaça de base em Defend e uso do Twin Gate em Roam usam essas intents. A integração continua por modo ativo, sem alterar gates nem mover outros casts para o árbitro.
+- **Dispatch em Outpost:** Aproximação, captura e ataque de `mode_outpost_generic.lua` usam a ponte compartilhada; o gate, a seleção do posto e a escolha entre habilidade de captura e ataque permanecem inalterados.
 - **Auditoria de Retreat:** `mode_retreat_generic.lua` só expõe cálculo de desejo; não implementa `Think()` nem chamadas `Action_*`. Não há ação explícita para migrar sem criar um executor paralelo ao comportamento do runtime.
 
 ## 2. Comportamentos e Regras de Negócio Adicionadas
@@ -31,3 +32,33 @@ Este documento registra as refatorações e correções estruturais implementada
 2. Alterações em Lua exigem validação de sintaxe (`luac5.1 -p <arquivo>.lua`).
 3. O script de deploy local é o `~/Workspace/scripts/update-oha.sh`.
 4. Sempre avisar se a alteração exige reiniciar o Dota 2 (🔴) ou se basta usar `script_reload` (🟢).
+
+## 4. Lacunas observadas nas lógicas de ação
+
+Os pontos abaixo são verificáveis no código; não significam, por si só, que
+cada cenário foi reproduzido em jogo:
+
+- **Ainda não existe árbitro global entre modos.** A ponte cria, resolve e
+  executa um tick imediatamente para o modo que já está ativo; ela não compara
+  desejos de Laning, Defend, Push, Farm, Roam e outros modos antes da escolha
+  do runtime. Ações laterais executadas durante cálculo de desejo também ficam
+  fora desse ciclo.
+- **Há modos com ações diretas ainda não integradas:** Rune, Ward, Secret Shop,
+  Side Shop e Assemble. Outpost foi migrado nesta etapa. Essas rotinas ainda
+  podem emitir movimento, ataque ou uso de habilidade sem passar pela ponte.
+- **O conjunto de intents continua incompleto.** Já há movimento/ataque,
+  habilidade em localização e habilidade em entidade; ainda faltam formas
+  explícitas para `Action_UseAbility` (sem alvo), `Action_UseAbilityOnTree`,
+  limpeza/fila de ações e ações de inventário. Chamadas existentes desses tipos
+  permanecem diretas nos modos.
+- **Roam ainda tem efeitos colaterais em `GetDesireHelper()`:** dois ataques são
+  emitidos após dano de torre durante avaliação de desejo, não no `Think()`.
+- **Retreat não tem executor próprio neste fork:** `mode_retreat_generic.lua`
+  calcula desejo, mas não define `Think()` nem emite `Action_*`; o recuo
+  explícito depende do comportamento padrão do runtime.
+- **Os gates não explicam o motivo do bloqueio:** `CanNotUseAction` e
+  `CanNotUseAbility` retornam booleanos sem um motivo estruturado para
+  distinguir fila, cast, canalização, invulnerabilidade ou outros estados.
+- **A integração ainda precisa de validação em partida.** Build, sintaxe Lua e
+  smoke tests isolados não confirmam comportamento real de TP, captura,
+  coordenação entre modos ou recuperação de fila no Dota.

@@ -222,6 +222,7 @@ unidade/posição ou desejo, conforme indicado.
 | `bots/mode_retreat_generic.lua` | `GetDesire()` / `GetDesireHelper()` | nenhum | Desejo Retreat; não contém `Think()` nem chamadas `Action_*`, então o movimento de recuo permanece sob o comportamento do runtime. `GetDesire` também pode forçar recuo por inventário cheio/ouro. |
 | `bots/mode_retreat_generic.lua` | `X.LowChanceToRun()` | nenhum | `boolean`; avalia se recuar perde uma oportunidade de kill. |
 | `bots/mode_retreat_generic.lua` | `X.GetUnitDesire(radius)` | raio | Número; desejo adicional por unidade/inimigo próximo. |
+| `bots/mode_outpost_generic.lua` | `GetDesire()` / `GetDesireHelper()` / `Think()` | nenhum | Desejo para captura; `Think` mantém gate, posto selecionado e alternância de captura/ataque, despachando movimento, ability-on-entity ou ataque pelo árbitro. |
 | `bots/mode_attack_generic.lua` | `Generic.GetDesire()` / `Generic.Think()` | nenhum | Desejo Attack e execução do ataque; teste de fila é diferente do gate comum. |
 | `bots/FunLib/action_gates.lua` | `HasQueuedAction(bot)` | `bot` | `boolean`; checa fila e limpa fila estacionada após 2 s sem movimento, se não cast/channel. |
 | `bots/FunLib/action_gates.lua` | `MustReactNow(bot)` | `bot` | `boolean`; bypass para reação urgente. Não interrompe cast/canalização deliberada. |

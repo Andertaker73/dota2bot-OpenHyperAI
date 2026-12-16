@@ -4,6 +4,8 @@ if bot == nil or bot:IsInvulnerable() or not bot:IsHero() or not bot:IsAlive() o
 
 local J = require( GetScriptDirectory()..'/FunLib/jmz_func')
 local Customize = require( GetScriptDirectory()..'/Customize/general' )
+local ActionArbiterBridge = require(GetScriptDirectory()..'/FunLib/action_arbiter_bridge')
+local dispatchActionIntent = ActionArbiterBridge.dispatchActionIntent
 
 local Outposts = {}
 local DidWeGetOutpost = false
@@ -108,13 +110,24 @@ function Think()
 	then
 		if GetUnitToUnitDistance(bot, ClosestOutpost) > 300
 		then
-			bot:Action_MoveToLocation(ClosestOutpost:GetLocation())
+			dispatchActionIntent(bot, "outpost.approach", 50, {
+				kind = "move_to_location",
+				location = ClosestOutpost:GetLocation(),
+			})
 			return
 		else
 			if hAbilityCapture then
-				bot:Action_UseAbilityOnEntity(hAbilityCapture, ClosestOutpost)
+				dispatchActionIntent(bot, "outpost.capture", 60, {
+					kind = "use_ability_on_entity",
+					ability = hAbilityCapture,
+					target = ClosestOutpost,
+				})
 			else
-				bot:Action_AttackUnit(ClosestOutpost, false)
+				dispatchActionIntent(bot, "outpost.attack-target", 50, {
+					kind = "attack_unit",
+					target = ClosestOutpost,
+					once = false,
+				})
 			end
 			return
 		end
