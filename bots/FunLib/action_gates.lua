@@ -1,6 +1,8 @@
 -- bots/FunLib/action_gates.lua
 local ActionGates = {}
 local ActionDiagnostics = require(GetScriptDirectory().."/FunLib/action_diagnostics")
+local ActionArbiterBridge = require(GetScriptDirectory().."/FunLib/action_arbiter_bridge")
+local dispatchActionIntent = ActionArbiterBridge.dispatchActionIntent
 
 local function logBlockedAction(bot, gate, reason)
     ActionDiagnostics:Log(
@@ -26,12 +28,16 @@ function ActionGates.HasQueuedAction( bot )
                 bot._stuckLastPos = pos
                 bot._stuckLastCheckTime = now
             elseif now - bot._stuckLastCheckTime > 2.0 then
-                -- Travado: limpa a fila APENAS se não estiver atacando ou conjurando
+                -- Travado: evita limpar durante cast, uso de habilidade ou canalização.
                 if not bot:IsCastingAbility() and not bot:IsUsingAbility() and not bot:IsChanneling() then
-                    bot:Action_ClearActions(true)
-                    bot._stuckLastPos = pos
-                    bot._stuckLastCheckTime = now
-                    return false
+                    if dispatchActionIntent(bot, "action-gates.stuck-queue-clear", 100, {
+                        kind = "clear_actions",
+                        stop = true,
+                    }) then
+                        bot._stuckLastPos = pos
+                        bot._stuckLastCheckTime = now
+                        return false
+                    end
                 end
             end
         else

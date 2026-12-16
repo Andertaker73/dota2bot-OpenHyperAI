@@ -229,7 +229,7 @@ unidade/posição ou desejo, conforme indicado.
 | `bots/mode_retreat_generic.lua` | `X.GetUnitDesire(radius)` | raio | Número; desejo adicional por unidade/inimigo próximo. |
 | `bots/mode_outpost_generic.lua` | `GetDesire()` / `GetDesireHelper()` / `Think()` | nenhum | Desejo para captura; `Think` mantém gate, posto selecionado e alternância de captura/ataque, despachando movimento, ability-on-entity ou ataque pelo árbitro. |
 | `bots/mode_attack_generic.lua` | `Generic.GetDesire()` / `Generic.Think()` | nenhum | Desejo Attack e execução do ataque; teste de fila é diferente do gate comum. |
-| `bots/FunLib/action_gates.lua` | `HasQueuedAction(bot)` | `bot` | `boolean`; checa fila e limpa fila estacionada após 2 s sem movimento, se não cast/channel. |
+| `bots/FunLib/action_gates.lua` | `HasQueuedAction(bot)` | `bot` | `boolean`; checa fila e despacha limpeza `stop=true` da fila estacionada após 2 s sem movimento, se não estiver conjurando, usando habilidade ou canalizando. Se dispatch falhar, continua bloqueando. |
 | `bots/FunLib/action_gates.lua` | `MustReactNow(bot)` | `bot` | `boolean`; bypass para reação urgente. Não interrompe cast/canalização deliberada. |
 | `bots/FunLib/action_gates.lua` | `CanNotUseAction(bot)` | `bot` | `boolean`; `true` bloqueia por morte, fila, invulnerabilidade ou cast, exceto quando `MustReactNow` é verdadeiro. |
 | `bots/FunLib/action_gates.lua` | `CanNotUseAbility(bot)` | `bot` | `boolean`; gate de habilidade, também considera fila, silêncio, stun, hex e modificadores. |
@@ -258,10 +258,11 @@ unidade/posição ou desejo, conforme indicado.
    entrar em corrida (`ShouldRun`), enquanto a maioria dos modos não limpa a
    fila nesse ponto.
 5. **`HasQueuedAction` considera qualquer item na fila.** Um único comando
-   pendente bloqueia; só uma fila sem movimento por mais de 2 s é limpa, e
-   limpeza não ocorre durante cast/canalização. Uma ordem válida porém longa
-   pode, portanto, competir com uma nova ação de defesa/retreat até o bypass
-   atuar.
+   pendente bloqueia; só uma fila sem movimento por mais de 2 s tem a limpeza
+   solicitada pelo dispatcher, e isso não ocorre durante cast/canalização.
+   Se dispatch falhar, a fila continua bloqueando. Uma ordem válida porém
+   longa pode, portanto, competir com uma nova ação de defesa/retreat até o
+   bypass atuar.
 6. **Bypass de emergência é deliberadamente limitado.** `MustReactNow` abre o
    gate para dano recente de herói (1.5 s), HP `<0.30` com inimigo a 900,
    certos DoTs/zonas de dano e janela de 0.5 s após TP; primeiro rejeita
