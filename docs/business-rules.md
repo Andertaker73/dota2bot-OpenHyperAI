@@ -463,32 +463,31 @@ exemplificativa: a tabela final deve ser definida e testada antes da migração.
 
 `bots/FunLib/action_arbiter.lua` implementa contexto efêmero por tick,
 submissão de candidatos, expiração, desempate por prioridade semântica e
-desejo do modo, e despacho de ataque/movimento. Laning submete kill secure,
-deny, last hit, harass, neutros e reposicionamento. Attack, tanto no modo
-genérico quanto no override especial, submete escape de torre, ataque ao alvo,
-aproximação, reposicionamento, assistência e perseguição em fog. As prioridades
-de Laning são kill secure `100`, deny `80`, last hit `70`, harass `60`, neutros
-`40` e posicionamento `10`; Attack usa prioridades de `100` para escapes
-urgentes a `40` para perseguição em fog. O desejo do modo é desempate
-secundário. Os candidatos expiram após `0.25s`, e alvos são validados na
+desejo do modo, e despacho de ataque/movimento, incluindo `attack_move`.
+Laning submete kill secure, deny, last hit, harass, neutros e reposicionamento.
+Attack, tanto no modo genérico quanto no override especial, submete escape de
+torre, ataque ao alvo, aproximação, reposicionamento, assistência e perseguição
+em fog. Defend submete ataques, movimentos e attack-move com prioridade
+defensiva; o cast do TP continua direto porque intents de habilidade ainda não
+são suportadas. Os candidatos expiram após `0.25s`, e alvos são validados na
 seleção e novamente no despacho.
 
-Esta integração existe **somente no Think do modo ativo**, para Laning e
-Attack. Não coleta intenções de modos inativos, não altera a seleção `GetDesire`
-do runtime, não limpa filas nem substitui `CanNotUseAction`/`MustReactNow`.
-Laning especial e Attack especial mantêm seus cálculos de desejo e regras
-específicas, mas despacham pelo árbitro. Os demais modos ainda podem emitir
-ações diretamente. Portanto, isto não é a arbitragem global nem resolve por si
-só conflitos entre Push, Defend, Farm, Roam e Retreat.
+Esta integração existe **somente no Think do modo ativo**, para Laning, Attack
+e as ações compatíveis de Defend. Não coleta intenções de modos inativos, não
+altera a seleção `GetDesire` do runtime, não limpa filas nem substitui
+`CanNotUseAction`/`MustReactNow`. Os overrides especiais mantêm seus cálculos
+de desejo e regras específicas. Os demais modos e o cast de TP ainda podem
+emitir ações diretamente. Portanto, isto não é a arbitragem global nem resolve
+por si só conflitos entre Push, Farm, Roam e Retreat.
 
 ## 6. Arquivos envolvidos e sequência de migração
 
 | Arquivo | Alteração proposta |
 |---|---|
-| `bots/FunLib/action_arbiter.lua` (piloto implementado) | Contexto por tick, seleção de candidato e dispatch usados pelo Laning padrão; sem preempção/limpeza de fila. |
+| `bots/FunLib/action_arbiter.lua` (piloto implementado) | Contexto por tick, seleção de candidato e dispatch de ataque, movimento e attack-move usados por Laning, Attack e parte de Defend; sem preempção/limpeza de fila ou cast de TP. |
 | `typescript/bots/FunLib/action_arbiter.ts` (futuro) | Possível implementação tipada do coletor global, somente após validar ponto de integração e contrato de preempção. |
 | `typescript/bots/FunLib/aba_push.ts` | Separar cálculo de intenção de `PushThink`; submeter movimento/ataque ao árbitro; remover ações diretas somente após adapter estar conectado. |
-| `typescript/bots/FunLib/aba_defend.ts` | Separar intenção de `DefendThink`; garantir que urgências de Ancient/responder mantenham prioridade sobre push/farm. |
+| `typescript/bots/FunLib/aba_defend.ts` | Ataques, movimentos e attack-move passam pelo árbitro; TP continua direto. Preservar urgências de Ancient/respondedor sobre push/farm. |
 | `bots/mode_laning_generic.lua` | Fluxo padrão adaptado ao dispatcher-piloto; prioridades preservam kill secure, deny, last hit, harass, neutro e posicionamento. |
 | `bots/FunLib/override_generic/mode_laning_generic.lua` | Corrigido para retornar o contrato de lane/desejo; ações usam o `Think` padrão e o mesmo dispatcher. |
 | `bots/mode_attack_generic.lua` e `bots/FunLib/override_generic/mode_attack_generic.lua` | Despachar ataques e movimentos pelo árbitro, preservando seleção de alvos, gates e regras especiais; sem mudar cálculo de desejo. |
@@ -506,8 +505,9 @@ só conflitos entre Push, Defend, Farm, Roam e Retreat.
 3. O primeiro dispatcher por modo ativo está implementado para Laning. Validar
    o comportamento no jogo e continuar migrando outros modos sem alegar
    arbitragem global.
-4. Laning e Attack, incluindo os caminhos de heróis especiais, estão
-   integrados. Migrar Defend/Push; por fim Farm/Roam/Retreat.
+4. Laning, Attack e os movimentos/ataques compatíveis de Defend estão
+   integrados. Migrar Push; por fim Farm/Roam/Retreat e suportar intents de
+   habilidade antes de migrar o cast de TP.
 5. Executar `npm run build` para alterações TypeScript e `luac5.1 -p` nos Lua
    alterados/gerados; testar freeze de fila, defesa do Ancient, cast/canalização,
    TP, last hit/deny e preempção de retreat.

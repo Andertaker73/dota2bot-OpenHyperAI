@@ -15,8 +15,49 @@ import { GetLocationToLocationDistance } from "./utils";
 import { BaseThreatLevel, GetBaseThreatLevel, GetDesignatedResponders, IsEnemyThreatNearOurBase } from "./responder_policy";
 import { getGlobalGameState, getGlobalLocationState, getGlobalUnitState, GetHighGroundEdgeWaitPoint } from "./global_cache";
 
+type DefendIntent =
+    | { kind: "attack_unit"; target: Unit; once: boolean }
+    | { kind: "attack_move"; location: Vector }
+    | { kind: "move_to_location"; location: Vector };
+
+interface DefendCandidate {
+    source: string;
+    priority: number;
+    desire: number;
+    expiresAt: number;
+    intent: DefendIntent;
+}
+
+interface DefendTick {
+    now: number;
+    candidates: DefendCandidate[];
+    resolved: boolean;
+}
+
+interface DefendArbiter {
+    NewTick(now: number): DefendTick;
+    Submit(tick: DefendTick, candidate: DefendCandidate): DefendCandidate;
+    Resolve(tick: DefendTick, now: number): DefendCandidate | undefined;
+    Execute(bot: Unit, candidate: DefendCandidate | undefined): boolean;
+}
+
+const ActionArbiter = dofile(GetScriptDirectory() + "/FunLib/action_arbiter") as DefendArbiter;
+
 // Re-exporta para manter compatibilidade com os modos em Lua e outros arquivos TS
 export { BaseThreatLevel, GetBaseThreatLevel, GetDesignatedResponders, IsEnemyThreatNearOurBase };
+
+function dispatchDefendIntent(bot: Unit, source: string, priority: number, intent: DefendIntent): void {
+    const tick = ActionArbiter.NewTick(DotaTime());
+    ActionArbiter.Submit(tick, {
+        source,
+        priority,
+        desire: bot.GetActiveModeDesire(),
+        expiresAt: tick.now + 0.25,
+        intent,
+    });
+    const winner = ActionArbiter.Resolve(tick, DotaTime());
+    ActionArbiter.Execute(bot, winner);
+}
 
 Customize.ThinkLess = Customize.Enable ? Customize.ThinkLess : 1;
 
@@ -946,7 +987,10 @@ export function DefendThink(bot: Unit, lane: Lane) {
                         bot.Action_UseAbilityOnLocation(tp, dest);
                         return;
                     }
-                    bot.Action_MoveToLocation(dest);
+                    dispatchDefendIntent(bot, "defend.base-threat-position", 100, {
+                        kind: "move_to_location",
+                        location: dest,
+                    });
                     return;
                 }
             }
@@ -973,7 +1017,10 @@ export function DefendThink(bot: Unit, lane: Lane) {
     const inBaseThreatNow = IsBaseThreatActive();
     if (!inBaseThreatNow && bot.WasRecentlyDamagedByAnyHero(5) && pathEnemies.length > ds.nInRangeEnemy.length) {
         const safe = jmz.AdjustLocationWithOffsetTowardsFountain(bot.GetLocation(), 700);
-        bot.Action_MoveToLocation(add(safe, jmz.RandomForwardVector(120)));
+        dispatchDefendIntent(bot, "defend.recent-damage-retreat", 95, {
+            kind: "move_to_location",
+            location: add(safe, jmz.RandomForwardVector(120)),
+        });
         return;
     }
 
@@ -1007,12 +1054,19 @@ export function DefendThink(bot: Unit, lane: Lane) {
                 bot.SetTarget(e);
 
                 if (jmz.IsInRange(bot, e, bot.GetAttackRange() + 250)) {
-                    bot.Action_AttackUnit(e, true);
+                    dispatchDefendIntent(bot, "defend.base-threat-attack", 90, {
+                        kind: "attack_unit",
+                        target: e,
+                        once: true,
+                    });
                     return;
                 }
                 // Se estiver a até 1200 de distância, avança para cima (permite a iniciação)
                 if (GetUnitToUnitDistance(bot, e) < 1200) {
-                    bot.Action_MoveToLocation(e.GetLocation());
+                    dispatchDefendIntent(bot, "defend.base-threat-approach", 80, {
+                        kind: "move_to_location",
+                        location: e.GetLocation(),
+                    });
                     return;
                 }
             }
@@ -1021,17 +1075,26 @@ export function DefendThink(bot: Unit, lane: Lane) {
         // 2) Sem herói vivo visível ou sem vantagem: usar last-seen
         const seenEnemies = jmz.GetLastSeenEnemiesNearLoc(threatAnchor, 1600);
         if (seenEnemies.length > 0) {
-            bot.Action_MoveToLocation(add(threatAnchor, jmz.RandomForwardVector(200)));
+            dispatchDefendIntent(bot, "defend.base-threat-anchor", 75, {
+                kind: "move_to_location",
+                location: add(threatAnchor, jmz.RandomForwardVector(200)),
+            });
             return;
         }
 
         // 3) Ficar no prédio ameaçado
         const distToAnchor = GetUnitToLocationDistance(bot, threatAnchor);
         if (distToAnchor > 400) {
-            bot.Action_MoveToLocation(add(threatAnchor, jmz.RandomForwardVector(200)));
+            dispatchDefendIntent(bot, "defend.base-threat-hold", 70, {
+                kind: "move_to_location",
+                location: add(threatAnchor, jmz.RandomForwardVector(200)),
+            });
             return;
         }
-        bot.Action_AttackMove(add(threatAnchor, jmz.RandomForwardVector(300)));
+        dispatchDefendIntent(bot, "defend.base-threat-attack-move", 70, {
+            kind: "attack_move",
+            location: add(threatAnchor, jmz.RandomForwardVector(300)),
+        });
         return;
     }
 
@@ -1055,7 +1118,10 @@ export function DefendThink(bot: Unit, lane: Lane) {
         const retreatLoc = jmz.AdjustLocationWithOffsetTowardsFountain(bot.GetLocation(), 600);
         // OHA FIX: Garante que o vetor calculado é válido
         if (retreatLoc !== null && !isNaN(retreatLoc.x)) {
-            bot.Action_MoveToLocation(add(retreatLoc, jmz.RandomForwardVector(100)));
+            dispatchDefendIntent(bot, "defend.outnumbered-retreat", 95, {
+                kind: "move_to_location",
+                location: add(retreatLoc, jmz.RandomForwardVector(100)),
+            });
         }
         return;
     }
@@ -1067,30 +1133,47 @@ export function DefendThink(bot: Unit, lane: Lane) {
         const nearEdgeAllies = jmz.GetAlliesNearLoc(edgeInside, 1400);
 
         if (enemyAtHG === 0 && nearEdgeEnemies.length > 0 && nearEdgeAllies.length >= nearEdgeEnemies.length + 1) {
-            bot.Action_AttackMove(add(edgeInside, jmz.RandomForwardVector(120)));
+            dispatchDefendIntent(bot, "defend.high-ground-attack-move", 75, {
+                kind: "attack_move",
+                location: add(edgeInside, jmz.RandomForwardVector(120)),
+            });
         } else {
             const deeper = jmz.AdjustLocationWithOffsetTowardsFountain(edgeInside, 200);
-            bot.Action_AttackMove(add(deeper, jmz.RandomForwardVector(120)));
+            dispatchDefendIntent(bot, "defend.high-ground-hold", 70, {
+                kind: "attack_move",
+                location: add(deeper, jmz.RandomForwardVector(120)),
+            });
         }
         return;
     }
 
     const enemiesAtHub = jmz.GetEnemiesNearLoc(hub, SEARCH_RANGE_DEFAULT);
     if (jmz.IsValidHero(enemiesAtHub[0]) && jmz.IsInRange(bot, enemiesAtHub[0], nSearchRange)) {
-        bot.Action_AttackUnit(enemiesAtHub[0], true);
+        dispatchDefendIntent(bot, "defend.attack-enemy-at-hub", 90, {
+            kind: "attack_unit",
+            target: enemiesAtHub[0],
+            once: true,
+        });
         return;
     }
 
     const nEnemyHeroes = bot.GetNearbyHeroes(SEARCH_RANGE_DEFAULT, true, BotMode.None);
     if (jmz.IsValidHero(nEnemyHeroes[0]) && jmz.IsInRange(bot, nEnemyHeroes[0], nSearchRange)) {
-        bot.Action_AttackUnit(nEnemyHeroes[0], true);
+        dispatchDefendIntent(bot, "defend.attack-nearby-enemy", 90, {
+            kind: "attack_unit",
+            target: nEnemyHeroes[0],
+            once: true,
+        });
         return;
     }
 
     if (jmz.IsValidHero(nEnemyHeroes[0])) {
         const heroDist = GetUnitToUnitDistance(bot, nEnemyHeroes[0]);
         if (heroDist > nSearchRange && (ds.weAreStronger || ds.nInRangeAlly.length >= ds.nInRangeEnemy.length)) {
-            bot.Action_MoveToLocation(nEnemyHeroes[0].GetLocation());
+            dispatchDefendIntent(bot, "defend.approach-enemy", 65, {
+                kind: "move_to_location",
+                location: nEnemyHeroes[0].GetLocation(),
+            });
             return;
         }
     }
@@ -1109,23 +1192,39 @@ export function DefendThink(bot: Unit, lane: Lane) {
             }
         }
         if (best) {
-            bot.Action_AttackUnit(best, true);
+            dispatchDefendIntent(bot, "defend.attack-creep", 60, {
+                kind: "attack_unit",
+                target: best,
+                once: true,
+            });
             return;
         }
     }
 
     if (bld && ShouldDefend(bot, bld, 1600)) {
-        bot.Action_AttackMove(add(hub, jmz.RandomForwardVector(300)));
+        dispatchDefendIntent(bot, "defend.attack-move-threatened-building", 55, {
+            kind: "attack_move",
+            location: add(hub, jmz.RandomForwardVector(300)),
+        });
         return;
     }
 
     const dist = ds.distanceToLane[lane] || GetUnitToLocationDistance(bot, hub);
     if ((ds.weAreStronger || ds.nInRangeAlly.length >= ds.nInRangeEnemy.length) && dist < SEARCH_RANGE_DEFAULT) {
-        bot.Action_AttackMove(add(hub, jmz.RandomForwardVector(300)));
+        dispatchDefendIntent(bot, "defend.attack-move-hub", 50, {
+            kind: "attack_move",
+            location: add(hub, jmz.RandomForwardVector(300)),
+        });
     } else if (dist > SEARCH_RANGE_DEFAULT * 1.7) {
-        bot.Action_MoveToLocation(add(hub, jmz.RandomForwardVector(300)));
+        dispatchDefendIntent(bot, "defend.move-to-hub", 45, {
+            kind: "move_to_location",
+            location: add(hub, jmz.RandomForwardVector(300)),
+        });
     } else {
-        bot.Action_MoveToLocation(add(hub, jmz.RandomForwardVector(1000)));
+        dispatchDefendIntent(bot, "defend.position-near-hub", 40, {
+            kind: "move_to_location",
+            location: add(hub, jmz.RandomForwardVector(1000)),
+        });
     }
 }
 

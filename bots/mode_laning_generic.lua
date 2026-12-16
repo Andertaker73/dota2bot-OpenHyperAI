@@ -240,11 +240,11 @@ function GetBestHarassTarget(nEnemyList, nRange)
 end
 
 function Think()
-    local tick = ActionArbiter.NewTick(DotaTime())
+    local tick = ActionArbiter:NewTick(DotaTime())
     local activeModeDesire = bot:GetActiveModeDesire()
 
     local function submit(source, priority, intent)
-        ActionArbiter.Submit(tick, {
+        ActionArbiter:Submit(tick, {
             source = source,
             priority = priority,
             desire = activeModeDesire,
@@ -374,8 +374,8 @@ function Think()
         })
     end
 
-    local winner = ActionArbiter.Resolve(tick, DotaTime())
-    ActionArbiter.Execute(bot, winner)
+    local winner = ActionArbiter:Resolve(tick, DotaTime())
+    ActionArbiter:Execute(bot, winner)
 end
 
 

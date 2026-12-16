@@ -2,11 +2,12 @@ local ActionArbiter = {}
 
 local supportedIntents = {
     attack_unit = true,
+    attack_move = true,
     move_to_unit = true,
     move_to_location = true,
 }
 
-function ActionArbiter.NewTick(now)
+function ActionArbiter:NewTick(now)
     assert(type(now) == "number", "ActionArbiter.NewTick requires a numeric time")
 
     return {
@@ -16,7 +17,7 @@ function ActionArbiter.NewTick(now)
     }
 end
 
-function ActionArbiter.Submit(tick, candidate)
+function ActionArbiter:Submit(tick, candidate)
     assert(type(tick) == "table" and type(tick.candidates) == "table",
         "ActionArbiter.Submit requires a tick context")
     assert(not tick.resolved, "ActionArbiter cannot accept candidates after resolution")
@@ -31,7 +32,7 @@ function ActionArbiter.Submit(tick, candidate)
     local intent = candidate.intent
     assert(supportedIntents[intent.kind], "ActionArbiter received an unsupported intent kind")
 
-    if intent.kind == "move_to_location" then
+    if intent.kind == "move_to_location" or intent.kind == "attack_move" then
         assert(intent.location ~= nil, "move_to_location intent requires a location")
     else
         assert(intent.target ~= nil, intent.kind .. " intent requires a target")
@@ -57,7 +58,7 @@ function ActionArbiter.Submit(tick, candidate)
     return accepted
 end
 
-function ActionArbiter.Resolve(tick, now)
+function ActionArbiter:Resolve(tick, now)
     assert(type(tick) == "table" and type(tick.candidates) == "table",
         "ActionArbiter.Resolve requires a tick context")
     assert(not tick.resolved, "ActionArbiter tick can only be resolved once")
@@ -68,6 +69,7 @@ function ActionArbiter.Resolve(tick, now)
         local intent = candidate.intent
         local targetIsAlive =
             intent.kind == "move_to_location" or
+                intent.kind == "attack_move" or
             (intent.target ~= nil and intent.target:IsAlive())
         if candidate.expiresAt >= now and targetIsAlive
             and (winner == nil
@@ -82,7 +84,7 @@ function ActionArbiter.Resolve(tick, now)
     return winner
 end
 
-function ActionArbiter.Execute(bot, candidate)
+function ActionArbiter:Execute(bot, candidate)
     if bot == nil or candidate == nil or not bot:IsAlive() then
         return false
     end
@@ -110,6 +112,14 @@ function ActionArbiter.Execute(bot, candidate)
             return false
         end
         bot:Action_MoveToLocation(intent.location)
+        return true
+    end
+
+    if intent.kind == "attack_move" then
+        if intent.location == nil then
+            return false
+        end
+        bot:Action_AttackMove(intent.location)
         return true
     end
 

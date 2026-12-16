@@ -188,18 +188,18 @@ function Generic.Think()
 		return
 	end
 
-	local tick = ActionArbiter.NewTick(DotaTime())
+	local tick = ActionArbiter:NewTick(DotaTime())
 	local activeModeDesire = bot:GetActiveModeDesire()
 	local function dispatch(source, priority, intent)
-		ActionArbiter.Submit(tick, {
+		ActionArbiter:Submit(tick, {
 			source = source,
 			priority = priority,
 			desire = activeModeDesire,
 			expiresAt = tick.now + 0.25,
 			intent = intent,
 		})
-		local winner = ActionArbiter.Resolve(tick, DotaTime())
-		ActionArbiter.Execute(bot, winner)
+		local winner = ActionArbiter:Resolve(tick, DotaTime())
+		ActionArbiter:Execute(bot, winner)
 	end
 
 	botAttackRange = bot:GetAttackRange() + bot:GetBoundingRadius()

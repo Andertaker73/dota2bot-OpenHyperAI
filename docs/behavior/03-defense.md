@@ -336,6 +336,11 @@ o bot saia da defesa no tick seguinte.
 
 **Sem essa janela**, o bot chega no prédio e fica parado 1-2s.
 
+Os ataques, movimentos e comandos `Action_AttackMove` de `DefendThink` agora
+passam pelo `action_arbiter.lua`; o uso do TP (`Action_UseAbilityOnLocation`)
+permanece direto até o árbitro ter suporte tipado e validado a intents de
+habilidade. Os gates e a seleção atual de destino não foram alterados.
+
 ---
 
 ## 8. Knobs de tuning

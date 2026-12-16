@@ -8,6 +8,7 @@ Este documento registra as refatorações e correções estruturais implementada
 - **Desmembramento do jmz_func.lua:** O arquivo deixou de ser um "God Object". As lógicas de "Action Gates" (pode agir?) e "Hero Init" foram movidas para `action_gates.lua` e `hero_init.lua`. O `jmz_func.lua` agora apenas agrega e expõe as funções.
 - **Dispatch único no Laning:** O override de heróis especiais agora fornece desejo e lane ao modo padrão; não executa um `Think` próprio. Assim, ações de Laning dos heróis especiais usam o mesmo dispatcher piloto em `action_arbiter.lua`. Isso ainda não arbitra intenções de outros modos.
 - **Dispatch no Attack:** Os modos de Attack genérico e de heróis especiais agora enviam seus movimentos/ataques selecionados ao dispatcher. Permanecem os gates e as regras de escolha existentes; esta etapa não arbitra entre modos nem muda casts, itens ou limpezas de fila.
+- **Dispatch em Defend:** Movimentos, ataques e `Action_AttackMove` de `DefendThink` agora passam pelo árbitro. O cast de TP continua direto até haver suporte tipado e validado a intents de habilidade; a seleção de destino, o compromisso após TP e os gates permanecem inalterados.
 
 ## 2. Comportamentos e Regras de Negócio Adicionadas
 - **Defesa do Ancient:** `aba_defend.ts` agora força a âncora (ponto de encontro) no Ancient se ele estiver sob ataque, ignorando a lane.
