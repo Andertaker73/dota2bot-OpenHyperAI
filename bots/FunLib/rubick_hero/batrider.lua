@@ -1,6 +1,8 @@
 local bot = GetBot()
 local X = {}
 local J = require(GetScriptDirectory()..'/FunLib/jmz_func')
+local ActionArbiterBridge = require(GetScriptDirectory()..'/FunLib/action_arbiter_bridge')
+local dispatchActionIntent = ActionArbiterBridge.dispatchActionIntent
 
 local StickyNapalm
 local Flamebreak
@@ -29,7 +31,12 @@ function X.ConsiderStolenSpell(ability)
         BlinkLassoDesire, BlinkLassoTarget = X.ConsiderBlinkLasso()
         if BlinkLassoDesire > 0
         then
-            bot:Action_ClearActions(false)
+            if not dispatchActionIntent(bot, "rubick.batrider-blink-lasso-clear-queue", 90, {
+                kind = "clear_actions",
+                stop = false,
+            }) then
+                return
+            end
 
             FireflyDesire = X.ConsiderFirefly()
             if FireflyDesire > 0

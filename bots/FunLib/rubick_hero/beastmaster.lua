@@ -1,6 +1,8 @@
 local bot = GetBot()
 local X = {}
 local J = require(GetScriptDirectory()..'/FunLib/jmz_func')
+local ActionArbiterBridge = require(GetScriptDirectory()..'/FunLib/action_arbiter_bridge')
+local dispatchActionIntent = ActionArbiterBridge.dispatchActionIntent
 
 local WildAxes
 local CallOfTheWildBoar
@@ -27,7 +29,12 @@ function X.ConsiderStolenSpell(ability)
         BlinkRoarDesire, BlinkRoarTarget = X.ConsiderBlinkRoar()
         if BlinkRoarDesire > 0
         then
-            bot:Action_ClearActions(false)
+            if not dispatchActionIntent(bot, "rubick.beastmaster-blink-roar-clear-queue", 90, {
+                kind = "clear_actions",
+                stop = false,
+            }) then
+                return
+            end
 
             if X.CanBKB()
             then

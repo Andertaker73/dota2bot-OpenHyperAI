@@ -495,9 +495,12 @@ do runtime nem substitui `CanNotUseAction`/`MustReactNow`. A intent
 política global de preempção. Roam usa `stop=true` para a espera de cura do
 Tinker e `stop=false` durante a carga do Spirit Breaker; Farm submete as
 limpezas `stop=true` de `runMode` e do Blink do Anti-Mage em seu `Think` ativo.
-Outros modos e ações sem intent correspondente ainda podem emitir comandos
-diretamente. Portanto, isto não é a arbitragem global nem resolve por si só
-conflitos entre modos.
+As sequências Blink + Primal Roar e Blink + Flaming Lasso dos scripts de Rubick
+também submetem a limpeza preparatória com `stop=false`; BKB/Firefly, Blink e
+ultimate continuam como ações enfileiradas diretas após a limpeza. Outros modos
+e ações sem intent correspondente ainda podem emitir comandos diretamente.
+Portanto, isto não é a arbitragem global nem resolve por si só conflitos entre
+modos.
 
 ## 6. Arquivos envolvidos e sequência de migração
 
