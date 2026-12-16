@@ -56,9 +56,12 @@ cada cenário foi reproduzido em jogo:
 - **Retreat não tem executor próprio neste fork:** `mode_retreat_generic.lua`
   calcula desejo, mas não define `Think()` nem emite `Action_*`; o recuo
   explícito depende do comportamento padrão do runtime.
-- **Os gates não explicam o motivo do bloqueio:** `CanNotUseAction` e
-  `CanNotUseAbility` retornam booleanos sem um motivo estruturado para
-  distinguir fila, cast, canalização, invulnerabilidade ou outros estados.
+- **Diagnóstico de gates e dispatch disponível, mas desligado por padrão:**
+  com `ActionDiagnosticsEnabled` ativado, os gates registram o motivo do
+  bloqueio e o árbitro registra origem, intent, prioridade, desejo e resultado.
+  Os registros são limitados por bot e motivo/origem para evitar excesso de
+  mensagens. Isso melhora a investigação, mas não cria arbitragem global nem
+  explica decisões de modos que ainda não usam a ponte.
 - **A integração ainda precisa de validação em partida.** Build, sintaxe Lua e
   smoke tests isolados não confirmam comportamento real de TP, captura,
   coordenação entre modos ou recuperação de fila no Dota.

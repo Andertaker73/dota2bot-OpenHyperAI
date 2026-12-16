@@ -33,15 +33,34 @@ interface ActionArbiterApi {
 
 const ActionArbiter = dofile(GetScriptDirectory() + "/FunLib/action_arbiter") as ActionArbiterApi;
 
+interface ActionDiagnosticsApi {
+    Log(bot: Unit, key: string, message: string): void;
+}
+
+const ActionDiagnostics = dofile(GetScriptDirectory() + "/FunLib/action_diagnostics") as ActionDiagnosticsApi;
+
 export function dispatchActionIntent(bot: Unit, source: string, priority: number, intent: ActionIntent): boolean {
     const tick = ActionArbiter.NewTick(DotaTime());
+    const desire = bot.GetActiveModeDesire();
     ActionArbiter.Submit(tick, {
         source,
         priority,
-        desire: bot.GetActiveModeDesire(),
+        desire,
         expiresAt: tick.now + 0.25,
         intent,
     });
     const winner = ActionArbiter.Resolve(tick, DotaTime());
-    return ActionArbiter.Execute(bot, winner);
+    const executed = ActionArbiter.Execute(bot, winner);
+    const outcome = winner === undefined ? "no_winner" : executed ? "executed" : "execution_failed";
+    const selectedSource = winner?.source ?? source;
+    const selectedPriority = winner?.priority ?? priority;
+    const selectedDesire = winner?.desire ?? desire;
+    const selectedIntent = winner?.intent.kind ?? intent.kind;
+
+    ActionDiagnostics.Log(
+        bot,
+        `dispatch:${selectedSource}:${selectedIntent}:${outcome}`,
+        `dispatch source=${selectedSource} intent=${selectedIntent} priority=${selectedPriority} desire=${selectedDesire} result=${outcome}`,
+    );
+    return executed;
 }

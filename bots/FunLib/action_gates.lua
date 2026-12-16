@@ -1,5 +1,14 @@
 -- bots/FunLib/action_gates.lua
 local ActionGates = {}
+local ActionDiagnostics = require(GetScriptDirectory().."/FunLib/action_diagnostics")
+
+local function logBlockedAction(bot, gate, reason)
+    ActionDiagnostics:Log(
+        bot,
+        "gate:" .. gate .. ":" .. reason,
+        "gate=" .. gate .. " blocked reason=" .. reason
+    )
+end
 
 function ActionGates.HasQueuedAction( bot )
     if bot ~= nil and bot == GetBot() then
@@ -101,12 +110,25 @@ end
 function ActionGates.CanNotUseAction( bot )
     if ActionGates.MustReactNow(bot) then return false end
 
-    return not bot:IsAlive()
-                    or ActionGates.HasQueuedAction( bot )
-                    or (bot:IsInvulnerable() and not bot:HasModifier("modifier_dark_willow_shadow_realm_buff"))
-                    or bot:IsCastingAbility()
-                    or bot:IsUsingAbility()
-                    or bot:IsChanneling()
+    local reason = nil
+    if not bot:IsAlive() then
+        reason = "dead"
+    elseif ActionGates.HasQueuedAction(bot) then
+        reason = "queued_action"
+    elseif bot:IsInvulnerable() and not bot:HasModifier("modifier_dark_willow_shadow_realm_buff") then
+        reason = "invulnerable"
+    elseif bot:IsCastingAbility() then
+        reason = "casting"
+    elseif bot:IsUsingAbility() then
+        reason = "using_ability"
+    elseif bot:IsChanneling() then
+        reason = "channeling"
+    end
+
+    if reason ~= nil then
+        logBlockedAction(bot, "action", reason)
+    end
+    return reason ~= nil
 end
 
 function ActionGates.IsBotBusyChannelingOrStunned( bot )
@@ -124,19 +146,42 @@ function ActionGates.IsBotBusyChannelingOrStunned( bot )
 end
 
 function ActionGates.CanNotUseAbility( bot )
-    return not bot:IsAlive()
-                    or ActionGates.HasQueuedAction( bot )
-                    or (bot:IsInvulnerable() and not bot:HasModifier('modifier_fountain_invulnerability') and not bot:HasModifier('modifier_dazzle_nothl_projection_soul_debuff'))
-                    or bot:IsCastingAbility()
-                    or bot:IsUsingAbility()
-                    or bot:IsChanneling()
-                    or bot:IsSilenced()
-                    or (bot:IsStunned() and not bot:HasModifier('modifier_dazzle_nothl_projection_soul_debuff'))
-                    or bot:IsHexed()
-                    or bot:IsNightmared()
-                    or bot:HasModifier( 'modifier_ringmaster_the_box_buff' )
-                    or bot:HasModifier( "modifier_doom_bringer_doom" )
-                    or bot:HasModifier( 'modifier_item_forcestaff_active' )
+    local reason = nil
+    if not bot:IsAlive() then
+        reason = "dead"
+    elseif ActionGates.HasQueuedAction(bot) then
+        reason = "queued_action"
+    elseif bot:IsInvulnerable()
+        and not bot:HasModifier('modifier_fountain_invulnerability')
+        and not bot:HasModifier('modifier_dazzle_nothl_projection_soul_debuff')
+    then
+        reason = "invulnerable"
+    elseif bot:IsCastingAbility() then
+        reason = "casting"
+    elseif bot:IsUsingAbility() then
+        reason = "using_ability"
+    elseif bot:IsChanneling() then
+        reason = "channeling"
+    elseif bot:IsSilenced() then
+        reason = "silenced"
+    elseif bot:IsStunned() and not bot:HasModifier('modifier_dazzle_nothl_projection_soul_debuff') then
+        reason = "stunned"
+    elseif bot:IsHexed() then
+        reason = "hexed"
+    elseif bot:IsNightmared() then
+        reason = "nightmared"
+    elseif bot:HasModifier('modifier_ringmaster_the_box_buff') then
+        reason = "ringmaster_box"
+    elseif bot:HasModifier("modifier_doom_bringer_doom") then
+        reason = "doomed"
+    elseif bot:HasModifier('modifier_item_forcestaff_active') then
+        reason = "force_staff_active"
+    end
+
+    if reason ~= nil then
+        logBlockedAction(bot, "ability", reason)
+    end
+    return reason ~= nil
 end
 
 return ActionGates

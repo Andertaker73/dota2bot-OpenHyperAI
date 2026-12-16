@@ -20,6 +20,8 @@ import { HeroName } from "bots/ts_libs/dota/heroes";
 
 export const DebugMode = false;
 
+export const ActionDiagnosticsEnabled = false;
+
 export const ScriptID = 3246316298;
 
 export const RadiantFountainTpPoint = Vector(-7172, -6652, 384);

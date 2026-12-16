@@ -157,6 +157,8 @@
       "bots/FunLib/aba_team_names.lua",
       "bots/FunLib/aba_ward_utility.lua",
       "bots/FunLib/action_arbiter_bridge.lua",
+      "bots/FunLib/action_diagnostics.lua",
+      "bots/FunLib/action_gates.lua",
       "bots/FunLib/advanced_item_strategy.lua",
       "bots/FunLib/captain_mode.lua",
       "bots/FunLib/custom_loader.lua",

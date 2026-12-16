@@ -72,9 +72,12 @@ end
 -- Override the print function
 local orig_print = print
 function print(...)
-    if not Utils.DebugMode then return end
-
     local args = {...}
+    local isActionDiagnostic = Utils.ActionDiagnosticsEnabled
+        and type(args[1]) == "string"
+        and string.sub(args[1], 1, 12) == "[OHA ACTION]"
+    if not Utils.DebugMode and not isActionDiagnostic then return end
+
     for i, v in ipairs(args) do
         args[i] = tostring(v) -- Convert all arguments to strings
     end

@@ -57,18 +57,40 @@ O `Think()` emite um `Action_MoveToLocation` ou `Action_AttackUnit`. Por padrão
 
 Com isso, o bot se move imediatamente, sem precisar que o desenvolvedor adicione `Action_ClearActions()` manualmente em cada arquivo de modo.
 
+## 4. Diagnóstico de bloqueios e dispatch
+
+Os gates registram o motivo do bloqueio (`dead`, `queued_action`, `invulnerable`,
+`casting`, `using_ability`, `channeling`, `silenced`, `stunned`, `hexed`,
+`nightmared`, `ringmaster_box`, `doomed` ou `force_staff_active`). O árbitro
+registra a origem, intent, prioridade, desejo ativo e resultado (`executed`,
+`no_winner` ou `execution_failed`). Os registros são limitados a uma ocorrência
+por bot e motivo/origem a cada 2 segundos.
+`executed` significa que o árbitro emitiu a chamada `Action_*`; não confirma
+que o motor do jogo executou o comando. `no_winner` indica que o resolvedor não
+selecionou uma intent, sem distinguir sozinho a causa da rejeição.
+
+O diagnóstico fica desligado por padrão. Para habilitá-lo, altere
+`ActionDiagnosticsEnabled` para `true` em `typescript/bots/FunLib/utils.ts`,
+execute `npm run build` e recarregue os scripts. Essas mensagens usam o prefixo
+`[OHA ACTION]` e não exigem ligar o `Utils.DebugMode` global, que habilitaria
+outras mensagens de depuração.
+
+`CanNotUseAction` e `CanNotUseAbility` continuam retornando booleanos para
+preservar os chamadores existentes; o motivo é exposto no registro, não como
+um segundo valor de retorno.
+
 ---
 
-## 4. Protocolo de Teste
+## 5. Protocolo de Teste
 
-### 4.A — Freeze na Rota
+### 5.A — Freeze na Rota
 **Setup**: Bot tentando atacar um creep que morre no exato momento. Jogador humano ataca o bot em seguida.
 **Esperado**: O bot deve esquecer o creep morto imediatamente e dar meia-volta ou revidar em menos de 0.2 segundos.
 
-### 4.B — Freeze Pós-TP
+### 5.B — Freeze Pós-TP
 **Setup**: Bot teleporta para defender uma torre.
 **Esperado**: Ao chegar no local, ele deve sair andando na direção dos inimigos imediatamente, sem pausa de 1 a 2 segundos.
 
-### 4.C — Prevenção de Cancelamento
+### 5.C — Prevenção de Cancelamento
 **Setup**: Bot usando Black Hole (canalização).
 **Esperado**: O `MustReactNow` não deve interromper a canalização. (A função `MustReactNow` tem uma trava de segurança interna: se `IsChanneling()` for verdadeiro, ela retorna `false`).
