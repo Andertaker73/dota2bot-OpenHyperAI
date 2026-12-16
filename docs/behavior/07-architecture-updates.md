@@ -12,6 +12,7 @@ Este documento registra as refatorações e correções estruturais implementada
 - **Dispatch em Push:** Ataques e movimentos de `PushThink` agora usam a ponte TypeScript compartilhada com Defend. `GetPushDesire` deixou de emitir o ataque ao Ancient durante a avaliação do desejo; a intenção equivalente é executada somente pelo `Think` do Push ativo. Isso continua sendo dispatch por modo, não arbitragem global.
 - **Dispatch em Farm:** Ataques, movimentos e as limpezas explícitas de fila de `runMode` e antes do Blink enfileirado do Anti-Mage usam a ponte. O pedido de `runMode` é registrado durante `GetDesire` e executado apenas pelo `Think` ativo; a configuração do atributo e o cast enfileirado de Blink permanecem diretos.
 - **Dispatch em combos roubados de Rubick:** As limpezas `stop=false` antes das sequências Blink + Primal Roar de Beastmaster e Blink + Flaming Lasso de Batrider passam pela ponte. BKB/Firefly, Blink e ultimate continuam enfileirados diretamente e na ordem original; se o dispatch da limpeza falhar, a sequência não é enfileirada.
+- **Dispatch dos combos nativos Batrider/Beastmaster:** Os scripts `BotLib/hero_batrider.lua` e `BotLib/hero_beastmaster.lua` agora despacham suas limpezas `stop=false` antes dos combos Blink + Flaming Lasso e Blink + Primal Roar. A sequência enfileirada permanece direta e na ordem existente.
 - **Dispatch da limpeza compartilhada de Power Treads:** `J.SetQueuePtToINT` envia a limpeza `stop=false` pelo dispatcher antes de manter a sequência existente de Soul Ring e troca de atributo; os chamadores dos scripts de herói não precisam mudar.
 - **Dispatch da recuperação de fila travada:** `ActionGates.HasQueuedAction` envia a limpeza `stop=true` pelo dispatcher após mais de 1 s sem movimento, desde que o bot não esteja conjurando, usando uma habilidade ou canalizando. Se a limpeza não for executada, a fila continua bloqueando a ação.
 - **Dispatch em Team Roam:** Ataques e evasão de zona de habilidade no `Think()` de `mode_team_roam_generic.lua` usam a ponte. A coleta de itens, `Action_PickUpItem`, helpers externos de unidades especiais, casts e seleção de alvo permanecem inalterados; isso não é arbitragem global.
@@ -41,44 +42,55 @@ Este documento registra as refatorações e correções estruturais implementada
 3. O script de deploy local é o `~/Workspace/scripts/update-oha.sh`.
 4. Sempre avisar se a alteração exige reiniciar o Dota 2 (🔴) ou se basta usar `script_reload` (🟢).
 
-## 4. Lacunas observadas nas lógicas de ação
+## 4. Pendências e conflitos potenciais
 
 Os pontos abaixo são verificáveis no código; não significam, por si só, que
-cada cenário foi reproduzido em jogo:
+cada cenário foi reproduzido em partida. A ordem prioriza riscos de comandos
+concorrentes ou de interrupção de ações válidas.
 
-- **Ainda não existe árbitro global entre modos.** A ponte cria, resolve e
-  executa um tick imediatamente para o modo que já está ativo; ela não compara
-  desejos de Laning, Defend, Push, Farm, Roam e outros modos antes da escolha
-  do runtime. Ações laterais executadas durante cálculo de desejo também ficam
-  fora desse ciclo.
-- **Há modos com ações diretas ainda não integradas:** vários modos ainda
-  limpam filas diretamente; Rune já despacha sua chamada explícita de limpeza.
-  Farm ainda monta diretamente a sequência de atributo/Blink do Anti-Mage;
-  os combos roubados de Rubick ainda enfileiram diretamente BKB/Firefly, Blink
-  e ultimate; a preparação de Power Treads passa pela ponte, mas seus casts de
-  Soul Ring/troca de atributo continuam enfileirados diretamente; Side Shop
-  ainda mantém chat e ping diretos.
-  Outpost, Ward, Assemble, Secret Shop e as ações compatíveis de Side Shop/Rune
-  já usam a ponte.
-- **O conjunto de intents continua incompleto.** Já há limpeza explícita de
-  ações (`clear_actions` com flag `stop`), movimento por localização/unidade e
-  em linha reta, ataque, habilidade sem alvo/em localização/em entidade e
-  coleta de runa; ainda faltam formas explícitas para `Action_UseAbilityOnTree`
-  e ações de inventário. Muitas chamadas existentes de limpeza continuam
-  diretas nos modos; o árbitro não define uma política global de preempção.
-- **Retaliação de Roam sem ação lateral no cálculo de desejo:** após dano de
-  torre, a avaliação de Roam apenas registra temporariamente o alvo; o `Think()`
-  ativo consome a intenção pelo árbitro após os gates, com expiração de 0,2s.
-  Isso não cria arbitragem global.
-- **Retreat não tem executor próprio neste fork:** `mode_retreat_generic.lua`
-  calcula desejo, mas não define `Think()` nem emite `Action_*`; o recuo
-  explícito depende do comportamento padrão do runtime.
-- **Diagnóstico de gates e dispatch disponível, mas desligado por padrão:**
-  com `ActionDiagnosticsEnabled` ativado, os gates registram o motivo do
-  bloqueio e o árbitro registra origem, intent, prioridade, desejo e resultado.
-  Os registros são limitados por bot e motivo/origem para evitar excesso de
-  mensagens. Isso melhora a investigação, mas não cria arbitragem global nem
-  explica decisões de modos que ainda não usam a ponte.
-- **A integração ainda precisa de validação em partida.** Build, sintaxe Lua e
-  smoke tests isolados não confirmam comportamento real de TP, captura,
-  coordenação entre modos ou recuperação de fila no Dota.
+1. **Comando emitido durante cálculo de desejo — prioridade alta.**
+   `mode_team_roam_generic.lua` chama `J.CheckBotIdleState()` dentro de
+   `GetDesireHelper()`. Quando detecta o caso, `jmz_func.lua` limpa a fila com
+   `Action_ClearActions(true)` e enfileira `ActionQueue_AttackMove`. O runtime
+   ainda está avaliando desejos nesse ponto e pode não selecionar Team Roam;
+   portanto, essa recuperação pode cancelar ou sobrepor a ação do modo que
+   realmente será executado. Próximo passo estrutural: separar detecção da
+   execução e definir como a recuperação recebe prioridade sem interromper
+   Retreat/Defend.
+2. **Sem arbitragem global entre modos.** A ponte cria, resolve e executa
+   imediatamente um tick para o modo que já está ativo; ela não compara os
+   desejos de Laning, Defend, Push, Farm, Roam e outros antes da escolha do
+   runtime. Intents despachadas e comandos diretos de outros fluxos não são
+   candidatos concorrentes no mesmo resolvedor.
+3. **Recuperação após 1 s pode confundir fila válida com fila travada.**
+   `HasQueuedAction` limpa uma fila se o bot não se deslocou mais de 60 unidades
+   e não está conjurando, usando habilidade ou canalizando. Uma sequência válida
+   que aguarde parada por mais de 1 s também pode satisfazer essas condições.
+   O limite foi reduzido a pedido; precisa de validação em partida, sobretudo
+   em ataques estacionários e sequências enfileiradas.
+4. **Sequências de heróis ainda limpam/enfileiram ações diretamente.** Há
+   chamadas fora do dispatcher em `bots/BotLib/hero_*.lua` e outros helpers.
+   Os combos nativos de Batrider/Beastmaster e suas variantes roubadas de Rubick
+   já despacham a limpeza, mas ainda enfileiram diretamente os casts; outras
+   sequências, por exemplo em `hero_tiny.lua`, `hero_treant.lua` e
+   `hero_invoker.lua`, mantêm limpezas/comandos diretos. Essas ações podem
+   substituir a fila preparada por outro fluxo. Migrações devem preservar
+   `stop`, atrasos e ordem de execução. `mode_retreat_generic_wip.lua` também
+   contém chamadas diretas, mas seu nome indica que não é um modo genérico
+   ativo.
+5. **Intents ainda incompletas e preempção local.** O dispatcher cobre
+   limpeza, movimento, ataque, habilidade sem alvo/em localização/em entidade
+   e coleta de runa; faltam formas explícitas para `Action_UseAbilityOnTree` e
+   ações de inventário. Side Shop mantém chat/ping diretos; os casts e filas de
+   algumas sequências continuam diretos.
+6. **Retreat não tem executor próprio neste fork.** `mode_retreat_generic.lua`
+   calcula desejo, mas não define `Think()` nem emite `Action_*`; o recuo
+   explícito depende do comportamento padrão do runtime.
+7. **Validação em partida pendente.** Build, sintaxe Lua e smoke tests isolados
+   não confirmam comportamento real de TP, captura, coordenação entre modos,
+   recuperação de fila nem se sequências válidas são interrompidas.
+
+O diagnóstico de gates e dispatch permanece desligado por padrão. Quando
+`ActionDiagnosticsEnabled` é ativado, registra motivo do bloqueio, origem,
+intent, prioridade, desejo e resultado, com limitação por bot e motivo/origem;
+isso auxilia a investigação, mas não resolve os conflitos acima.
