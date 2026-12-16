@@ -78,6 +78,7 @@ function GetDesire()
     -- local cachedVar = J.Utils.GetCachedVars(cacheKey, 0.2 * (1 + Customize.ThinkLess))
     -- if DotaTime() > 30 and cachedVar ~= nil then return cachedVar end
 
+    ShouldAttackSpecialUnit = false
     idleRecoveryReady = false
     idleRecoveryEligible = false
     local res = GetDesireHelper()
@@ -424,6 +425,7 @@ function OnEnd()
     towerCreepMode = false
     PickedItem = nil
     targetUnit = nil
+    ShouldAttackSpecialUnit = false
     idleRecoveryReady = false
     idleRecoveryEligible = false
     bot.helpAllyActive = false
