@@ -73,3 +73,11 @@ Se a ameaça atingir o nível 3 (Ancient/High Ground) e o time não tiver vantag
 ### 6.C — Salvamento (Help Ally)
 **Setup**: Um aliado (humano) está sendo perseguido na lane. O bot está na rota vizinha.
 **Esperado**: O bot deve se mover em direção ao aliado. Se o aliado morrer no caminho, o bot deve parar e voltar à sua função (cooldown ativado).
+
+## 7. Dispatch de Team Roam
+
+Os ataques e o movimento de evasão selecionados no `Think()` de
+`mode_team_roam_generic.lua` são enviados pela ponte compartilhada do árbitro.
+O movimento para recolher item e o comando `Action_PickUpItem` permanecem no
+fluxo de gestão de itens; casts, gates e a seleção de alvo não foram alterados.
+O piloto não arbitra globalmente entre modos.

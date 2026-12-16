@@ -14747,7 +14747,7 @@
     "name": "SetStickyTarget",
     "params": "t",
     "returns": "",
-    "line": 53,
+    "line": 55,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -14759,7 +14759,7 @@
     "name": "CapForLanePush",
     "params": "desire",
     "returns": "",
-    "line": 64,
+    "line": 66,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -14771,7 +14771,7 @@
     "name": "GetDesire",
     "params": "",
     "returns": "",
-    "line": 72,
+    "line": 74,
     "exported": false,
     "callers": [
       "bots/--mode_item_generic.lua",
@@ -14808,7 +14808,7 @@
     "name": "GetDesireHelper",
     "params": "",
     "returns": "",
-    "line": 83,
+    "line": 85,
     "exported": false,
     "callers": [
       "bots/mode_farm_generic.lua",
@@ -14828,7 +14828,7 @@
     "name": "X.GetLastHitCreep",
     "params": "",
     "returns": "",
-    "line": 328,
+    "line": 330,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -14840,7 +14840,7 @@
     "name": "HasModifierThatNeedToAvoidEffects",
     "params": "",
     "returns": "",
-    "line": 364,
+    "line": 366,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -14852,7 +14852,7 @@
     "name": "ConsiderHelpAlly",
     "params": "",
     "returns": "",
-    "line": 376,
+    "line": 378,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -14864,7 +14864,7 @@
     "name": "OnStart",
     "params": "",
     "returns": "",
-    "line": 409,
+    "line": 411,
     "exported": false,
     "callers": [
       "bots/FunLib/override_generic/mode_attack_generic.lua",
@@ -14883,7 +14883,7 @@
     "name": "OnEnd",
     "params": "",
     "returns": "",
-    "line": 411,
+    "line": 413,
     "exported": false,
     "callers": [
       "bots/FunLib/aba_defend.lua",
@@ -14905,7 +14905,7 @@
     "name": "Think",
     "params": "",
     "returns": "",
-    "line": 422,
+    "line": 424,
     "exported": false,
     "callers": [
       "bots/BotLib/hero_muerta.lua",
@@ -14948,7 +14948,7 @@
     "name": "X.SupportFindTarget",
     "params": "",
     "returns": "",
-    "line": 478,
+    "line": 499,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -14960,7 +14960,7 @@
     "name": "X.CarryFindTarget",
     "params": "",
     "returns": "",
-    "line": 590,
+    "line": 611,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -14972,7 +14972,7 @@
     "name": "X.HasHumanAlly",
     "params": "bot",
     "returns": "",
-    "line": 946,
+    "line": 967,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -14984,7 +14984,7 @@
     "name": "X.IsCreepTarget",
     "params": "nUnit",
     "returns": "",
-    "line": 972,
+    "line": 993,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -14996,7 +14996,7 @@
     "name": "X.IsValid",
     "params": "u",
     "returns": "",
-    "line": 1004,
+    "line": 1025,
     "exported": false,
     "callers": [
       "bots/BotLib/hero_alchemist.lua",
@@ -15164,7 +15164,7 @@
     "name": "X.GetAttackDamageToCreep",
     "params": "bot",
     "returns": "",
-    "line": 1006,
+    "line": 1027,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -15176,7 +15176,7 @@
     "name": "X.CanNotUseAttack",
     "params": "b",
     "returns": "",
-    "line": 1023,
+    "line": 1044,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -15188,7 +15188,7 @@
     "name": "X.WillBreakInvisible",
     "params": "b",
     "returns": "",
-    "line": 1029,
+    "line": 1050,
     "exported": false,
     "callers": [
       "bots/ability_item_usage_generic.lua",
@@ -15201,7 +15201,7 @@
     "name": "X.CanBeAttacked",
     "params": "unit",
     "returns": "",
-    "line": 1040,
+    "line": 1061,
     "exported": false,
     "callers": [
       "bots/BotLib/hero_antimage.lua",
@@ -15300,7 +15300,7 @@
     "name": "X.GetEnemyCourier",
     "params": "b, nRadius",
     "returns": "",
-    "line": 1051,
+    "line": 1072,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -15312,7 +15312,7 @@
     "name": "X.WeakestUnitExceptRangeCanBeAttacked",
     "params": "bHero, bEnemy, nRange, nRadius, bot",
     "returns": "",
-    "line": 1068,
+    "line": 1089,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -15324,7 +15324,7 @@
     "name": "X.GetNearbyLastHitCreep",
     "params": "ignorAlly, bEnemy, nDamage, nRadius, bot",
     "returns": "",
-    "line": 1099,
+    "line": 1120,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -15336,7 +15336,7 @@
     "name": "X.GetExceptRangeLastHitCreep",
     "params": "bEnemy, nDamage, nRange, nRadius, bot",
     "returns": "",
-    "line": 1161,
+    "line": 1182,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -15348,7 +15348,7 @@
     "name": "X.IsLastHitCreep",
     "params": "nCreep, nDamage",
     "returns": "",
-    "line": 1185,
+    "line": 1206,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -15360,7 +15360,7 @@
     "name": "X.GetLastHitHealth",
     "params": "bot, nCreep",
     "returns": "",
-    "line": 1204,
+    "line": 1225,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -15372,7 +15372,7 @@
     "name": "X.IsAllysTarget",
     "params": "unit",
     "returns": "",
-    "line": 1219,
+    "line": 1240,
     "exported": false,
     "callers": [
       "bots/BotLib/hero_drow_ranger.lua",
@@ -15391,7 +15391,7 @@
     "name": "X.IsEnemysTarget",
     "params": "unit",
     "returns": "",
-    "line": 1237,
+    "line": 1258,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -15403,7 +15403,7 @@
     "name": "X.CanAttackTogether",
     "params": "bot",
     "returns": "",
-    "line": 1251,
+    "line": 1272,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -15415,7 +15415,7 @@
     "name": "X.GetMostDamageUnit",
     "params": "nUnits",
     "returns": "",
-    "line": 1265,
+    "line": 1286,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -15427,7 +15427,7 @@
     "name": "X.GetCanTogetherCount",
     "params": "nAllies",
     "returns": "",
-    "line": 1285,
+    "line": 1306,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -15439,7 +15439,7 @@
     "name": "X.IsOthersTarget",
     "params": "nUnit",
     "returns": "",
-    "line": 1300,
+    "line": 1321,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -15451,7 +15451,7 @@
     "name": "X.CanBeInVisible",
     "params": "bot",
     "returns": "",
-    "line": 1345,
+    "line": 1366,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -15463,7 +15463,7 @@
     "name": "X.UpdateCommonCamp",
     "params": "creep, AvailableCamp",
     "returns": "",
-    "line": 1381,
+    "line": 1402,
     "exported": false,
     "callers": [
       "bots/mode_farm_generic.lua",
@@ -15476,7 +15476,7 @@
     "name": "X.ConsiderHelpWhenCoreIsTargeted",
     "params": "",
     "returns": "",
-    "line": 1399,
+    "line": 1420,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -15488,7 +15488,7 @@
     "name": "X.IsModeSuitToHitCreep",
     "params": "b",
     "returns": "",
-    "line": 1427,
+    "line": 1448,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -15500,7 +15500,7 @@
     "name": "X.IsMostAttackDamage",
     "params": "b",
     "returns": "",
-    "line": 1445,
+    "line": 1466,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -15512,7 +15512,7 @@
     "name": "X.ShouldNotRetreat",
     "params": "b",
     "returns": "",
-    "line": 1457,
+    "line": 1478,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -15524,7 +15524,7 @@
     "name": "X.ShouldAttackTowerCreep",
     "params": "b",
     "returns": "",
-    "line": 1519,
+    "line": 1540,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -15536,7 +15536,7 @@
     "name": "ItemOpsDesire",
     "params": "",
     "returns": "",
-    "line": 1594,
+    "line": 1615,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -15548,7 +15548,7 @@
     "name": "ItemOpsThink",
     "params": "",
     "returns": "",
-    "line": 1643,
+    "line": 1664,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -15560,7 +15560,7 @@
     "name": "GoPickUpItem",
     "params": "goPickItem",
     "returns": "",
-    "line": 1664,
+    "line": 1685,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -15572,7 +15572,7 @@
     "name": "SwapSmokeSupport",
     "params": "",
     "returns": "",
-    "line": 1676,
+    "line": 1697,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -15584,7 +15584,7 @@
     "name": "TrySwapInvItemForClarity",
     "params": "",
     "returns": "",
-    "line": 1699,
+    "line": 1720,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -15596,7 +15596,7 @@
     "name": "TrySwapInvItemForFlask",
     "params": "",
     "returns": "",
-    "line": 1717,
+    "line": 1738,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -15608,7 +15608,7 @@
     "name": "TrySwapInvItemForSmoke",
     "params": "",
     "returns": "",
-    "line": 1736,
+    "line": 1757,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -15620,7 +15620,7 @@
     "name": "TrySwapInvItemForMoonshard",
     "params": "",
     "returns": "",
-    "line": 1755,
+    "line": 1776,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -15632,7 +15632,7 @@
     "name": "TrySwapInvItemForCheese",
     "params": "",
     "returns": "",
-    "line": 1774,
+    "line": 1795,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -15644,7 +15644,7 @@
     "name": "TrySwapInvItemForRefresherShard",
     "params": "",
     "returns": "",
-    "line": 1795,
+    "line": 1816,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -15656,7 +15656,7 @@
     "name": "TrySellOrDropItem",
     "params": "",
     "returns": "",
-    "line": 1815,
+    "line": 1836,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -15668,7 +15668,7 @@
     "name": "J.FindLeastExpensiveItemSlot",
     "params": "",
     "returns": "",
-    "line": 1842,
+    "line": 1863,
     "exported": true,
     "callers": [
       "bots/mode_team_roam_generic.lua"

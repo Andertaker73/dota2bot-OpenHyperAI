@@ -8,6 +8,8 @@ local Localization = require(GetScriptDirectory()..'/FunLib/localization')
 local Customize = require(GetScriptDirectory()..'/Customize/general')
 Customize.ThinkLess = Customize.Enable and Customize.ThinkLess or 1
 local J = require(GetScriptDirectory()..'/FunLib/jmz_func')
+local ActionArbiterBridge = require(GetScriptDirectory()..'/FunLib/action_arbiter_bridge')
+local dispatchActionIntent = ActionArbiterBridge.dispatchActionIntent
 local Item = require(GetScriptDirectory()..'/FunLib/aba_item')
 local Roles = require(GetScriptDirectory()..'/FunLib/aba_role')
 local AttackSpecialUnit = dofile(GetScriptDirectory()..'/FunLib/aba_special_units')
@@ -427,7 +429,11 @@ function Think()
     ItemOpsThink()
 
 	if J.IsValid(hTargetCreep) then
-		bot:Action_AttackUnit(hTargetCreep, true)
+		dispatchActionIntent(bot, "team-roam.last-hit-creep", 80, {
+			kind = "attack_unit",
+			target = hTargetCreep,
+			once = true,
+		})
 		return
 	end
 
@@ -443,7 +449,10 @@ function Think()
 	end
 
     if IsAvoidingAbilityZone then
-        bot:Action_MoveToLocation(Utils.GetOffsetLocationTowardsTargetLocation(bot:GetLocation(), J.GetTeamFountain(), 600) + RandomVector(200))
+        dispatchActionIntent(bot, "team-roam.avoid-ability-zone", 95, {
+            kind = "move_to_location",
+            location = Utils.GetOffsetLocationTowardsTargetLocation(bot:GetLocation(), J.GetTeamFountain(), 600) + RandomVector(200),
+        })
         return
     end
 
@@ -452,7 +461,11 @@ function Think()
     end
 
     if towerCreepMode then
-        bot:Action_AttackUnit(towerCreep, false)
+        dispatchActionIntent(bot, "team-roam.attack-tower-creep", 75, {
+            kind = "attack_unit",
+            target = towerCreep,
+            once = false,
+        })
         return
     end
 
@@ -461,12 +474,20 @@ function Think()
     end
 
     if ShouldHelpAlly and J.Utils.IsValidUnit(targetUnit) then
-        bot:Action_AttackUnit(targetUnit, false)
+        dispatchActionIntent(bot, "team-roam.help-ally", 90, {
+            kind = "attack_unit",
+            target = targetUnit,
+            once = false,
+        })
         return
     end
 
     if (IsHeroCore or IsSupport) and J.Utils.IsValidUnit(targetUnit) then
-        bot:Action_AttackUnit(targetUnit, false)
+        dispatchActionIntent(bot, "team-roam.attack-selected-target", 70, {
+            kind = "attack_unit",
+            target = targetUnit,
+            once = false,
+        })
         return
     end
 end
