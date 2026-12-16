@@ -14637,7 +14637,7 @@
     "name": "GetDesire",
     "params": "",
     "returns": "",
-    "line": 23,
+    "line": 25,
     "exported": false,
     "callers": [
       "bots/--mode_item_generic.lua",
@@ -14674,7 +14674,7 @@
     "name": "GetDesireHelper",
     "params": "",
     "returns": "",
-    "line": 31,
+    "line": 33,
     "exported": false,
     "callers": [
       "bots/mode_farm_generic.lua",
@@ -14694,7 +14694,7 @@
     "name": "Think",
     "params": "",
     "returns": "",
-    "line": 291,
+    "line": 293,
     "exported": false,
     "callers": [
       "bots/BotLib/hero_muerta.lua",
@@ -14737,7 +14737,7 @@
     "name": "X.IsTormentorAlive",
     "params": "",
     "returns": "",
-    "line": 366,
+    "line": 388,
     "exported": false,
     "callers": [
       "bots/mode_side_shop_generic.lua"
@@ -14749,7 +14749,7 @@
     "name": "X.IsEnoughAllies",
     "params": "vLocation, nRadius",
     "returns": "",
-    "line": 388,
+    "line": 410,
     "exported": false,
     "callers": [
       "bots/mode_side_shop_generic.lua"
@@ -14761,7 +14761,7 @@
     "name": "X.GetClosestBot",
     "params": "",
     "returns": "",
-    "line": 412,
+    "line": 434,
     "exported": false,
     "callers": [
       "bots/mode_side_shop_generic.lua"
@@ -14773,7 +14773,7 @@
     "name": "X.IsTeamHealthy",
     "params": "",
     "returns": "",
-    "line": 432,
+    "line": 454,
     "exported": false,
     "callers": [
       "bots/mode_side_shop_generic.lua"
@@ -14785,7 +14785,7 @@
     "name": "X.IsGoodRighClickDamage",
     "params": "",
     "returns": "",
-    "line": 447,
+    "line": 469,
     "exported": false,
     "callers": [
       "bots/mode_side_shop_generic.lua"
@@ -14797,7 +14797,7 @@
     "name": "X.DidHumanPingedOrAtLocation",
     "params": "",
     "returns": "",
-    "line": 495,
+    "line": 517,
     "exported": false,
     "callers": [
       "bots/mode_side_shop_generic.lua"

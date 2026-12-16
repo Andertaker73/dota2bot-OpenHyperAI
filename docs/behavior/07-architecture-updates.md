@@ -19,6 +19,7 @@ Este documento registra as refatorações e correções estruturais implementada
 - **Dispatch em Rune:** Movimento por localização, ataques, Bottle sem alvo, coleta de runa e Blink usam intents do árbitro. O movimento `Action_MoveDirectly` e a limpeza de fila continuam diretos por não terem intents equivalentes.
 - **Dispatch em Assemble:** O deslocamento até o local de ping normal usa a ponte do árbitro; seleção/expiração do destino e gates permanecem inalterados.
 - **Dispatch em Secret Shop:** Aproximação e reposicionamento perto da loja usam a ponte; seleção da loja, desejo e gates permanecem inalterados.
+- **Dispatch em Side Shop:** Movimentos e ataques suportados no fluxo de Tormentor usam a ponte. `Action_MoveDirectly`, chat e ping permanecem diretos; seleção, coordenação e gates não mudam.
 - **Auditoria de Retreat:** `mode_retreat_generic.lua` só expõe cálculo de desejo; não implementa `Think()` nem chamadas `Action_*`. Não há ação explícita para migrar sem criar um executor paralelo ao comportamento do runtime.
 
 ## 2. Comportamentos e Regras de Negócio Adicionadas
@@ -47,10 +48,10 @@ cada cenário foi reproduzido em jogo:
   desejos de Laning, Defend, Push, Farm, Roam e outros modos antes da escolha
   do runtime. Ações laterais executadas durante cálculo de desejo também ficam
   fora desse ciclo.
-- **Há modos com ações diretas ainda não integradas:** Rune ainda mantém
-  `Action_MoveDirectly` e `Action_ClearActions(false)`; Side Shop também
-  permanece sem migração. Outpost, Ward, Assemble, Secret Shop e as ações
-  compatíveis de Rune já usam a ponte.
+- **Há modos com ações diretas ainda não integradas:** Rune mantém
+  `Action_MoveDirectly` e `Action_ClearActions(false)`; Side Shop ainda mantém
+  `Action_MoveDirectly`, chat e ping diretos. Outpost, Ward, Assemble, Secret
+  Shop e as ações compatíveis de Side Shop/Rune já usam a ponte.
 - **O conjunto de intents continua incompleto.** Já há movimento/ataque,
   habilidade sem alvo, habilidade em localização/entidade e coleta de runa;
   ainda faltam formas explícitas para `Action_MoveDirectly`,

@@ -2,6 +2,8 @@ local X = {}
 
 local bot = GetBot()
 local J = require( GetScriptDirectory()..'/FunLib/jmz_func' )
+local ActionArbiterBridge = require(GetScriptDirectory()..'/FunLib/action_arbiter_bridge')
+local dispatchActionIntent = ActionArbiterBridge.dispatchActionIntent
 local Localization = require( GetScriptDirectory()..'/FunLib/localization' )
 local Customize = require( GetScriptDirectory()..'/Customize/general' )
 
@@ -292,7 +294,10 @@ function Think()
     if J.CanNotUseAction(bot) then return end
     if J.Utils.IsBotThinkingMeaningfulAction(bot, Customize.ThinkLess, "side_shop") then return end
     if DotaTime() - bot.tormentor_kill_time <= nRestForSeconds then
-        bot:Action_MoveToLocation(TormentorLocation + RandomVector(50))
+        dispatchActionIntent(bot, "side-shop.tormentor-rest-reposition", 50, {
+            kind = "move_to_location",
+            location = TormentorLocation + RandomVector(50),
+        })
         return
     end
 
@@ -301,7 +306,11 @@ function Think()
         if J.IsValid(nLaneCreeps[1])
         and J.CanBeAttacked(nLaneCreeps[1])
         then
-            bot:Action_AttackUnit(nLaneCreeps[1], true)
+            dispatchActionIntent(bot, "side-shop.clear-lane-creep", 60, {
+                kind = "attack_unit",
+                target = nLaneCreeps[1],
+                once = true,
+            })
             return
         end
     end
@@ -323,18 +332,27 @@ function Think()
                 end
             end
 
-            bot:Action_MoveToLocation(TormentorLocation)
+            dispatchActionIntent(bot, "side-shop.check-tormentor", 50, {
+                kind = "move_to_location",
+                location = TormentorLocation,
+            })
             return
         end
 
         if DotaTime() >= fNextMovementTime then
-            bot:Action_MoveToLocation(vWaitingLocation + RandomVector(300))
+            dispatchActionIntent(bot, "side-shop.wait-for-allies", 50, {
+                kind = "move_to_location",
+                location = vWaitingLocation + RandomVector(300),
+            })
             fNextMovementTime = DotaTime() + RandomFloat(0.05, 0.2)
             return
         end
     else
         if GetUnitToLocationDistance(bot, TormentorLocation) > bot:GetAttackRange() + 50 then
-            bot:Action_MoveToLocation(TormentorLocation)
+            dispatchActionIntent(bot, "side-shop.approach-tormentor", 50, {
+                kind = "move_to_location",
+                location = TormentorLocation,
+            })
             return
         else
             local tCreeps = bot:GetNearbyNeutralCreeps(900)
@@ -346,7 +364,11 @@ function Think()
                         return
                     else
                         if X.IsEnoughAllies(TormentorLocation, 900) or J.GetHP(c) < 0.25 then
-                            bot:Action_AttackUnit(c, true)
+                            dispatchActionIntent(bot, "side-shop.attack-tormentor", 70, {
+                                kind = "attack_unit",
+                                target = c,
+                                once = true,
+                            })
                             return
                         end
                     end

@@ -630,15 +630,15 @@
 
 | Função | Parâmetros | Retorno | Exportada | Chamada por | Linha |
 |---|---|---|---|---|---|
-| `GetDesire` | — | — | não | bots/--mode_item_generic.lua<br>bots/BotLib/hero_muerta.lua<br>bots/FunLib/aba_special_units.lua<br>bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/FunLib/override_generic/mode_laning_generic.lua | 23 |
-| `GetDesireHelper` | — | — | não | bots/mode_farm_generic.lua<br>bots/mode_outpost_generic.lua<br>bots/mode_retreat_generic.lua<br>bots/mode_roam_generic.lua<br>bots/mode_roshan_generic.lua | 31 |
-| `Think` | — | — | não | bots/BotLib/hero_muerta.lua<br>bots/Buff/Timers.lua<br>bots/FretBots/Timers.lua<br>bots/FunLib/aba_minion.lua<br>bots/FunLib/aba_special_units.lua | 291 |
-| `X.IsTormentorAlive` | — | — | não | — | 366 |
-| `X.IsEnoughAllies` | vLocation, nRadius | — | não | — | 388 |
-| `X.GetClosestBot` | — | — | não | — | 412 |
-| `X.IsTeamHealthy` | — | — | não | — | 432 |
-| `X.IsGoodRighClickDamage` | — | — | não | — | 447 |
-| `X.DidHumanPingedOrAtLocation` | — | — | não | — | 495 |
+| `GetDesire` | — | — | não | bots/--mode_item_generic.lua<br>bots/BotLib/hero_muerta.lua<br>bots/FunLib/aba_special_units.lua<br>bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/FunLib/override_generic/mode_laning_generic.lua | 25 |
+| `GetDesireHelper` | — | — | não | bots/mode_farm_generic.lua<br>bots/mode_outpost_generic.lua<br>bots/mode_retreat_generic.lua<br>bots/mode_roam_generic.lua<br>bots/mode_roshan_generic.lua | 33 |
+| `Think` | — | — | não | bots/BotLib/hero_muerta.lua<br>bots/Buff/Timers.lua<br>bots/FretBots/Timers.lua<br>bots/FunLib/aba_minion.lua<br>bots/FunLib/aba_special_units.lua | 293 |
+| `X.IsTormentorAlive` | — | — | não | — | 388 |
+| `X.IsEnoughAllies` | vLocation, nRadius | — | não | — | 410 |
+| `X.GetClosestBot` | — | — | não | — | 434 |
+| `X.IsTeamHealthy` | — | — | não | — | 454 |
+| `X.IsGoodRighClickDamage` | — | — | não | — | 469 |
+| `X.DidHumanPingedOrAtLocation` | — | — | não | — | 517 |
 
 ## `bots/mode_team_roam_generic.lua`
 
