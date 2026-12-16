@@ -11246,7 +11246,7 @@
     "name": "ActionArbiter.NewTick",
     "params": "now",
     "returns": "",
-    "line": 15,
+    "line": 16,
     "exported": false,
     "callers": [
       "bots/FunLib/action_arbiter.lua",
@@ -11263,7 +11263,7 @@
     "name": "ActionArbiter.Submit",
     "params": "tick, candidate",
     "returns": "",
-    "line": 25,
+    "line": 26,
     "exported": false,
     "callers": [
       "bots/FunLib/action_arbiter.lua",
@@ -11280,7 +11280,7 @@
     "name": "ActionArbiter.Resolve",
     "params": "tick, now",
     "returns": "",
-    "line": 78,
+    "line": 82,
     "exported": false,
     "callers": [
       "bots/FunLib/action_arbiter.lua",
@@ -11297,7 +11297,7 @@
     "name": "ActionArbiter.Execute",
     "params": "bot, candidate",
     "returns": "",
-    "line": 118,
+    "line": 124,
     "exported": false,
     "callers": [
       "bots/FunLib/action_arbiter.lua",
@@ -14194,7 +14194,7 @@
     "name": "X.InitRune",
     "params": "",
     "returns": "",
-    "line": 484,
+    "line": 487,
     "exported": false,
     "callers": [
       "bots/mode_rune_generic.lua"
@@ -14206,7 +14206,7 @@
     "name": "X.IsSuitableToPickRune",
     "params": "",
     "returns": "",
-    "line": 505,
+    "line": 508,
     "exported": false,
     "callers": [
       "bots/mode_rune_generic.lua"
@@ -14218,7 +14218,7 @@
     "name": "X.IsNearRune",
     "params": "hUnit, nRadius",
     "returns": "",
-    "line": 523,
+    "line": 526,
     "exported": false,
     "callers": [
       "bots/mode_rune_generic.lua"
@@ -14230,7 +14230,7 @@
     "name": "X.GetBestRune",
     "params": "",
     "returns": "",
-    "line": 537,
+    "line": 540,
     "exported": false,
     "callers": [
       "bots/mode_rune_generic.lua"
@@ -14242,7 +14242,7 @@
     "name": "X.IsTheClosestAlly",
     "params": "hUnit, vLocation",
     "returns": "",
-    "line": 569,
+    "line": 572,
     "exported": false,
     "callers": [
       "bots/mode_rune_generic.lua"
@@ -14254,7 +14254,7 @@
     "name": "X.IsThereAllyWithBottle",
     "params": "vLocation, nRadius",
     "returns": "",
-    "line": 585,
+    "line": 588,
     "exported": false,
     "callers": [
       "bots/mode_rune_generic.lua"
@@ -14266,7 +14266,7 @@
     "name": "X.IsTherePosition",
     "params": "nPos, nRuneLoc, nRadius",
     "returns": "",
-    "line": 599,
+    "line": 602,
     "exported": false,
     "callers": [
       "bots/mode_rune_generic.lua"
@@ -14278,7 +14278,7 @@
     "name": "X.IsPingedByHumanPlayer",
     "params": "vLocation, nRadius",
     "returns": "",
-    "line": 618,
+    "line": 621,
     "exported": false,
     "callers": [
       "bots/mode_rune_generic.lua"
@@ -14290,7 +14290,7 @@
     "name": "X.IsPowerRune",
     "params": "nRuneLoc",
     "returns": "",
-    "line": 639,
+    "line": 642,
     "exported": false,
     "callers": [
       "bots/mode_rune_generic.lua"
@@ -14302,7 +14302,7 @@
     "name": "X.IsMissing",
     "params": "nRune",
     "returns": "",
-    "line": 654,
+    "line": 657,
     "exported": false,
     "callers": [
       "bots/mode_rune_generic.lua"
@@ -14314,7 +14314,7 @@
     "name": "X.IsEnemyPickRune",
     "params": "nRune",
     "returns": "",
-    "line": 661,
+    "line": 664,
     "exported": false,
     "callers": [
       "bots/mode_rune_generic.lua"
@@ -14326,7 +14326,7 @@
     "name": "X.IsUnitAroundLocation",
     "params": "vLoc, nRadius",
     "returns": "",
-    "line": 679,
+    "line": 682,
     "exported": false,
     "callers": [
       "bots/mode_farm_generic.lua",
@@ -14339,7 +14339,7 @@
     "name": "X.GetScaledDesire",
     "params": "nBase, nCurrDist, nMaxDist",
     "returns": "",
-    "line": 694,
+    "line": 697,
     "exported": false,
     "callers": [
       "bots/mode_rune_generic.lua"
@@ -14351,7 +14351,7 @@
     "name": "X.GetGoOutLocation",
     "params": "",
     "returns": "",
-    "line": 711,
+    "line": 714,
     "exported": false,
     "callers": [
       "bots/mode_rune_generic.lua"
@@ -14363,7 +14363,7 @@
     "name": "X.CouldBlink",
     "params": "vLocation",
     "returns": "",
-    "line": 735,
+    "line": 738,
     "exported": false,
     "callers": [
       "bots/mode_farm_generic.lua",
@@ -14376,7 +14376,7 @@
     "name": "X.IsTeamMustSaveRune",
     "params": "nRune",
     "returns": "",
-    "line": 770,
+    "line": 773,
     "exported": false,
     "callers": [
       "bots/mode_rune_generic.lua"
@@ -14388,7 +14388,7 @@
     "name": "X.UpdateWisdom",
     "params": "",
     "returns": "",
-    "line": 787,
+    "line": 790,
     "exported": false,
     "callers": [
       "bots/mode_rune_generic.lua"
@@ -14400,7 +14400,7 @@
     "name": "X.GetCurrentWisdomTime",
     "params": "",
     "returns": "",
-    "line": 820,
+    "line": 823,
     "exported": false,
     "callers": [
       "bots/mode_rune_generic.lua"
@@ -14412,7 +14412,7 @@
     "name": "X.GetWisdomAlly",
     "params": "vLocation",
     "returns": "",
-    "line": 828,
+    "line": 831,
     "exported": false,
     "callers": [
       "bots/mode_rune_generic.lua"
@@ -14424,7 +14424,7 @@
     "name": "X.GetWisdomDesire",
     "params": "vLocation",
     "returns": "",
-    "line": 844,
+    "line": 847,
     "exported": false,
     "callers": [
       "bots/mode_rune_generic.lua"
@@ -14436,7 +14436,7 @@
     "name": "X.GetShrineOfWisdomTeam",
     "params": "",
     "returns": "",
-    "line": 867,
+    "line": 870,
     "exported": false,
     "callers": [
       "bots/mode_rune_generic.lua"

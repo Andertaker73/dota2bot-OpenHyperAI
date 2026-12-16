@@ -11,7 +11,8 @@ type ActionIntent =
     | { kind: "use_ability"; ability: Ability | Item }
     | { kind: "use_ability_on_location"; ability: Ability | Item; location: Vector }
     | { kind: "use_ability_on_entity"; ability: Ability | Item; target: Unit }
-    | { kind: "pick_up_rune"; rune: Rune };
+    | { kind: "pick_up_rune"; rune: Rune }
+    | { kind: "clear_actions"; stop: boolean };
 
 interface ActionCandidate {
     source: string;

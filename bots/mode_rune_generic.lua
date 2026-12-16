@@ -304,7 +304,10 @@ function Think()
 			end
 
 			if DotaTime() < wisdom.time + 3.5 then
-				bot:Action_ClearActions(false)
+				dispatchActionIntent(bot, "rune.wisdom-wait-clear-queue", 50, {
+					kind = "clear_actions",
+					stop = false,
+				})
 				return
 			end
 		end

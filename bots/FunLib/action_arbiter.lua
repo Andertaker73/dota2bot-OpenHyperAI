@@ -10,6 +10,7 @@ local supportedIntents = {
     use_ability_on_entity = true,
     use_ability = true,
     pick_up_rune = true,
+    clear_actions = true,
 }
 
 function ActionArbiter:NewTick(now)
@@ -39,6 +40,8 @@ function ActionArbiter:Submit(tick, candidate)
 
     if intent.kind == "pick_up_rune" then
         assert(type(intent.rune) == "number", "pick_up_rune intent requires a numeric rune")
+    elseif intent.kind == "clear_actions" then
+        assert(type(intent.stop) == "boolean", "clear_actions intent requires a stop flag")
     elseif intent.kind == "move_to_location" or intent.kind == "move_directly"
         or intent.kind == "attack_move"
         or intent.kind == "use_ability_on_location"
@@ -68,6 +71,7 @@ function ActionArbiter:Submit(tick, candidate)
             ability = intent.ability,
             once = intent.once,
             rune = intent.rune,
+            stop = intent.stop,
         },
     }
 
@@ -91,6 +95,8 @@ function ActionArbiter:Resolve(tick, now)
             intentIsActionable = true
         elseif intent.kind == "pick_up_rune" then
             intentIsActionable = type(intent.rune) == "number"
+        elseif intent.kind == "clear_actions" then
+            intentIsActionable = type(intent.stop) == "boolean"
         elseif intent.kind == "use_ability" then
             intentIsActionable = intent.ability ~= nil
         elseif intent.kind == "use_ability_on_location" then
@@ -175,6 +181,14 @@ function ActionArbiter:Execute(bot, candidate)
             return false
         end
         bot:Action_PickUpRune(intent.rune)
+        return true
+    end
+
+    if intent.kind == "clear_actions" then
+        if type(intent.stop) ~= "boolean" then
+            return false
+        end
+        bot:Action_ClearActions(intent.stop)
         return true
     end
 
