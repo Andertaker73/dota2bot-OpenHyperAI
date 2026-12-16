@@ -290,7 +290,10 @@ function Think()
 				end
 
 				bot.rune.location = vLocation
-				bot:Action_MoveDirectly(vLocation)
+				dispatchActionIntent(bot, "rune.wisdom-direct-approach", 50, {
+					kind = "move_directly",
+					location = vLocation,
+				})
 				return
 			else
 				nInRangeEnemy = J.GetEnemiesNearLoc(vLocation, 300)

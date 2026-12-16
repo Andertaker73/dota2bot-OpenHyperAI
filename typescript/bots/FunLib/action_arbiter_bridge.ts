@@ -7,6 +7,7 @@ type ActionIntent =
     | { kind: "attack_move"; location: Vector }
     | { kind: "move_to_unit"; target: Unit }
     | { kind: "move_to_location"; location: Vector }
+    | { kind: "move_directly"; location: Vector }
     | { kind: "use_ability"; ability: Ability | Item }
     | { kind: "use_ability_on_location"; ability: Ability | Item; location: Vector }
     | { kind: "use_ability_on_entity"; ability: Ability | Item; target: Unit }

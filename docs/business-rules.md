@@ -217,11 +217,11 @@ unidade/posição ou desejo, conforme indicado.
 | `bots/mode_farm_generic.lua` | `Think()` / `OnStart()` / `OnEnd()` | nenhum | `Think` envia ataques e movimentos pela ponte do árbitro; clear de fila e casts de itens/habilidades continuam diretos. Hooks inicializam/resetam estado do modo. |
 | `bots/mode_roam_generic.lua` | `GetDesire()` / `GetDesireHelper()` / `Think()` | nenhum | Desejo Roam; `Think` despacha ações compatíveis pelo árbitro. A retaliação após dano de torre só registra alvo durante a avaliação do desejo e é consumida pelo `Think` ativo; outros casts e comandos de fila continuam diretos. |
 | `bots/mode_roam_generic.lua` | `ActualGankDesire()` / `CheckLaneToGank(position)` | posição do bot | Desejo; `CheckLaneToGank` guarda lane escolhida em estado do módulo. |
-| `bots/mode_rune_generic.lua` | `GetDesire()` / `Think()` | nenhum | Desejo para runas/Wisdom; despacha pelo árbitro movimento, ataques, Bottle sem alvo, coleta de runa e Blink. `Action_MoveDirectly` e limpeza de fila continuam diretos. |
+| `bots/mode_rune_generic.lua` | `GetDesire()` / `Think()` | nenhum | Desejo para runas/Wisdom; despacha pelo árbitro movimento comum/direto, ataques, Bottle sem alvo, coleta de runa e Blink. Limpeza de fila continua direta. |
 | `bots/mode_ward_generic.lua` | `GetDesire()` / `GetDesireHelper()` / `Think()` | nenhum | Seleciona Observer/Sentry e spot seguro; despacha aproximação, plantio e alternância de dispenser pelo árbitro. Mantém gates e timestamps. |
 | `bots/mode_assemble_generic.lua` | `GetDesire()` / `Think()` / `OnEnd()` | nenhum | Responde a ping normal recente; `Think` envia movimento ao local de encontro pela ponte. Critérios de desejo, expiração e gates permanecem no modo. |
 | `bots/mode_secret_shop_generic.lua` | `GetDesire()` / `GetDesireHelper()` / `Think()` | nenhum | Seleciona loja e valida condições de compra; aproximação/reposicionamento usam a ponte. Mantém critérios, escolha de loja e gates. |
-| `bots/mode_side_shop_generic.lua` | `GetDesire()` / `GetDesireHelper()` / `Think()` | nenhum | Coordena ida/espera/ataque ao Tormentor; movimentos e ataques compatíveis usam a ponte. `Action_MoveDirectly`, chat e ping continuam diretos. |
+| `bots/mode_side_shop_generic.lua` | `GetDesire()` / `GetDesireHelper()` / `Think()` | nenhum | Coordena ida/espera/ataque ao Tormentor; movimentos comuns/diretos e ataques compatíveis usam a ponte. Chat e ping continuam diretos. |
 | `bots/mode_team_roam_generic.lua` | `GetDesire()` / `GetDesireHelper()` / `Think()` | nenhum | Desejo Team Roam; ataques e evasão do `Think` usam a ponte do árbitro. Gestão de itens e casts continuam diretos. |
 | `bots/mode_team_roam_generic.lua` | `X.SupportFindTarget()`, `X.CarryFindTarget()` | nenhum | Selecionam alvo para suporte/carry; atualizam estado/alvo. |
 | `bots/mode_retreat_generic.lua` | `GetDesire()` / `GetDesireHelper()` | nenhum | Desejo Retreat; não contém `Think()` nem chamadas `Action_*`, então o movimento de recuo permanece sob o comportamento do runtime. `GetDesire` também pode forçar recuo por inventário cheio/ouro. |
@@ -475,8 +475,8 @@ exemplificativa: a tabela final deve ser definida e testada antes da migração.
 
 `bots/FunLib/action_arbiter.lua` implementa contexto efêmero por tick,
 submissão de candidatos, expiração, desempate por prioridade semântica e
-desejo do modo, e despacho de ataque/movimento, habilidades sem alvo, por
-localização ou entidade, e coleta de runa.
+desejo do modo, e despacho de ataque, movimento comum/em linha reta, habilidades
+sem alvo, por localização ou entidade, e coleta de runa.
 Laning submete kill secure, deny, last hit, harass, neutros e reposicionamento.
 Attack, tanto no modo genérico quanto no override especial, submete escape de
 torre, ataque ao alvo, aproximação, reposicionamento, assistência e perseguição
@@ -499,7 +499,7 @@ conflitos entre modos.
 
 | Arquivo | Alteração proposta |
 |---|---|
-| `bots/FunLib/action_arbiter.lua` (dispatcher por modo ativo) | Contexto por tick, seleção de candidato e dispatch de ataque, movimento, attack-move, habilidade sem alvo/em localização/em entidade e coleta de runa; sem preempção ou limpeza de fila. |
+| `bots/FunLib/action_arbiter.lua` (dispatcher por modo ativo) | Contexto por tick, seleção de candidato e dispatch de ataque, movimento comum/em linha reta, attack-move, habilidade sem alvo/em localização/em entidade e coleta de runa; sem preempção ou limpeza de fila. |
 | `typescript/bots/FunLib/action_arbiter.ts` (futuro) | Possível implementação tipada do coletor global, somente após validar ponto de integração e contrato de preempção. |
 | `typescript/bots/FunLib/aba_push.ts` | Separar cálculo de intenção de `PushThink`; submeter movimento/ataque ao árbitro; remover ações diretas somente após adapter estar conectado. |
 | `typescript/bots/FunLib/aba_defend.ts` | Ataques, movimentos, attack-move e TP de defesa passam pelo árbitro. Preservar urgências de Ancient/respondedor sobre push/farm. |
@@ -508,7 +508,7 @@ conflitos entre modos.
 | `bots/mode_attack_generic.lua` e `bots/FunLib/override_generic/mode_attack_generic.lua` | Despachar ataques e movimentos pelo árbitro, preservando seleção de alvos, gates e regras especiais; sem mudar cálculo de desejo. |
 | `bots/mode_assemble_generic.lua` | Despachar o movimento até o local de encontro pelo árbitro, preservando o cálculo/expiração do desejo e os gates. |
 | `bots/mode_secret_shop_generic.lua` | Despachar aproximação/reposicionamento até a loja pelo árbitro, preservando seleção da loja, desejo e gates. |
-| `bots/mode_side_shop_generic.lua` | Despachar movimentos e ataques compatíveis no fluxo de Tormentor; preservar `Action_MoveDirectly`, chat, ping, seleção e gates. |
+| `bots/mode_side_shop_generic.lua` | Despachar movimentos e ataques compatíveis no fluxo de Tormentor; preservar chat, ping, seleção e gates. |
 | `bots/mode_retreat_generic.lua` | Só calcula desejo; não implementa `Think()` nem chamadas `Action_*`. Não criar executor paralelo sem validar o contrato do runtime. |
 | `bots/mode_push_tower_{top,mid,bot}_generic.lua` e `bots/mode_defend_tower_{top,mid,bot}_generic.lua` | Tornar wrappers adaptadores finos; garantir que desejos/intenção sejam coletados no ciclo correto. |
 | `bots/FunLib/action_gates.lua` / `bots/FunLib/jmz_func.lua` | Separar “ocupado” de “fila pendente”; fornecer ao árbitro a política única de preempção. Manter aliases `J.*` enquanto houver consumidores antigos. |
@@ -527,9 +527,8 @@ conflitos entre modos.
    Assemble, Secret Shop e ações compatíveis de Side Shop estão integrados
    parcialmente; Rune usa intents disponíveis para movimento/ataque/Blink e
    novas intents de habilidade sem alvo e coleta de runa. Retreat não tem
-   ações explícitas no Lua auditado.
-   `Action_MoveDirectly`, limpeza de fila e outros tipos ainda pendentes não
-   passam pelo árbitro.
+   ações explícitas no Lua auditado. Limpeza de fila e outros tipos ainda
+   pendentes não passam pelo árbitro.
 5. Executar `npm run build` para alterações TypeScript e `luac5.1 -p` nos Lua
    alterados/gerados; testar freeze de fila, defesa do Ancient, cast/canalização,
    TP, last hit/deny e preempção de retreat.

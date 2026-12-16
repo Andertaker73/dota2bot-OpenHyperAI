@@ -5,6 +5,7 @@ local supportedIntents = {
     attack_move = true,
     move_to_unit = true,
     move_to_location = true,
+    move_directly = true,
     use_ability_on_location = true,
     use_ability_on_entity = true,
     use_ability = true,
@@ -38,7 +39,8 @@ function ActionArbiter:Submit(tick, candidate)
 
     if intent.kind == "pick_up_rune" then
         assert(type(intent.rune) == "number", "pick_up_rune intent requires a numeric rune")
-    elseif intent.kind == "move_to_location" or intent.kind == "attack_move"
+    elseif intent.kind == "move_to_location" or intent.kind == "move_directly"
+        or intent.kind == "attack_move"
         or intent.kind == "use_ability_on_location"
     then
         assert(intent.location ~= nil, "location intent requires a location")
@@ -83,7 +85,9 @@ function ActionArbiter:Resolve(tick, now)
     for _, candidate in ipairs(tick.candidates) do
         local intent = candidate.intent
         local intentIsActionable = false
-        if intent.kind == "move_to_location" or intent.kind == "attack_move" then
+        if intent.kind == "move_to_location" or intent.kind == "move_directly"
+            or intent.kind == "attack_move"
+        then
             intentIsActionable = true
         elseif intent.kind == "pick_up_rune" then
             intentIsActionable = type(intent.rune) == "number"
@@ -139,6 +143,14 @@ function ActionArbiter:Execute(bot, candidate)
             return false
         end
         bot:Action_MoveToLocation(intent.location)
+        return true
+    end
+
+    if intent.kind == "move_directly" then
+        if intent.location == nil then
+            return false
+        end
+        bot:Action_MoveDirectly(intent.location)
         return true
     end
 

@@ -360,7 +360,10 @@ function Think()
                 if J.IsValid(c) and string.find(c:GetUnitName(), 'miniboss') then
                     Tormentor = c
                     if GetUnitToUnitDistance(bot, c) > bot:GetAttackRange() + 50 then
-                        bot:Action_MoveDirectly(TormentorLocation)
+                        dispatchActionIntent(bot, "side-shop.direct-approach-tormentor", 50, {
+                            kind = "move_directly",
+                            location = TormentorLocation,
+                        })
                         return
                     else
                         if X.IsEnoughAllies(TormentorLocation, 900) or J.GetHP(c) < 0.25 then

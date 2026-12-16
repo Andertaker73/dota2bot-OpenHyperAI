@@ -16,10 +16,10 @@ Este documento registra as refatorações e correções estruturais implementada
 - **Intents de habilidade:** O árbitro suporta `use_ability_on_location` e `use_ability_on_entity`; TP de resposta à ameaça de base em Defend e uso do Twin Gate em Roam usam essas intents. A integração continua por modo ativo, sem alterar gates nem mover outros casts para o árbitro.
 - **Dispatch em Outpost:** Aproximação, captura e ataque de `mode_outpost_generic.lua` usam a ponte compartilhada; o gate, a seleção do posto e a escolha entre habilidade de captura e ataque permanecem inalterados.
 - **Dispatch em Ward:** Aproximação, plantio de Observer/Sentry e alternância de `item_ward_dispenser` usam intents existentes do árbitro. Seleção de spots, segurança de localização, gates e timestamps de plantio permanecem no modo.
-- **Dispatch em Rune:** Movimento por localização, ataques, Bottle sem alvo, coleta de runa e Blink usam intents do árbitro. O movimento `Action_MoveDirectly` e a limpeza de fila continuam diretos por não terem intents equivalentes.
+- **Dispatch em Rune:** Movimento por localização e em linha reta, ataques, Bottle sem alvo, coleta de runa e Blink usam intents do árbitro. A limpeza de fila permanece direta.
 - **Dispatch em Assemble:** O deslocamento até o local de ping normal usa a ponte do árbitro; seleção/expiração do destino e gates permanecem inalterados.
 - **Dispatch em Secret Shop:** Aproximação e reposicionamento perto da loja usam a ponte; seleção da loja, desejo e gates permanecem inalterados.
-- **Dispatch em Side Shop:** Movimentos e ataques suportados no fluxo de Tormentor usam a ponte. `Action_MoveDirectly`, chat e ping permanecem diretos; seleção, coordenação e gates não mudam.
+- **Dispatch em Side Shop:** Movimentos (inclusive em linha reta) e ataques suportados no fluxo de Tormentor usam a ponte. Chat e ping permanecem diretos; seleção, coordenação e gates não mudam.
 - **Auditoria de Retreat:** `mode_retreat_generic.lua` só expõe cálculo de desejo; não implementa `Think()` nem chamadas `Action_*`. Não há ação explícita para migrar sem criar um executor paralelo ao comportamento do runtime.
 
 ## 2. Comportamentos e Regras de Negócio Adicionadas
@@ -49,13 +49,13 @@ cada cenário foi reproduzido em jogo:
   do runtime. Ações laterais executadas durante cálculo de desejo também ficam
   fora desse ciclo.
 - **Há modos com ações diretas ainda não integradas:** Rune mantém
-  `Action_MoveDirectly` e `Action_ClearActions(false)`; Side Shop ainda mantém
-  `Action_MoveDirectly`, chat e ping diretos. Outpost, Ward, Assemble, Secret
-  Shop e as ações compatíveis de Side Shop/Rune já usam a ponte.
-- **O conjunto de intents continua incompleto.** Já há movimento/ataque,
-  habilidade sem alvo, habilidade em localização/entidade e coleta de runa;
-  ainda faltam formas explícitas para `Action_MoveDirectly`,
-  `Action_UseAbilityOnTree`, limpeza/fila de ações e ações de inventário.
+  `Action_ClearActions(false)`; Side Shop ainda mantém chat e ping diretos.
+  Outpost, Ward, Assemble, Secret Shop e as ações compatíveis de Side Shop/Rune
+  já usam a ponte.
+- **O conjunto de intents continua incompleto.** Já há movimento por
+  localização/unidade e em linha reta, ataque, habilidade sem alvo/em
+  localização/em entidade e coleta de runa; ainda faltam formas explícitas
+  para `Action_UseAbilityOnTree`, limpeza/fila de ações e ações de inventário.
   Chamadas existentes desses tipos permanecem diretas nos modos.
 - **Retaliação de Roam sem ação lateral no cálculo de desejo:** após dano de
   torre, a avaliação de Roam apenas registra temporariamente o alvo; o `Think()`
