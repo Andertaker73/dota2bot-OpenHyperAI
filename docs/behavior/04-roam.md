@@ -81,3 +81,20 @@ Os ataques e o movimento de evasão selecionados no `Think()` de
 O movimento para recolher item e o comando `Action_PickUpItem` permanecem no
 fluxo de gestão de itens; casts, gates e a seleção de alvo não foram alterados.
 O piloto não arbitra globalmente entre modos.
+
+## 8. Dispatch de Roam solo
+
+Movimentos, ataques e `Action_AttackMove` selecionados por
+`ThinkIndividualRoaming()`, `ThinkGeneralRoaming()` e
+`ThinkActualGankingInLanes()` em `mode_roam_generic.lua` passam pela ponte
+compartilhada do árbitro. O primeiro dispatch válido no fluxo do `Think()` é
+executado; as etapas seguintes não enviam outro intent nesse mesmo tick.
+Assim, a integração evita que as rotinas de Roam sobrescrevam umas às outras,
+mas ainda não compara intents simultâneas por prioridade nem arbitra entre
+modos.
+
+Gates e seleção de alvo/localização permanecem iguais. Casts, compras,
+`Action_ClearActions`, `ActionQueue_AttackUnit` e uso do Twin Gate continuam
+diretos. Os dois ataques condicionais executados em `GetDesireHelper()` após
+dano de torre também permanecem diretos, pois são efeitos laterais durante o
+cálculo de desejo e não fazem parte do fluxo de `Think()`.

@@ -1,8 +1,11 @@
 local J = require( GetScriptDirectory()..'/FunLib/jmz_func')
 local Customize = require( GetScriptDirectory()..'/Customize/general' )
+local ActionArbiterBridge = require(GetScriptDirectory()..'/FunLib/action_arbiter_bridge')
+local dispatchActionIntent = ActionArbiterBridge.dispatchActionIntent
 
 local bot = GetBot()
 local botName = bot:GetUnitName()
+local roamActionDispatched = false
 
 if bot == nil or bot:IsInvulnerable() or not bot:IsHero() or not bot:IsAlive() or not string.find(botName, "hero") or bot:IsIllusion() then return end
 
@@ -149,11 +152,43 @@ function GetDesireHelper()
 	return BOT_MODE_DESIRE_NONE
 end
 
+local function RoamDispatchIntent(intent)
+	if roamActionDispatched then return false end
+	local dispatched = dispatchActionIntent(bot, "solo-roam.active-think", 50, intent)
+	if dispatched then
+		roamActionDispatched = true
+	end
+	return dispatched
+end
+
+local function RoamMoveToLocation(location)
+	return RoamDispatchIntent({
+		kind = "move_to_location",
+		location = location,
+	})
+end
+
+local function RoamAttackUnit(target, once)
+	return RoamDispatchIntent({
+		kind = "attack_unit",
+		target = target,
+		once = once,
+	})
+end
+
+local function RoamAttackMove(location)
+	return RoamDispatchIntent({
+		kind = "attack_move",
+		location = location,
+	})
+end
+
 function Think()
+	roamActionDispatched = false
     -- OHA FIX: Se há um alvo letal, ignore o modo atual e persiga
     local target = J.GetProperTarget(bot)
     if J.ShouldChaseForKill(bot, target) then
-        bot:Action_AttackUnit(target, true)
+        RoamAttackUnit(target, true)
         return
     end
     if J.CanNotUseAction(bot) then return end
@@ -162,7 +197,9 @@ function Think()
 	nInRangeEnemy = bot:GetNearbyHeroes(1200, true, BOT_MODE_NONE)
 
 	ThinkIndividualRoaming() -- unit special abilities
+	if roamActionDispatched then return end
 	ThinkGeneralRoaming() -- general items or conditions.
+	if roamActionDispatched then return end
 	ThinkActualGankingInLanes()
 end
 
@@ -212,7 +249,7 @@ function ThinkIndividualRoaming()
 					return
 				end
 
-				bot:Action_MoveToLocation(bot:GetLocation() + 150)
+				RoamMoveToLocation(bot:GetLocation() + 150)
 				return
 			else
 				ShouldWaitInBaseToHeal = false
@@ -237,7 +274,7 @@ function ThinkIndividualRoaming()
 		if bot.chargeRetreat and #nInRangeEnemy == 0 then
 			if IsLocationPassable(bot:GetLocation()) then
 				bot.chargeRetreat = false
-				bot:Action_MoveToLocation(bot:GetLocation() + RandomVector(150))
+				RoamMoveToLocation(bot:GetLocation() + RandomVector(150))
 				return
 			end
 		end
@@ -247,7 +284,7 @@ function ThinkIndividualRoaming()
 	-- Batrider
 	if bot:HasModifier('modifier_batrider_flaming_lasso_self')
 	then
-		bot:Action_MoveToLocation(J.GetTeamFountain())
+		RoamMoveToLocation(J.GetTeamFountain())
 		return
 	end
 
@@ -258,10 +295,10 @@ function ThinkIndividualRoaming()
 		then
 			if GetUnitToUnitDistance(bot, bot.vendettaTarget) > bot:GetAttackRange() + 200
 			then
-				bot:Action_MoveToLocation(bot.vendettaTarget:GetLocation())
+				RoamMoveToLocation(bot.vendettaTarget:GetLocation())
 				return
 			else
-				bot:Action_AttackUnit(bot.vendettaTarget, true)
+				RoamAttackUnit(bot.vendettaTarget, true)
 				return
 			end
 		end
@@ -292,14 +329,14 @@ function ThinkIndividualRoaming()
 			if target ~= nil
 			then
 				local moveLoc = J.GetCorrectLoc(target, 0.2)
-				bot:Action_MoveToLocation(moveLoc)
+				RoamMoveToLocation(moveLoc)
 				return
 			end
 		end
 
 		if J.IsRetreating(bot)
 		then
-			bot:Action_MoveToLocation(J.GetTeamFountain())
+			RoamMoveToLocation(J.GetTeamFountain())
 			return
 		end
 
@@ -307,14 +344,14 @@ function ThinkIndividualRoaming()
 		if J.IsValidHero(tEnemyHeroes[1])
 		and not tEnemyHeroes[1]:HasModifier('modifier_faceless_void_chronosphere_freeze')
 		then
-			bot:Action_MoveToLocation(J.GetCorrectLoc(tEnemyHeroes[1], 0.2))
+			RoamMoveToLocation(J.GetCorrectLoc(tEnemyHeroes[1], 0.2))
 			return
 		end
 
 		local tCreeps = bot:GetNearbyCreeps(880, true)
 		if J.IsValid(tCreeps[1])
 		then
-			bot:Action_MoveToLocation(J.GetCorrectLoc(tCreeps[1], 0.2))
+			RoamMoveToLocation(J.GetCorrectLoc(tCreeps[1], 0.2))
 			return
 		end
 	end
@@ -411,7 +448,7 @@ function ThinkIndividualRoaming()
 		if bot.onslaught_status ~= nil then
 			if bot.onslaught_status[1] == 'engage' then
 				if J.IsValidHero(bot.onslaught_status[2]) then
-					bot:Action_MoveToLocation(J.GetCorrectLoc(bot.onslaught_status[2], 0.3))
+					RoamMoveToLocation(J.GetCorrectLoc(bot.onslaught_status[2], 0.3))
 					return
 				else
 					local target = nil
@@ -433,7 +470,7 @@ function ThinkIndividualRoaming()
 					end
 
 					if target ~= nil then
-						bot:Action_MoveToLocation(J.GetCorrectLoc(target, 0.3))
+						RoamMoveToLocation(J.GetCorrectLoc(target, 0.3))
 						return
 					end
 
@@ -449,7 +486,7 @@ function ThinkIndividualRoaming()
 							and not J.IsEnemyChronosphereInLocation(memberTarget:GetLocation())
 							and not memberTarget:HasModifier('modifier_necrolyte_reapers_scythe')
 							then
-								bot:Action_MoveToLocation(J.GetCorrectLoc(memberTarget, 0.3))
+								RoamMoveToLocation(J.GetCorrectLoc(memberTarget, 0.3))
 								return
 							end
 						end
@@ -457,7 +494,7 @@ function ThinkIndividualRoaming()
 				end
 			end
 		elseif bot.onslaught_status[1] == 'retreat' then
-			bot:Action_MoveToLocation(bot.onslaught_status[2])
+			RoamMoveToLocation(bot.onslaught_status[2])
 			return
 		elseif bot.onslaught_status[1] == 'farm' then
 			local nCreeps = bot:GetNearbyCreeps(800, true)
@@ -469,7 +506,7 @@ function ThinkIndividualRoaming()
 				if ((#nCreeps >= 4 and nLocationAoE.count >= 4))
 				or (#nCreeps >= 2 and nLocationAoE.count >= 2 and nCreeps[1]:IsAncientCreep())
 				then
-					bot:Action_MoveToLocation(nLocationAoE.targetloc)
+					RoamMoveToLocation(nLocationAoE.targetloc)
 					return
 				end
 			end
@@ -484,7 +521,7 @@ function ThinkIndividualRoaming()
 		local vBeamEndLoc = J.GetFaceTowardDistanceLocation(bot, nBeamDistance)
 
 		if J.IsValidHero(bot.sun_ray_target) then
-			bot:Action_MoveToLocation(bot.sun_ray_target:GetLocation())
+			RoamMoveToLocation(bot.sun_ray_target:GetLocation())
 			return
 		end
 
@@ -497,7 +534,7 @@ function ThinkIndividualRoaming()
 			and not enemy:HasModifier('modifier_dazzle_shallow_grave')
 			and not enemy:HasModifier('modifier_necrolyte_reapers_scythe') then
 				bot.sun_ray_target = enemy
-				bot:Action_MoveToLocation(enemy:GetLocation())
+				RoamMoveToLocation(enemy:GetLocation())
 				return
 			end
 		end
@@ -521,7 +558,7 @@ function ThinkIndividualRoaming()
 				or ally:HasModifier('modifier_faceless_void_chronosphere_freeze')
 				or ally:HasModifier('modifier_enigma_black_hole_pull') then
 					bot.sun_ray_target = ally
-					bot:Action_MoveToLocation(ally:GetLocation())
+					RoamMoveToLocation(ally:GetLocation())
 					return
 				end
 			end
@@ -536,7 +573,7 @@ function ThinkIndividualRoaming()
 		if nKissesTarget ~= nil
 		then
 			local eta = (GetUnitToUnitDistance(bot, nKissesTarget) / 1300) + 0.3
-			bot:Action_MoveToLocation(J.GetCorrectLoc(nKissesTarget, eta))
+			RoamMoveToLocation(J.GetCorrectLoc(nKissesTarget, eta))
 			return
 		end
 	end
@@ -548,7 +585,7 @@ function ThinkIndividualRoaming()
 		then
 			if GetUnitToUnitDistance(bot, EdictTowerTarget) > 350
 			then
-				bot:Action_MoveToLocation(EdictTowerTarget:GetLocation())
+				RoamMoveToLocation(EdictTowerTarget:GetLocation())
 				return
 			end
 		end
@@ -563,13 +600,13 @@ function ThinkIndividualRoaming()
 		then
 			if J.IsValidTarget(botTarget)
 			then
-				bot:Action_MoveToLocation(botTarget:GetLocation())
+				RoamMoveToLocation(botTarget:GetLocation())
 			end
 		end
 
 		if J.IsRetreating(bot)
 		then
-			bot:Action_MoveToLocation(J.GetEscapeLoc())
+			RoamMoveToLocation(J.GetEscapeLoc())
 		end
 
 		return
@@ -580,10 +617,10 @@ function ThinkIndividualRoaming()
 		local botTarget = J.GetProperTarget(bot)
 		if J.IsValidTarget(botTarget) and GetUnitToUnitDistance(bot, botTarget) > bot:GetAttackRange() + 200
 		then
-			bot:Action_MoveToLocation(botTarget:GetLocation())
+			RoamMoveToLocation(botTarget:GetLocation())
 			return
 		else
-			bot:Action_AttackUnit(botTarget, false)
+			RoamAttackUnit(botTarget, false)
 			return
 		end
 	end
@@ -593,10 +630,10 @@ function ThinkIndividualRoaming()
 		local botTarget = J.GetProperTarget(bot)
 		if J.IsValidTarget(botTarget) and GetUnitToUnitDistance(bot, botTarget) > bot:GetAttackRange() + 200
 		then
-			bot:Action_MoveToLocation(botTarget:GetLocation())
+			RoamMoveToLocation(botTarget:GetLocation())
 			return
 		else
-			bot:Action_AttackUnit(botTarget, false)
+			RoamAttackUnit(botTarget, false)
 			return
 		end
 	end
@@ -607,10 +644,10 @@ function ThinkIndividualRoaming()
 			local distanceFromHero = GetUnitToUnitDistance(bot, botTarget)
 			if distanceFromHero > bot:GetAttackRange()
 			then
-				bot:Action_MoveToLocation(botTarget:GetLocation() + RandomVector(200))
+				RoamMoveToLocation(botTarget:GetLocation() + RandomVector(200))
 				return
 			elseif distanceFromHero <= bot:GetAttackRange() / 2 then
-				bot:Action_AttackUnit(botTarget, false)
+				RoamAttackUnit(botTarget, false)
 				return
 			end
 		end
@@ -621,10 +658,10 @@ function ThinkIndividualRoaming()
 		local botTarget = J.GetProperTarget(bot)
 		if J.IsValidTarget(botTarget) and GetUnitToUnitDistance(bot, botTarget) > bot:GetAttackRange() + 200
 		then
-			bot:Action_MoveToLocation(botTarget:GetLocation())
+			RoamMoveToLocation(botTarget:GetLocation())
 			return
 		else
-			bot:Action_AttackUnit(botTarget, false)
+			RoamAttackUnit(botTarget, false)
 			return
 		end
 	end
@@ -635,7 +672,7 @@ function ThinkIndividualRoaming()
 		local botTarget = J.GetProperTarget(bot)
 		if J.IsValidTarget(botTarget) and GetUnitToUnitDistance(bot, botTarget) > 400
 		then
-			bot:Action_MoveToLocation(botTarget:GetLocation())
+			RoamMoveToLocation(botTarget:GetLocation())
 			return
 		else
 			bot:ActionQueue_AttackUnit(botTarget, false)
@@ -646,7 +683,7 @@ function ThinkIndividualRoaming()
 	if bot:HasModifier("modifier_wisp_tether")
 	and J.IsValid(bot.stateTetheredHero) then
 		if GetUnitToUnitDistance(bot, bot.stateTetheredHero) > TetherBreakDistance - 400 then
-			bot:Action_MoveToLocation(bot.stateTetheredHero:GetLocation())
+			RoamMoveToLocation(bot.stateTetheredHero:GetLocation())
 			return
 		else
 			local botTarget = J.GetProperTarget(bot)
@@ -667,7 +704,7 @@ function ThinkIndividualRoaming()
 
 		if distanceFromHero > BearAttackLimitDistance
 		then
-			bot:Action_MoveToLocation(hero:GetLocation())
+			RoamMoveToLocation(hero:GetLocation())
 			return
 		end
 
@@ -677,10 +714,10 @@ function ThinkIndividualRoaming()
 		and GetUnitToUnitDistance(hero, target) < BearAttackLimitDistance + 250
 		and avoidDangerous then
 			if GetUnitToUnitDistance(hero, target) > hero:GetAttackRange() + 200 then
-				bot:Action_MoveToLocation(target:GetLocation())
+				RoamMoveToLocation(target:GetLocation())
 				return
 			else
-				bot:Action_AttackUnit(target, false)
+				RoamAttackUnit(target, false)
 				return
 			end
 		end
@@ -689,7 +726,7 @@ function ThinkIndividualRoaming()
 		if target ~= nil
 		and avoidDangerous
 		then
-			bot:Action_AttackUnit(target, false)
+			RoamAttackUnit(target, false)
 			return
 		end
 		return
@@ -702,7 +739,7 @@ function ThinkIndividualRoaming()
 			local botTarget = J.GetProperTarget(bot)
 			if J.IsValidTarget(botTarget) and GetUnitToUnitDistance(bot, botTarget) > 400
 			then
-				bot:Action_MoveToLocation(botTarget:GetLocation())
+				RoamMoveToLocation(botTarget:GetLocation())
 				return
 			end
 		end
@@ -714,7 +751,7 @@ function ThinkIndividualRoaming()
 			local botTarget = J.GetProperTarget(bot)
 			if J.IsValidTarget(botTarget) and GetUnitToUnitDistance(bot, botTarget) > 400
 			then
-				bot:Action_MoveToLocation(botTarget:GetLocation())
+				RoamMoveToLocation(botTarget:GetLocation())
 				return
 			end
 		end
@@ -726,7 +763,7 @@ local trample = {}
 function DoTrample(vLoc)
 	trample = J.Utils.GetCirclarPointsAroundCenterPoint(vLoc, 300, 12)
 	if trample_step < 12 then
-		bot:Action_MoveToLocation(trample[trample_step])
+		RoamMoveToLocation(trample[trample_step])
 		trample_step = trample_step + 1
 	else
 		trample_step = 1
@@ -735,14 +772,14 @@ end
 function TrampleToBase()
 	trample_step = 12
 	trample = {}
-	bot:Action_MoveToLocation(J.GetTeamFountain())
+	RoamMoveToLocation(J.GetTeamFountain())
 end
 
 function ThinkGeneralRoaming()
 	-- Get out of fountain if in item mode
 	if ShouldMoveOutsideFountain
 	then
-		bot:Action_AttackMove(J.Utils.GetOffsetLocationTowardsTargetLocation(J.GetTeamFountain(), J.GetEnemyFountain(), MoveOutsideFountainDistance))
+		RoamAttackMove(J.Utils.GetOffsetLocationTowardsTargetLocation(J.GetTeamFountain(), J.GetEnemyFountain(), MoveOutsideFountainDistance))
 		return
 	end
 
@@ -772,7 +809,7 @@ function ThinkGeneralRoaming()
 	and bot:GetActiveModeDesire() > BOT_MODE_DESIRE_VERYHIGH
 	and (botName == 'npc_dota_hero_lone_druid_bear' or bot:HasModifier('modifier_arc_warden_tempest_double') or J.IsMeepoClone(bot))
 	then
-		bot:Action_MoveToLocation(J.GetTeamFountain())
+		RoamMoveToLocation(J.GetTeamFountain())
 		return
 	end
 
@@ -781,10 +818,10 @@ function ThinkGeneralRoaming()
 		if J.IsValid(botTarget) then
 			if GetUnitToUnitDistance(bot, botTarget) > bot:GetAttackRange() + 200
 			then
-				bot:Action_MoveToLocation(botTarget:GetLocation())
+				RoamMoveToLocation(botTarget:GetLocation())
 				return
 			else
-				bot:Action_AttackUnit(botTarget, false)
+				RoamAttackUnit(botTarget, false)
 				return
 			end
 		end
@@ -792,7 +829,7 @@ function ThinkGeneralRoaming()
 
 	if J.GetModifierTime(bot, "modifier_flask_healing") >= 1 then
 		if #bot:GetNearbyHeroes(1000, true, BOT_MODE_NONE) >= 1 and J.GetHP(bot) < 0.8 then
-			bot:Action_MoveToLocation(J.GetTeamFountain())
+			RoamMoveToLocation(J.GetTeamFountain())
 			return
 		end
 	end
@@ -802,10 +839,10 @@ function ThinkGeneralRoaming()
 		if J.IsValid(botTarget) then
 			if GetUnitToUnitDistance(bot, botTarget) > bot:GetAttackRange() + 200
 			then
-				bot:Action_MoveToLocation(botTarget:GetLocation())
+				RoamMoveToLocation(botTarget:GetLocation())
 				return
 			else
-				bot:Action_AttackUnit(botTarget, false)
+				RoamAttackUnit(botTarget, false)
 				return
 			end
 		end
@@ -828,62 +865,62 @@ function ThinkGeneralRoaming()
 
 	if botName == 'npc_dota_hero_lone_druid' then
 		if J.GetHP(bot) < 0.65 or J.GetMP(bot) < 0.35 then
-			bot:Action_MoveToLocation(J.GetTeamFountain()); return
+			RoamMoveToLocation(J.GetTeamFountain()); return
 		end
 	end
 
 	if bot:HasModifier("modifier_ursa_fury_swipes_damage_increase") then
-		bot:Action_MoveToLocation(J.GetTeamFountain())
+		RoamMoveToLocation(J.GetTeamFountain())
 		return
 	end
 
 	if bot:HasModifier("modifier_monkey_king_quadruple_tap_counter") then
-		bot:Action_MoveToLocation(J.GetTeamFountain())
+		RoamMoveToLocation(J.GetTeamFountain())
 		return
 	end
 
 	if bot:HasModifier("modifier_slark_essence_shift_debuff_counter") then
-		bot:Action_MoveToLocation(J.GetTeamFountain())
+		RoamMoveToLocation(J.GetTeamFountain())
 		return
 	end
 
 	if bot:HasModifier("modifier_silencer_glaives_of_wisdom_debuff_counter") then
-		bot:Action_MoveToLocation(J.GetTeamFountain())
+		RoamMoveToLocation(J.GetTeamFountain())
 		return
 	end
 
 	if bot:HasModifier("modifier_dazzle_poison_touch") then
-		bot:Action_MoveToLocation(J.GetTeamFountain())
+		RoamMoveToLocation(J.GetTeamFountain())
 		return
 	end
 
 	if bot:HasModifier("modifier_maledict") then
-		bot:Action_MoveToLocation(J.GetTeamFountain())
+		RoamMoveToLocation(J.GetTeamFountain())
 		return
 	end
 
 	if bot:HasModifier("modifier_viper_poison_attack_slow") then
-		bot:Action_MoveToLocation(J.GetTeamFountain())
+		RoamMoveToLocation(J.GetTeamFountain())
 		return
 	end
 
 	if J.GetModifierCount(bot, "modifier_huskar_burning_spear_debuff") >= 3 then
-		bot:Action_MoveToLocation(J.GetTeamFountain())
+		RoamMoveToLocation(J.GetTeamFountain())
 		return
 	end
 
 	if J.GetModifierCount(bot, "modifier_batrider_sticky_napalm") >= 3 then
-		bot:Action_MoveToLocation(J.GetTeamFountain())
+		RoamMoveToLocation(J.GetTeamFountain())
 		return
 	end
 
 	if bot:HasModifier("modifier_undying_tombstone_zombie_deathstrike_slow") then
-		bot:Action_MoveToLocation(J.GetTeamFountain())
+		RoamMoveToLocation(J.GetTeamFountain())
 		return
 	end
 
 	if J.GetModifierCount(bot, "modifier_bristleback_quill_spray") >= 3 then
-		bot:Action_MoveToLocation(J.GetTeamFountain())
+		RoamMoveToLocation(J.GetTeamFountain())
 		return
 	end
 
@@ -894,21 +931,21 @@ function ThinkGeneralRoaming()
 			local towerFromFountain = GetUnitToLocationDistance(allyTowers[1], J.GetTeamFountain())
 			local distanceToTower = GetUnitToUnitDistance(bot, allyTowers[1])
 			if distanceFromFountain > towerFromFountain and distanceToTower > 300 then
-				bot:Action_MoveToLocation(allyTowers[1]:GetLocation() + RandomVector(150))
+				RoamMoveToLocation(allyTowers[1]:GetLocation() + RandomVector(150))
 			else
-				bot:Action_MoveToLocation(J.GetTeamFountain())
+				RoamMoveToLocation(J.GetTeamFountain())
 			end
 			return
 		end
 	end
 
 	if shouldTempRetreat then
-		bot:Action_MoveToLocation(J.GetTeamFountain())
+		RoamMoveToLocation(J.GetTeamFountain())
 		return
 	end
 
 	if shouldGoBackToFountain then
-		bot:Action_MoveToLocation(J.GetTeamFountain())
+		RoamMoveToLocation(J.GetTeamFountain())
 		return
 	end
 end
@@ -929,9 +966,9 @@ end
 function MoveAwayFromTarget(target, keepDistance)
 	if J.IsValidHero(target) and GetUnitToUnitDistance(bot, target) < keepDistance then
 		if GetUnitToLocationDistance(target, J.GetTeamFountain()) > GetUnitToLocationDistance(bot, J.GetTeamFountain()) then
-			bot:Action_MoveToLocation(J.GetTeamFountain())
+			RoamMoveToLocation(J.GetTeamFountain())
 		else
-			bot:Action_MoveToLocation(J.Utils.GetOffsetLocationTowardsTargetLocation(target:GetLocation(), bot:GetLocation(), keepDistance * 2))
+			RoamMoveToLocation(J.Utils.GetOffsetLocationTowardsTargetLocation(target:GetLocation(), bot:GetLocation(), keepDistance * 2))
 		end
 	end
 end
@@ -988,7 +1025,7 @@ function ThinkActualGankingInLanes()
 				print('Trying to use gate '..botName)
 				local distanceToGate = GetUnitToUnitDistance(bot, targetGate)
 				if distanceToGate > 350 then
-					bot:Action_MoveToLocation(targetGate:GetLocation())
+					RoamMoveToLocation(targetGate:GetLocation())
 					return
 				elseif gateWarp:IsFullyCastable()
 				then
@@ -999,7 +1036,7 @@ function ThinkActualGankingInLanes()
 		end
 
 		if distanceToGankLoc > bot:GetAttackRange() + 300 and bot:WasRecentlyDamagedByAnyHero(1.5) then
-			bot:Action_MoveToLocation(targetLoc)
+			RoamMoveToLocation(targetLoc)
 		end
 		if distanceToGankLoc < 600 and DotaTime() - arriveGankLocTime > gankTimeAfterArrival * 1.1 then
 			arriveGankLocTime = DotaTime()

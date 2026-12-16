@@ -12,6 +12,7 @@ Este documento registra as refatorações e correções estruturais implementada
 - **Dispatch em Push:** Ataques e movimentos de `PushThink` agora usam a ponte TypeScript compartilhada com Defend. `GetPushDesire` deixou de emitir o ataque ao Ancient durante a avaliação do desejo; a intenção equivalente é executada somente pelo `Think` do Push ativo. Isso continua sendo dispatch por modo, não arbitragem global.
 - **Dispatch em Farm:** Ataques e movimentos de `mode_farm_generic.lua` usam a mesma ponte. O clear de fila ao entrar em `runMode` e casts de itens/habilidades permanecem diretos, pois não são intents suportadas; os gates e a seleção de alvo/localização não mudaram.
 - **Dispatch em Team Roam:** Ataques e evasão de zona de habilidade no `Think()` de `mode_team_roam_generic.lua` usam a ponte. A coleta de itens, `Action_PickUpItem`, helpers externos de unidades especiais, casts e seleção de alvo permanecem inalterados; isso não é arbitragem global.
+- **Dispatch em Roam solo:** Movimentos, ataques e `Action_AttackMove` do fluxo ativo de `mode_roam_generic.lua` usam a ponte. O primeiro dispatch válido no `Think()` impede que rotinas posteriores sobrescrevam a ação no mesmo tick. Casts, fila, Twin Gate e os ataques que ainda ocorrem durante `GetDesireHelper()` permanecem fora desta migração. Não há arbitragem global entre modos.
 
 ## 2. Comportamentos e Regras de Negócio Adicionadas
 - **Defesa do Ancient:** `aba_defend.ts` agora força a âncora (ponto de encontro) no Ancient se ele estiver sob ataque, ignorando a lane.

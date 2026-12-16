@@ -215,7 +215,7 @@ unidade/posição ou desejo, conforme indicado.
 | `bots/mode_laning_generic.lua` | `GetBestHarassTarget(enemies, range)` | lista de inimigos, alcance | `Unit \| nil`; melhor alvo de harass pelo score local. |
 | `bots/mode_farm_generic.lua` | `GetDesire()` / `GetDesireHelper()` | nenhum | Desejo Farm; helper aplica exclusões, cap e seleção de local/camp. |
 | `bots/mode_farm_generic.lua` | `Think()` / `OnStart()` / `OnEnd()` | nenhum | `Think` envia ataques e movimentos pela ponte do árbitro; clear de fila e casts de itens/habilidades continuam diretos. Hooks inicializam/resetam estado do modo. |
-| `bots/mode_roam_generic.lua` | `GetDesire()` / `GetDesireHelper()` / `Think()` | nenhum | Desejo Roam; helper calcula casos especiais; `Think` executa roam e gank. |
+| `bots/mode_roam_generic.lua` | `GetDesire()` / `GetDesireHelper()` / `Think()` | nenhum | Desejo Roam; helper calcula casos especiais; `Think` despacha pelo árbitro o primeiro ataque/movimento válido de roam ou gank no tick. Casts, comandos de fila e os ataques laterais durante o cálculo de desejo continuam diretos. |
 | `bots/mode_roam_generic.lua` | `ActualGankDesire()` / `CheckLaneToGank(position)` | posição do bot | Desejo; `CheckLaneToGank` guarda lane escolhida em estado do módulo. |
 | `bots/mode_team_roam_generic.lua` | `GetDesire()` / `GetDesireHelper()` / `Think()` | nenhum | Desejo Team Roam; ataques e evasão do `Think` usam a ponte do árbitro. Gestão de itens e casts continuam diretos. |
 | `bots/mode_team_roam_generic.lua` | `X.SupportFindTarget()`, `X.CarryFindTarget()` | nenhum | Selecionam alvo para suporte/carry; atualizam estado/alvo. |
@@ -493,7 +493,7 @@ por si só conflitos entre Push, Farm, Roam e Retreat.
 | `bots/mode_laning_generic.lua` | Fluxo padrão adaptado ao dispatcher-piloto; prioridades preservam kill secure, deny, last hit, harass, neutro e posicionamento. |
 | `bots/FunLib/override_generic/mode_laning_generic.lua` | Corrigido para retornar o contrato de lane/desejo; ações usam o `Think` padrão e o mesmo dispatcher. |
 | `bots/mode_attack_generic.lua` e `bots/FunLib/override_generic/mode_attack_generic.lua` | Despachar ataques e movimentos pelo árbitro, preservando seleção de alvos, gates e regras especiais; sem mudar cálculo de desejo. |
-| `bots/mode_farm_generic.lua`, `bots/mode_roam_generic.lua`, `bots/mode_team_roam_generic.lua` e `bots/mode_retreat_generic.lua` | Trocar emissão direta por candidatos; preservar semântica de itens, canais, fila e alvos antes de remover chamadas `Action_*`. |
+| `bots/mode_retreat_generic.lua` | Migrar ações compatíveis pelo dispatcher, preservando semântica de itens, canais, fila e alvos antes de remover chamadas `Action_*`. |
 | `bots/mode_push_tower_{top,mid,bot}_generic.lua` e `bots/mode_defend_tower_{top,mid,bot}_generic.lua` | Tornar wrappers adaptadores finos; garantir que desejos/intenção sejam coletados no ciclo correto. |
 | `bots/FunLib/action_gates.lua` / `bots/FunLib/jmz_func.lua` | Separar “ocupado” de “fila pendente”; fornecer ao árbitro a política única de preempção. Manter aliases `J.*` enquanto houver consumidores antigos. |
 | Ponto de integração do runtime de modos | Identificar e validar como todos os avaliadores são chamados e onde existe um dispatch único. Este hook não está presente nos arquivos auditados; não deve ser inventado sem validar o carregador do Dota. |
@@ -507,9 +507,9 @@ por si só conflitos entre Push, Farm, Roam e Retreat.
 3. O primeiro dispatcher por modo ativo está implementado para Laning. Validar
    o comportamento no jogo e continuar migrando outros modos sem alegar
    arbitragem global.
-4. Laning, Attack e os movimentos/ataques compatíveis de Defend estão
-   integrados. Migrar Push; por fim Farm/Roam/Retreat e suportar intents de
-   habilidade antes de migrar o cast de TP.
+4. Laning, Attack, Defend, Push, Farm e os fluxos de Team Roam e Roam solo
+   estão integrados parcialmente. Ainda falta migrar Retreat e suportar intents
+   de habilidade antes de migrar casts de TP ou outros casts.
 5. Executar `npm run build` para alterações TypeScript e `luac5.1 -p` nos Lua
    alterados/gerados; testar freeze de fila, defesa do Ancient, cast/canalização,
    TP, last hit/deny e preempção de retreat.
