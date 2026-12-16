@@ -1,0 +1,119 @@
+local ActionArbiter = {}
+
+local supportedIntents = {
+    attack_unit = true,
+    move_to_unit = true,
+    move_to_location = true,
+}
+
+function ActionArbiter.NewTick(now)
+    assert(type(now) == "number", "ActionArbiter.NewTick requires a numeric time")
+
+    return {
+        now = now,
+        candidates = {},
+        resolved = false,
+    }
+end
+
+function ActionArbiter.Submit(tick, candidate)
+    assert(type(tick) == "table" and type(tick.candidates) == "table",
+        "ActionArbiter.Submit requires a tick context")
+    assert(not tick.resolved, "ActionArbiter cannot accept candidates after resolution")
+    assert(type(candidate) == "table", "ActionArbiter.Submit requires a candidate")
+    assert(type(candidate.source) == "string" and candidate.source ~= "",
+        "ActionArbiter candidate requires a source")
+    assert(type(candidate.priority) == "number", "ActionArbiter candidate requires a numeric priority")
+    assert(type(candidate.desire) == "number", "ActionArbiter candidate requires a numeric desire")
+    assert(type(candidate.expiresAt) == "number", "ActionArbiter candidate requires an expiration time")
+    assert(type(candidate.intent) == "table", "ActionArbiter candidate requires an intent")
+
+    local intent = candidate.intent
+    assert(supportedIntents[intent.kind], "ActionArbiter received an unsupported intent kind")
+
+    if intent.kind == "move_to_location" then
+        assert(intent.location ~= nil, "move_to_location intent requires a location")
+    else
+        assert(intent.target ~= nil, intent.kind .. " intent requires a target")
+    end
+    if intent.kind == "attack_unit" then
+        assert(type(intent.once) == "boolean", "attack_unit intent requires a once flag")
+    end
+
+    local accepted = {
+        source = candidate.source,
+        priority = candidate.priority,
+        desire = candidate.desire,
+        expiresAt = candidate.expiresAt,
+        intent = {
+            kind = intent.kind,
+            target = intent.target,
+            location = intent.location,
+            once = intent.once,
+        },
+    }
+
+    table.insert(tick.candidates, accepted)
+    return accepted
+end
+
+function ActionArbiter.Resolve(tick, now)
+    assert(type(tick) == "table" and type(tick.candidates) == "table",
+        "ActionArbiter.Resolve requires a tick context")
+    assert(not tick.resolved, "ActionArbiter tick can only be resolved once")
+    assert(type(now) == "number", "ActionArbiter.Resolve requires a numeric time")
+
+    local winner = nil
+    for _, candidate in ipairs(tick.candidates) do
+        local intent = candidate.intent
+        local targetIsAlive =
+            intent.kind == "move_to_location" or
+            (intent.target ~= nil and intent.target:IsAlive())
+        if candidate.expiresAt >= now and targetIsAlive
+            and (winner == nil
+                or candidate.priority > winner.priority
+                or (candidate.priority == winner.priority and candidate.desire > winner.desire))
+        then
+            winner = candidate
+        end
+    end
+
+    tick.resolved = true
+    return winner
+end
+
+function ActionArbiter.Execute(bot, candidate)
+    if bot == nil or candidate == nil or not bot:IsAlive() then
+        return false
+    end
+
+    local intent = candidate.intent
+    if intent.kind == "attack_unit" then
+        if intent.target == nil or not intent.target:IsAlive() then
+            return false
+        end
+        bot:SetTarget(intent.target)
+        bot:Action_AttackUnit(intent.target, intent.once)
+        return true
+    end
+
+    if intent.kind == "move_to_unit" then
+        if intent.target == nil or not intent.target:IsAlive() then
+            return false
+        end
+        bot:Action_MoveToUnit(intent.target)
+        return true
+    end
+
+    if intent.kind == "move_to_location" then
+        if intent.location == nil then
+            return false
+        end
+        bot:Action_MoveToLocation(intent.location)
+        return true
+    end
+
+    error("ActionArbiter.Execute received an unsupported intent kind")
+end
+
+return ActionArbiter

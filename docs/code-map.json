@@ -11246,6 +11246,58 @@
     ]
   },
   {
+    "file": "bots/FunLib/action_arbiter.lua",
+    "lang": "lua",
+    "name": "ActionArbiter.NewTick",
+    "params": "now",
+    "returns": "",
+    "line": 9,
+    "exported": false,
+    "callers": [
+      "bots/FunLib/action_arbiter.lua",
+      "bots/mode_laning_generic.lua"
+    ]
+  },
+  {
+    "file": "bots/FunLib/action_arbiter.lua",
+    "lang": "lua",
+    "name": "ActionArbiter.Submit",
+    "params": "tick, candidate",
+    "returns": "",
+    "line": 19,
+    "exported": false,
+    "callers": [
+      "bots/FunLib/action_arbiter.lua",
+      "bots/mode_laning_generic.lua"
+    ]
+  },
+  {
+    "file": "bots/FunLib/action_arbiter.lua",
+    "lang": "lua",
+    "name": "ActionArbiter.Resolve",
+    "params": "tick, now",
+    "returns": "",
+    "line": 60,
+    "exported": false,
+    "callers": [
+      "bots/FunLib/action_arbiter.lua",
+      "bots/mode_laning_generic.lua"
+    ]
+  },
+  {
+    "file": "bots/FunLib/action_arbiter.lua",
+    "lang": "lua",
+    "name": "ActionArbiter.Execute",
+    "params": "bot, candidate",
+    "returns": "",
+    "line": 85,
+    "exported": false,
+    "callers": [
+      "bots/FunLib/action_arbiter.lua",
+      "bots/mode_laning_generic.lua"
+    ]
+  },
+  {
     "file": "bots/mode_assemble_generic.lua",
     "lang": "lua",
     "name": "GetDesire",
@@ -12367,7 +12419,7 @@
     "name": "GetDesire",
     "params": "",
     "returns": "",
-    "line": 32,
+    "line": 33,
     "exported": false,
     "callers": [
       "bots/--mode_item_generic.lua",
@@ -12404,7 +12456,7 @@
     "name": "GetFurthestEnemyAttackRange",
     "params": "enemyList",
     "returns": "",
-    "line": 146,
+    "line": 147,
     "exported": false,
     "callers": [
       "bots/FunLib/override_generic/mode_laning_generic.lua",
@@ -12417,7 +12469,7 @@
     "name": "GetBestLastHitCreep",
     "params": "hCreepList",
     "returns": "",
-    "line": 160,
+    "line": 161,
     "exported": false,
     "callers": [
       "bots/FunLib/override_generic/mode_laning_generic.lua",
@@ -12430,7 +12482,7 @@
     "name": "GetBestDenyCreep",
     "params": "hCreepList",
     "returns": "",
-    "line": 180,
+    "line": 181,
     "exported": false,
     "callers": [
       "bots/FunLib/override_generic/mode_laning_generic.lua",
@@ -12443,7 +12495,7 @@
     "name": "GetBestHarassTarget",
     "params": "nEnemyList, nRange",
     "returns": "",
-    "line": 193,
+    "line": 194,
     "exported": false,
     "callers": [
       "bots/FunLib/override_generic/mode_laning_generic.lua",
@@ -12456,7 +12508,7 @@
     "name": "Think",
     "params": "",
     "returns": "",
-    "line": 241,
+    "line": 242,
     "exported": false,
     "callers": [
       "bots/BotLib/hero_muerta.lua",
@@ -12497,10 +12549,22 @@
   {
     "file": "bots/mode_laning_generic.lua",
     "lang": "lua",
+    "name": "submit",
+    "params": "source, priority, intent",
+    "returns": "",
+    "line": 246,
+    "exported": false,
+    "callers": [
+      "bots/mode_laning_generic.lua"
+    ]
+  },
+  {
+    "file": "bots/mode_laning_generic.lua",
+    "lang": "lua",
     "name": "PickOneAnnouncer",
     "params": "",
     "returns": "",
-    "line": 364,
+    "line": 386,
     "exported": false,
     "callers": [
       "bots/FunLib/override_generic/mode_laning_generic.lua",
@@ -12514,7 +12578,7 @@
     "name": "AnnounceMessages",
     "params": "",
     "returns": "",
-    "line": 375,
+    "line": 397,
     "exported": false,
     "callers": [
       "bots/FunLib/override_generic/mode_laning_generic.lua",

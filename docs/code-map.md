@@ -2,6 +2,15 @@
 
 > Gerado automaticamente por `scripts/generate-code-map.js`. Não edite manualmente.
 
+## `bots/FunLib/action_arbiter.lua`
+
+| Função | Parâmetros | Retorno | Exportada | Chamada por | Linha |
+|---|---|---|---|---|---|
+| `ActionArbiter.NewTick` | now | — | não | bots/mode_laning_generic.lua | 9 |
+| `ActionArbiter.Submit` | tick, candidate | — | não | bots/mode_laning_generic.lua | 19 |
+| `ActionArbiter.Resolve` | tick, now | — | não | bots/mode_laning_generic.lua | 60 |
+| `ActionArbiter.Execute` | bot, candidate | — | não | bots/mode_laning_generic.lua | 85 |
+
 ## `bots/FunLib/jmz_func.lua`
 
 | Função | Parâmetros | Retorno | Exportada | Chamada por | Linha |
@@ -429,14 +438,15 @@
 
 | Função | Parâmetros | Retorno | Exportada | Chamada por | Linha |
 |---|---|---|---|---|---|
-| `GetDesire` | — | — | não | bots/--mode_item_generic.lua<br>bots/BotLib/hero_muerta.lua<br>bots/FunLib/aba_special_units.lua<br>bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/FunLib/override_generic/mode_laning_generic.lua | 32 |
-| `GetFurthestEnemyAttackRange` | enemyList | — | não | bots/FunLib/override_generic/mode_laning_generic.lua | 146 |
-| `GetBestLastHitCreep` | hCreepList | — | não | bots/FunLib/override_generic/mode_laning_generic.lua | 160 |
-| `GetBestDenyCreep` | hCreepList | — | não | bots/FunLib/override_generic/mode_laning_generic.lua | 180 |
-| `GetBestHarassTarget` | nEnemyList, nRange | — | não | bots/FunLib/override_generic/mode_laning_generic.lua | 193 |
-| `Think` | — | — | não | bots/BotLib/hero_muerta.lua<br>bots/Buff/Timers.lua<br>bots/FretBots/Timers.lua<br>bots/FunLib/aba_minion.lua<br>bots/FunLib/aba_special_units.lua | 241 |
-| `PickOneAnnouncer` | — | — | não | bots/FunLib/override_generic/mode_laning_generic.lua<br>bots/mode_farm_generic.lua | 364 |
-| `AnnounceMessages` | — | — | não | bots/FunLib/override_generic/mode_laning_generic.lua<br>bots/mode_farm_generic.lua | 375 |
+| `GetDesire` | — | — | não | bots/--mode_item_generic.lua<br>bots/BotLib/hero_muerta.lua<br>bots/FunLib/aba_special_units.lua<br>bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/FunLib/override_generic/mode_laning_generic.lua | 33 |
+| `GetFurthestEnemyAttackRange` | enemyList | — | não | bots/FunLib/override_generic/mode_laning_generic.lua | 147 |
+| `GetBestLastHitCreep` | hCreepList | — | não | bots/FunLib/override_generic/mode_laning_generic.lua | 161 |
+| `GetBestDenyCreep` | hCreepList | — | não | bots/FunLib/override_generic/mode_laning_generic.lua | 181 |
+| `GetBestHarassTarget` | nEnemyList, nRange | — | não | bots/FunLib/override_generic/mode_laning_generic.lua | 194 |
+| `Think` | — | — | não | bots/BotLib/hero_muerta.lua<br>bots/Buff/Timers.lua<br>bots/FretBots/Timers.lua<br>bots/FunLib/aba_minion.lua<br>bots/FunLib/aba_special_units.lua | 242 |
+| `submit` | source, priority, intent | — | não | — | 246 |
+| `PickOneAnnouncer` | — | — | não | bots/FunLib/override_generic/mode_laning_generic.lua<br>bots/mode_farm_generic.lua | 386 |
+| `AnnounceMessages` | — | — | não | bots/FunLib/override_generic/mode_laning_generic.lua<br>bots/mode_farm_generic.lua | 397 |
 
 ## `bots/mode_outpost_generic.lua`
 

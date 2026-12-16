@@ -20,7 +20,7 @@ const TS_FILES = [
   'typescript/bots/FunLib/aba_push.ts',
   'typescript/bots/FunLib/global_cache.ts',
 ];
-const LUA_FILES = ['bots/FunLib/jmz_func.lua'];
+const LUA_FILES = ['bots/FunLib/jmz_func.lua', 'bots/FunLib/action_arbiter.lua'];
 
 const botsDir = path.join(ROOT, 'bots');
 if (fs.existsSync(botsDir)) {

@@ -32,7 +32,7 @@ wrappers Lua `mode_push_tower_{top,mid,bot}_generic.lua`.
 | Regra observada | Limiar/resultado |
 |---|---|
 | Unidade elegível | Herói vivo, não ilusório/invulnerável; nível mínimo 3. |
-| Push em grupo | Requer ao menos 2 aliados no raio de 1500; abaixo disso retorna `BOT_MODE_DESIRE_VERYLOW`. |
+| Push em grupo | Normalmente requer ao menos 2 aliados no raio de 1500. Com menos aliados próximos, pode juntar-se a um grupo já ativo se houver 2+ outros heróis aliados vivos no modo Push da mesma lane, HP do bot >=0.35 e ameaça global à base abaixo de `Inner`; caso contrário retorna `BOT_MODE_DESIRE_VERYLOW`. |
 | Desejo residual | `BOT_MODE_DESIRE_EXTRA_LOW = 0.02`; fallback `VERYLOW` na lane do meio, `0.02` nas outras lanes. |
 | Início com adversários humanos | Até 7 minutos (`StartToPushTime`) retorna `0.02`. |
 | Pressão humana em outra lane | Cap do desejo em `0.55`; mesma lane ou estado de finish permite cap mínimo `0.94`. |
@@ -273,11 +273,13 @@ unidade/posição ou desejo, conforme indicado.
 
 ### 5.1 Limite do desenho atual
 
-Não existe no repositório um `action_manager` nem um hook global que receba
-intenções de todos os modos. Os arquivos `mode_*.lua` expõem `GetDesire` e
-`Think` ao runtime; em particular, só o modo selecionado executa seu `Think`.
-Além disso, as rotinas de ação atuais estão misturadas com os `Think`, enquanto
-os `GetDesire` calculam sobretudo um número.
+Não existe no repositório um árbitro global nem um hook global que receba
+intenções de todos os modos. Há um dispatcher-piloto em
+`bots/FunLib/action_arbiter.lua`, usado apenas pelo fluxo padrão de Laning.
+Os arquivos `mode_*.lua` expõem `GetDesire` e `Think` ao runtime; em
+particular, só o modo selecionado executa seu `Think`. Além disso, as rotinas
+de ação atuais estão misturadas com os `Think`, enquanto os `GetDesire`
+calculam sobretudo um número.
 
 Portanto, criar apenas um módulo e trocar `Action_MoveTo*` por
 `Arbiter.Submit()` **não** faria esse módulo comparar todos os modos: ele
@@ -311,11 +313,11 @@ significados diferentes entre desejo de modo e urgência de ação.
 
 ### 5.3 Exemplo de arquivo centralizador (esqueleto de API)
 
-Este é o contrato pretendido para `typescript/bots/FunLib/action_arbiter.ts`
-(compilado para `bots/FunLib/action_arbiter.lua`). É um **esqueleto de
-arquitetura**, não um drop-in: antes de ativá-lo, é preciso implementar o
-coletor/dispatcher central e os adaptadores de cada modo, conforme a seção
-5.1.
+Este é o contrato pretendido para um árbitro global em
+`typescript/bots/FunLib/action_arbiter.ts` (compilado para
+`bots/FunLib/action_arbiter.lua`). É um **esqueleto de arquitetura**, não um
+drop-in. O módulo Lua existente é um dispatcher-piloto de Laning e ainda não
+implementa o coletor global descrito aqui.
 
 ```ts
 import { Unit, Vector } from "bots/ts_libs/dota";
@@ -457,14 +459,35 @@ tick. Para intenção de movimento, usar `kind = "move"` com `location`; para
 ataque, validar o alvo novamente na execução. A prioridade `60` é apenas
 exemplificativa: a tabela final deve ser definida e testada antes da migração.
 
+### 5.5 Estado da primeira integração
+
+`bots/FunLib/action_arbiter.lua` implementa contexto efêmero por tick,
+submissão de candidatos, expiração, desempate por prioridade semântica e
+desejo do modo, e despacho de ataque/movimento. `bots/mode_laning_generic.lua`
+submete ao módulo seus caminhos padrão de kill secure, deny, last hit, harass,
+neutros e reposicionamento. As prioridades são kill secure `100`, deny `80`,
+last hit `70`, harass `60`, neutros `40` e posicionamento `10`; o desejo do
+modo é desempate secundário. Os candidatos expiram após `0.25s`, e alvos são
+validados na seleção e novamente no despacho.
+
+Esta é uma integração inicial **somente no Think ativo de Laning**. Não coleta
+intenções de modos inativos, não altera a seleção `GetDesire` do runtime, não
+limpa filas nem substitui `CanNotUseAction`/`MustReactNow`. O submodo local
+carregado para heróis especiais e os demais modos ainda podem emitir ações
+diretamente. Portanto, isto valida o contrato de dispatch, mas ainda não é a
+arbitragem global nem corrige por si só conflitos entre Push, Defend, Farm e
+Retreat.
+
 ## 6. Arquivos envolvidos e sequência de migração
 
 | Arquivo | Alteração proposta |
 |---|---|
-| `typescript/bots/FunLib/action_arbiter.ts` (novo) | Definir candidato, coleta, desempate, validade, preempção e execução; gerar `.lua` com `npm run build`. |
+| `bots/FunLib/action_arbiter.lua` (piloto implementado) | Contexto por tick, seleção de candidato e dispatch usados pelo Laning padrão; sem preempção/limpeza de fila. |
+| `typescript/bots/FunLib/action_arbiter.ts` (futuro) | Possível implementação tipada do coletor global, somente após validar ponto de integração e contrato de preempção. |
 | `typescript/bots/FunLib/aba_push.ts` | Separar cálculo de intenção de `PushThink`; submeter movimento/ataque ao árbitro; remover ações diretas somente após adapter estar conectado. |
 | `typescript/bots/FunLib/aba_defend.ts` | Separar intenção de `DefendThink`; garantir que urgências de Ancient/responder mantenham prioridade sobre push/farm. |
-| `bots/mode_laning_generic.lua` e `bots/FunLib/override_generic/mode_laning_generic.lua` | Extrair as escolhas deny/last hit/harass/neutro/posição para intenções e manter a ordem atual como desempate de mesma prioridade. |
+| `bots/mode_laning_generic.lua` | Fluxo padrão adaptado ao dispatcher-piloto; prioridades preservam kill secure, deny, last hit, harass, neutro e posicionamento. |
+| `bots/FunLib/override_generic/mode_laning_generic.lua` | Ainda usa ações diretas; migrar depois de validar o piloto e os casos especiais. |
 | `bots/mode_farm_generic.lua`, `bots/mode_roam_generic.lua`, `bots/mode_team_roam_generic.lua`, `bots/mode_retreat_generic.lua`, `bots/mode_attack_generic.lua` e `bots/FunLib/override_generic/mode_attack_generic.lua` | Trocar emissão direta por candidatos; preservar semântica de itens, canais, fila e alvos antes de remover chamadas `Action_*`. |
 | `bots/mode_push_tower_{top,mid,bot}_generic.lua` e `bots/mode_defend_tower_{top,mid,bot}_generic.lua` | Tornar wrappers adaptadores finos; garantir que desejos/intenção sejam coletados no ciclo correto. |
 | `bots/FunLib/action_gates.lua` / `bots/FunLib/jmz_func.lua` | Separar “ocupado” de “fila pendente”; fornecer ao árbitro a política única de preempção. Manter aliases `J.*` enquanto houver consumidores antigos. |
@@ -476,11 +499,11 @@ exemplificativa: a tabela final deve ser definida e testada antes da migração.
    motivo de bloqueio dos gates.
 2. Extrair avaliadores puros e cobrir coleta/ordenação com testes, sem alterar
    ainda a emissão real de ações.
-3. Validar o ponto único de dispatch do runtime; se ele não existir, limitar a
-   primeira entrega a um dispatcher comum por modo ativo, sem alegar arbitragem
-   global.
-4. Migrar primeiro Laning/Attack (conflito de fila já documentado), depois
-   Defend/Push e, por fim, Farm/Roam/Retreat.
+3. O primeiro dispatcher por modo ativo está implementado para Laning. Validar
+   o comportamento no jogo e continuar migrando outros modos sem alegar
+   arbitragem global.
+4. Completar Laning (incluindo o submodo local de heróis especiais), migrar
+   Attack e depois Defend/Push; por fim Farm/Roam/Retreat.
 5. Executar `npm run build` para alterações TypeScript e `luac5.1 -p` nos Lua
    alterados/gerados; testar freeze de fila, defesa do Ancient, cast/canalização,
    TP, last hit/deny e preempção de retreat.

@@ -1,5 +1,6 @@
 local Utils = require( GetScriptDirectory()..'/FunLib/utils')
 local J = require( GetScriptDirectory()..'/FunLib/jmz_func')
+local ActionArbiter = require( GetScriptDirectory()..'/FunLib/action_arbiter')
 
 local Version      = require(GetScriptDirectory()..'/FunLib/version')
 local Localization = require(GetScriptDirectory()..'/FunLib/localization')
@@ -239,125 +240,146 @@ function GetBestHarassTarget(nEnemyList, nRange)
 end
 
 function Think()
-        -- OHA FIX: Se há um alvo letal, ignore o modo atual e persiga
-        local target = J.GetProperTarget(bot)
-        if J.ShouldChaseForKill(bot, target) then
-                bot:Action_AttackUnit(target, true)
-                return
-        end
-        -- =====================================================================
-        -- ORDEM DE PRIORIDADE DO LANE (após esta mudança):
-        --   1. Negar creep aliado (deny)          — do commit f3c52aa
-        --   2. Último hit (last hit)               — ouro garantido
-        --   3. Atacar herói inimigo (harass)      — NOVO: restaura agressão na lane
-        --   4. Farmar neutros próximos             — anti-idle
-        --   5. Ir para a frente da lane            — posicionamento
-        --
-        -- Regressão corrigida: após f3c52aa e db89678, o modo laning perdeu
-        -- completamente a fase de ataque a herói. Como laning é o modo ativo
-        -- durante toda a fase de rotas (desire ~0.45-0.9), os bots nunca
-        -- contestavam humanos visíveis na lane — o oponente farmava livre.
-        -- =====================================================================
+    local tick = ActionArbiter.NewTick(DotaTime())
+    local activeModeDesire = bot:GetActiveModeDesire()
 
+    local function submit(source, priority, intent)
+        ActionArbiter.Submit(tick, {
+            source = source,
+            priority = priority,
+            desire = activeModeDesire,
+            expiresAt = tick.now + 0.25,
+            intent = intent,
+        })
+    end
+
+    local target = J.GetProperTarget(bot)
+    if J.ShouldChaseForKill(bot, target) then
+        submit("laning.kill-secure", 100, {
+            kind = "attack_unit",
+            target = target,
+            once = true,
+        })
+    else
         local denyCreep, denyMoveToCreep = GetBestDenyCreep(nAllyCreeps)
         if J.IsValid(denyCreep) then
-                if GetUnitToUnitDistance(bot, denyCreep) > botAttackRange then
-                        bot:Action_MoveToUnit(denyCreep)
-                        return
-                end
-                bot:SetTarget(denyCreep)
-                bot:Action_AttackUnit(denyCreep, true)
-                return
-        elseif J.IsValid(denyMoveToCreep) and GetUnitToUnitDistance(bot, denyMoveToCreep) > botAttackRange * 0.6 then
-                bot:Action_MoveToUnit(denyMoveToCreep)
-                return
+            if GetUnitToUnitDistance(bot, denyCreep) > botAttackRange then
+                submit("laning.deny-position", 80, {
+                    kind = "move_to_unit",
+                    target = denyCreep,
+                })
+            else
+                submit("laning.deny", 80, {
+                    kind = "attack_unit",
+                    target = denyCreep,
+                    once = true,
+                })
+            end
+        elseif J.IsValid(denyMoveToCreep)
+            and GetUnitToUnitDistance(bot, denyMoveToCreep) > botAttackRange * 0.6
+        then
+            submit("laning.deny-position", 80, {
+                kind = "move_to_unit",
+                target = denyMoveToCreep,
+            })
         end
 
         local hitCreep, moveToCreep = GetBestLastHitCreep(nEnemyCreeps)
         if J.IsValid(hitCreep) then
-                -- Ceder last hit a humano aliado na mesma lane (comportamento existente)
-                local bHumanLaneAllyNearby = false
-                for _, ally in ipairs(GetUnitList(UNIT_LIST_ALLIED_HEROES)) do
-                        if J.IsValidHero(ally) and not ally:IsBot()
-                                and ally:GetAssignedLane() == botAssignedLane
-                                and GetUnitToUnitDistance(bot, ally) <= 700 then
-                                bHumanLaneAllyNearby = true
-                                break
-                        end
+            local bHumanLaneAllyNearby = false
+            for _, ally in ipairs(GetUnitList(UNIT_LIST_ALLIED_HEROES)) do
+                if J.IsValidHero(ally) and not ally:IsBot()
+                    and ally:GetAssignedLane() == botAssignedLane
+                    and GetUnitToUnitDistance(bot, ally) <= 700
+                then
+                    bHumanLaneAllyNearby = true
+                    break
                 end
+            end
 
-                if not bHumanLaneAllyNearby then
-                        local dist = GetUnitToUnitDistance(bot, hitCreep)
-                        -- OHA MOD: Não perseguir creep se estiver muito longe (anti-freeze e anti-feed)
-                        if dist <= botAttackRange + 300 then
-                                if dist > botAttackRange or (moveToCreep and dist > botAttackRange * 0.8) then
-                                        bot:Action_MoveToUnit(hitCreep)
-                                        return
-                                else
-                                        bot:SetTarget(hitCreep)
-                                        bot:Action_AttackUnit(hitCreep, true)
-                                        return
-                                end
-                        end
+            if not bHumanLaneAllyNearby then
+                local dist = GetUnitToUnitDistance(bot, hitCreep)
+                if dist <= botAttackRange + 300 then
+                    if dist > botAttackRange or (moveToCreep and dist > botAttackRange * 0.8) then
+                        submit("laning.last-hit-position", 70, {
+                            kind = "move_to_unit",
+                            target = hitCreep,
+                        })
+                    else
+                        submit("laning.last-hit", 70, {
+                            kind = "attack_unit",
+                            target = hitCreep,
+                            once = true,
+                        })
+                    end
                 end
+            end
         end
 
-        -- =====================================================================
-        -- NOVO: atacar herói inimigo na lane
-        -- =====================================================================
         local harassTarget = GetBestHarassTarget(nInRangeEnemy, botAttackRange)
         if J.IsValidHero(harassTarget) then
-                local dist = GetUnitToUnitDistance(bot, harassTarget)
-                if dist > botAttackRange then
-                        -- OHA FIX: Permite perseguir alvos com HP crítico mesmo que fujam
-                        local chaseRange = botAttackRange + 200
-                        if J.GetHP(harassTarget) < 0.15 then
-                                chaseRange = 1200
-                        end
-
-                        if dist <= chaseRange then
-                                bot:Action_MoveToUnit(harassTarget)
-                                return
-                        end
-                else
-                        bot:SetTarget(harassTarget)
-                        bot:Action_AttackUnit(harassTarget, true)
-                        return
+            local dist = GetUnitToUnitDistance(bot, harassTarget)
+            if dist > botAttackRange then
+                local chaseRange = botAttackRange + 200
+                if J.GetHP(harassTarget) < 0.15 then
+                    chaseRange = 1200
                 end
+
+                if dist <= chaseRange then
+                    submit("laning.harass-position", 60, {
+                        kind = "move_to_unit",
+                        target = harassTarget,
+                    })
+                end
+            else
+                submit("laning.harass", 60, {
+                    kind = "attack_unit",
+                    target = harassTarget,
+                    once = true,
+                })
+            end
         end
 
-        -- Anti-idle: atacar neutros próximos (comportamento existente)
         local nNeutrals = J.GetSafeNeutralCreeps(bot, 800)
         local bHumanFarmingHere = false
         for _, ally2 in ipairs(GetUnitList(UNIT_LIST_ALLIED_HEROES)) do
-                if J.IsValidHero(ally2) and not ally2:IsBot()
-                        and #nNeutrals > 0
-                        and GetUnitToUnitDistance(ally2, nNeutrals[1]) <= 700 then
-                        bHumanFarmingHere = true
-                        break
-                end
+            if J.IsValidHero(ally2) and not ally2:IsBot()
+                and #nNeutrals > 0
+                and GetUnitToUnitDistance(ally2, nNeutrals[1]) <= 700
+            then
+                bHumanFarmingHere = true
+                break
+            end
         end
         if not bHumanFarmingHere and #nNeutrals > 0 then
-                bot:SetTarget(nNeutrals[1])
-                bot:Action_AttackUnit(nNeutrals[1], true)
-                return
+            submit("laning.neutral-farm", 40, {
+                kind = "attack_unit",
+                target = nNeutrals[1],
+                once = true,
+            })
         end
+    end
 
+    if #tick.candidates == 0 then
         if local_mode_laning_generic then
-                local_mode_laning_generic.Think()
+            local_mode_laning_generic.Think()
         end
 
         local fLaneFrontAmount = GetLaneFrontAmount(GetTeam(), botAssignedLane, false)
         local fLaneFrontAmount_enemy = GetLaneFrontAmount(GetOpposingTeam(), botAssignedLane, false)
-
         local nLongestAttackRange = math.max(botAttackRange, 250, nFurthestEnemyAttackRange)
-
         local target_loc = GetLaneFrontLocation(GetTeam(), botAssignedLane, -nLongestAttackRange)
         if fLaneFrontAmount_enemy < fLaneFrontAmount then
-                target_loc = GetLaneFrontLocation(GetOpposingTeam(), botAssignedLane, -nLongestAttackRange)
+            target_loc = GetLaneFrontLocation(GetOpposingTeam(), botAssignedLane, -nLongestAttackRange)
         end
+        submit("laning.position", 10, {
+            kind = "move_to_location",
+            location = target_loc + RandomVector(50),
+        })
+    end
 
-        bot:Action_MoveToLocation(target_loc + RandomVector(50))
+    local winner = ActionArbiter.Resolve(tick, DotaTime())
+    ActionArbiter.Execute(bot, winner)
 end
 
 
