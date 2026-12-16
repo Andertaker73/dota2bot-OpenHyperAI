@@ -429,11 +429,11 @@
 | `X.IsUnitAroundLocation` | vLoc, nRadius | — | não | bots/mode_rune_generic.lua | 973 |
 | `X.CouldBlade` | bot, nLocation | — | não | — | 988 |
 | `X.CouldBlink` | bot, nLocation | — | não | bots/mode_rune_generic.lua | 1021 |
-| `X.IsLocCanBeSeen` | vLoc | — | não | — | 1092 |
-| `PickOneAnnouncer` | — | — | não | bots/mode_laning_generic.lua | 1109 |
-| `AnnounceMessages` | — | — | não | bots/mode_laning_generic.lua | 1121 |
-| `X.ShouldRun` | bot | — | não | bots/mode_retreat_generic.lua | 1165 |
-| `X.IsThereT3Detroyed` | — | — | não | — | 1426 |
+| `X.IsLocCanBeSeen` | vLoc | — | não | — | 1098 |
+| `PickOneAnnouncer` | — | — | não | bots/mode_laning_generic.lua | 1115 |
+| `AnnounceMessages` | — | — | não | bots/mode_laning_generic.lua | 1127 |
+| `X.ShouldRun` | bot | — | não | bots/mode_retreat_generic.lua | 1171 |
+| `X.IsThereT3Detroyed` | — | — | não | — | 1432 |
 
 ## `bots/mode_laning_generic.lua`
 

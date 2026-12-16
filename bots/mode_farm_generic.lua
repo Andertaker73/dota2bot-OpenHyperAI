@@ -1049,7 +1049,10 @@ function X.CouldBlink(bot,nLocation)
 			then
 				if botName == "npc_dota_hero_antimage"
 				then
-					bot:Action_ClearActions(true);
+					dispatchActionIntent(bot, "farm.antimage-blink-clear-queue", 90, {
+						kind = "clear_actions",
+						stop = true,
+					})
 
 					if not J.IsPTReady(bot,ATTRIBUTE_INTELLECT)
 					then
@@ -1068,7 +1071,10 @@ function X.CouldBlink(bot,nLocation)
 
 				if botName == "npc_dota_hero_antimage"
 				then
-					bot:Action_ClearActions(true);
+					dispatchActionIntent(bot, "farm.antimage-blink-clear-queue", 90, {
+						kind = "clear_actions",
+						stop = true,
+					})
 
 					if not J.IsPTReady(bot,ATTRIBUTE_INTELLECT)
 					then

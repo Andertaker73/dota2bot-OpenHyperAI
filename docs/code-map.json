@@ -12370,7 +12370,7 @@
     "name": "X.IsLocCanBeSeen",
     "params": "vLoc",
     "returns": "",
-    "line": 1092,
+    "line": 1098,
     "exported": false,
     "callers": [
       "bots/mode_farm_generic.lua"
@@ -12382,7 +12382,7 @@
     "name": "PickOneAnnouncer",
     "params": "",
     "returns": "",
-    "line": 1109,
+    "line": 1115,
     "exported": false,
     "callers": [
       "bots/mode_farm_generic.lua",
@@ -12395,7 +12395,7 @@
     "name": "AnnounceMessages",
     "params": "",
     "returns": "",
-    "line": 1121,
+    "line": 1127,
     "exported": false,
     "callers": [
       "bots/mode_farm_generic.lua",
@@ -12408,7 +12408,7 @@
     "name": "X.ShouldRun",
     "params": "bot",
     "returns": "",
-    "line": 1165,
+    "line": 1171,
     "exported": false,
     "callers": [
       "bots/mode_farm_generic.lua",
@@ -12421,7 +12421,7 @@
     "name": "X.IsThereT3Detroyed",
     "params": "",
     "returns": "",
-    "line": 1426,
+    "line": 1432,
     "exported": false,
     "callers": [
       "bots/mode_farm_generic.lua"
