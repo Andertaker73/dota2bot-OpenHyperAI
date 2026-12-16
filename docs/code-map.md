@@ -349,17 +349,20 @@
 | `J.AddAvoidanceZone` | locationR, durationSec | — | sim | — | 6409 |
 | `J.GetClosestAllyHero` | bot | — | sim | — | 6422 |
 | `J.hasValue` | tab, val | — | sim | — | 6441 |
-| `J.CheckBotIdleState` | — | — | sim | bots/mode_team_roam_generic.lua | 6456 |
-| `J.AreTreesBetween` | bot, loc, r | — | sim | bots/BotLib/hero_shredder.lua | 6526 |
-| `J.VectorTowards` | vStart, vTowards, nDistance | — | sim | bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/ability_item_usage_generic.lua | 6563 |
-| `J.VectorAway` | vStart, vTowards, nDistance | — | sim | bots/BotLib/hero_beastmaster.lua<br>bots/BotLib/hero_keeper_of_the_light.lua<br>bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/mode_attack_generic.lua<br>bots/mode_farm_generic.lua | 6568 |
-| `J.GetAngleFromDotProduct` | dot | — | sim | — | 6573 |
-| `J.IsUnitTargetedByTower` | hUnit, bTeam | — | sim | bots/BotLib/hero_dragon_knight.lua<br>bots/BotLib/hero_largo.lua | 6577 |
-| `J.GetBestRetreatTree` | bot, nCastRange | — | sim | bots/BotLib/hero_shredder.lua | 6590 |
-| `J.GetBestTree` | bot, enemyLoc, enemy, nCastRange, hitRadios | — | sim | bots/BotLib/hero_shredder.lua | 6620 |
-| `J.GetUltLoc` | bot, target, nManaCost, nCastRange, s | — | sim | bots/BotLib/hero_shredder.lua | 6660 |
-| `J.ShouldChaseForKill` | bot, target | — | sim | bots/mode_farm_generic.lua<br>bots/mode_laning_generic.lua<br>bots/mode_roam_generic.lua | 6699 |
-| `J.GetSafeNeutralCreeps` | bot, radius | — | sim | bots/mode_farm_generic.lua<br>bots/mode_laning_generic.lua | 6723 |
+| `resetBotIdleState` | bot, botState, now | — | não | — | 6456 |
+| `J.CheckBotIdleState` | — | — | sim | bots/mode_team_roam_generic.lua | 6463 |
+| `J.IsBotIdleRecoveryPending` | — | — | sim | bots/mode_team_roam_generic.lua | 6529 |
+| `J.ExecuteBotIdleRecovery` | — | — | sim | bots/mode_team_roam_generic.lua | 6537 |
+| `J.AreTreesBetween` | bot, loc, r | — | sim | bots/BotLib/hero_shredder.lua | 6584 |
+| `J.VectorTowards` | vStart, vTowards, nDistance | — | sim | bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/ability_item_usage_generic.lua | 6621 |
+| `J.VectorAway` | vStart, vTowards, nDistance | — | sim | bots/BotLib/hero_beastmaster.lua<br>bots/BotLib/hero_keeper_of_the_light.lua<br>bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/mode_attack_generic.lua<br>bots/mode_farm_generic.lua | 6626 |
+| `J.GetAngleFromDotProduct` | dot | — | sim | — | 6631 |
+| `J.IsUnitTargetedByTower` | hUnit, bTeam | — | sim | bots/BotLib/hero_dragon_knight.lua<br>bots/BotLib/hero_largo.lua | 6635 |
+| `J.GetBestRetreatTree` | bot, nCastRange | — | sim | bots/BotLib/hero_shredder.lua | 6648 |
+| `J.GetBestTree` | bot, enemyLoc, enemy, nCastRange, hitRadios | — | sim | bots/BotLib/hero_shredder.lua | 6678 |
+| `J.GetUltLoc` | bot, target, nManaCost, nCastRange, s | — | sim | bots/BotLib/hero_shredder.lua | 6718 |
+| `J.ShouldChaseForKill` | bot, target | — | sim | bots/mode_farm_generic.lua<br>bots/mode_laning_generic.lua<br>bots/mode_roam_generic.lua | 6757 |
+| `J.GetSafeNeutralCreeps` | bot, radius | — | sim | bots/mode_farm_generic.lua<br>bots/mode_laning_generic.lua | 6781 |
 
 ## `bots/mode_assemble_generic.lua`
 
@@ -644,56 +647,56 @@
 
 | Função | Parâmetros | Retorno | Exportada | Chamada por | Linha |
 |---|---|---|---|---|---|
-| `SetStickyTarget` | t | — | não | — | 55 |
-| `CapForLanePush` | desire | — | não | — | 66 |
-| `GetDesire` | — | — | não | bots/--mode_item_generic.lua<br>bots/BotLib/hero_muerta.lua<br>bots/FunLib/aba_special_units.lua<br>bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/FunLib/override_generic/mode_laning_generic.lua | 74 |
-| `GetDesireHelper` | — | — | não | bots/mode_farm_generic.lua<br>bots/mode_outpost_generic.lua<br>bots/mode_retreat_generic.lua<br>bots/mode_roam_generic.lua<br>bots/mode_roshan_generic.lua | 85 |
-| `X.GetLastHitCreep` | — | — | não | — | 330 |
-| `HasModifierThatNeedToAvoidEffects` | — | — | não | — | 366 |
-| `ConsiderHelpAlly` | — | — | não | — | 378 |
-| `OnStart` | — | — | não | bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/mode_attack_generic.lua<br>bots/mode_farm_generic.lua<br>bots/mode_outpost_generic.lua<br>bots/mode_roam_generic.lua | 411 |
-| `OnEnd` | — | — | não | bots/FunLib/aba_defend.lua<br>bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/mode_assemble_generic.lua<br>bots/mode_attack_generic.lua<br>bots/mode_farm_generic.lua | 413 |
-| `Think` | — | — | não | bots/BotLib/hero_muerta.lua<br>bots/Buff/Timers.lua<br>bots/FretBots/Timers.lua<br>bots/FunLib/aba_minion.lua<br>bots/FunLib/aba_special_units.lua | 424 |
-| `X.SupportFindTarget` | — | — | não | — | 499 |
-| `X.CarryFindTarget` | — | — | não | — | 611 |
-| `X.HasHumanAlly` | bot | — | não | — | 967 |
-| `X.IsCreepTarget` | nUnit | — | não | — | 993 |
-| `X.IsValid` | u | — | não | bots/BotLib/hero_alchemist.lua<br>bots/BotLib/hero_antimage.lua<br>bots/BotLib/hero_arc_warden.lua<br>bots/BotLib/hero_axe.lua<br>bots/BotLib/hero_bane.lua | 1025 |
-| `X.GetAttackDamageToCreep` | bot | — | não | — | 1027 |
-| `X.CanNotUseAttack` | b | — | não | — | 1044 |
-| `X.WillBreakInvisible` | b | — | não | bots/ability_item_usage_generic.lua | 1050 |
-| `X.CanBeAttacked` | unit | — | não | bots/BotLib/hero_antimage.lua<br>bots/BotLib/hero_arc_warden.lua<br>bots/BotLib/hero_brewmaster.lua<br>bots/BotLib/hero_bristleback.lua<br>bots/BotLib/hero_broodmother.lua | 1061 |
-| `X.GetEnemyCourier` | b, nRadius | — | não | — | 1072 |
-| `X.WeakestUnitExceptRangeCanBeAttacked` | bHero, bEnemy, nRange, nRadius, bot | — | não | — | 1089 |
-| `X.GetNearbyLastHitCreep` | ignorAlly, bEnemy, nDamage, nRadius, bot | — | não | — | 1120 |
-| `X.GetExceptRangeLastHitCreep` | bEnemy, nDamage, nRange, nRadius, bot | — | não | — | 1182 |
-| `X.IsLastHitCreep` | nCreep, nDamage | — | não | — | 1206 |
-| `X.GetLastHitHealth` | bot, nCreep | — | não | — | 1225 |
-| `X.IsAllysTarget` | unit | — | não | bots/BotLib/hero_drow_ranger.lua<br>bots/BotLib/hero_huskar.lua<br>bots/BotLib/hero_lich.lua<br>bots/BotLib/hero_phantom_lancer.lua<br>bots/BotLib/hero_shadow_shaman.lua | 1240 |
-| `X.IsEnemysTarget` | unit | — | não | — | 1258 |
-| `X.CanAttackTogether` | bot | — | não | — | 1272 |
-| `X.GetMostDamageUnit` | nUnits | — | não | — | 1286 |
-| `X.GetCanTogetherCount` | nAllies | — | não | — | 1306 |
-| `X.IsOthersTarget` | nUnit | — | não | — | 1321 |
-| `X.CanBeInVisible` | bot | — | não | — | 1366 |
-| `X.UpdateCommonCamp` | creep, AvailableCamp | — | não | bots/mode_farm_generic.lua | 1402 |
-| `X.ConsiderHelpWhenCoreIsTargeted` | — | — | não | — | 1420 |
-| `X.IsModeSuitToHitCreep` | b | — | não | — | 1448 |
-| `X.IsMostAttackDamage` | b | — | não | — | 1466 |
-| `X.ShouldNotRetreat` | b | — | não | — | 1478 |
-| `X.ShouldAttackTowerCreep` | b | — | não | — | 1540 |
-| `ItemOpsDesire` | — | — | não | — | 1615 |
-| `ItemOpsThink` | — | — | não | — | 1664 |
-| `GoPickUpItem` | goPickItem | — | não | — | 1685 |
-| `SwapSmokeSupport` | — | — | não | — | 1697 |
-| `TrySwapInvItemForClarity` | — | — | não | — | 1720 |
-| `TrySwapInvItemForFlask` | — | — | não | — | 1738 |
-| `TrySwapInvItemForSmoke` | — | — | não | — | 1757 |
-| `TrySwapInvItemForMoonshard` | — | — | não | — | 1776 |
-| `TrySwapInvItemForCheese` | — | — | não | — | 1795 |
-| `TrySwapInvItemForRefresherShard` | — | — | não | — | 1816 |
-| `TrySellOrDropItem` | — | — | não | — | 1836 |
-| `J.FindLeastExpensiveItemSlot` | — | — | sim | — | 1863 |
+| `SetStickyTarget` | t | — | não | — | 57 |
+| `CapForLanePush` | desire | — | não | — | 68 |
+| `GetDesire` | — | — | não | bots/--mode_item_generic.lua<br>bots/BotLib/hero_muerta.lua<br>bots/FunLib/aba_special_units.lua<br>bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/FunLib/override_generic/mode_laning_generic.lua | 76 |
+| `GetDesireHelper` | — | — | não | bots/mode_farm_generic.lua<br>bots/mode_outpost_generic.lua<br>bots/mode_retreat_generic.lua<br>bots/mode_roam_generic.lua<br>bots/mode_roshan_generic.lua | 93 |
+| `X.GetLastHitCreep` | — | — | não | — | 339 |
+| `HasModifierThatNeedToAvoidEffects` | — | — | não | — | 375 |
+| `ConsiderHelpAlly` | — | — | não | — | 387 |
+| `OnStart` | — | — | não | bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/mode_attack_generic.lua<br>bots/mode_farm_generic.lua<br>bots/mode_outpost_generic.lua<br>bots/mode_roam_generic.lua | 420 |
+| `OnEnd` | — | — | não | bots/FunLib/aba_defend.lua<br>bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/mode_assemble_generic.lua<br>bots/mode_attack_generic.lua<br>bots/mode_farm_generic.lua | 422 |
+| `Think` | — | — | não | bots/BotLib/hero_muerta.lua<br>bots/Buff/Timers.lua<br>bots/FretBots/Timers.lua<br>bots/FunLib/aba_minion.lua<br>bots/FunLib/aba_special_units.lua | 435 |
+| `X.SupportFindTarget` | — | — | não | — | 510 |
+| `X.CarryFindTarget` | — | — | não | — | 622 |
+| `X.HasHumanAlly` | bot | — | não | — | 978 |
+| `X.IsCreepTarget` | nUnit | — | não | — | 1004 |
+| `X.IsValid` | u | — | não | bots/BotLib/hero_alchemist.lua<br>bots/BotLib/hero_antimage.lua<br>bots/BotLib/hero_arc_warden.lua<br>bots/BotLib/hero_axe.lua<br>bots/BotLib/hero_bane.lua | 1036 |
+| `X.GetAttackDamageToCreep` | bot | — | não | — | 1038 |
+| `X.CanNotUseAttack` | b | — | não | — | 1055 |
+| `X.WillBreakInvisible` | b | — | não | bots/ability_item_usage_generic.lua | 1061 |
+| `X.CanBeAttacked` | unit | — | não | bots/BotLib/hero_antimage.lua<br>bots/BotLib/hero_arc_warden.lua<br>bots/BotLib/hero_brewmaster.lua<br>bots/BotLib/hero_bristleback.lua<br>bots/BotLib/hero_broodmother.lua | 1072 |
+| `X.GetEnemyCourier` | b, nRadius | — | não | — | 1083 |
+| `X.WeakestUnitExceptRangeCanBeAttacked` | bHero, bEnemy, nRange, nRadius, bot | — | não | — | 1100 |
+| `X.GetNearbyLastHitCreep` | ignorAlly, bEnemy, nDamage, nRadius, bot | — | não | — | 1131 |
+| `X.GetExceptRangeLastHitCreep` | bEnemy, nDamage, nRange, nRadius, bot | — | não | — | 1193 |
+| `X.IsLastHitCreep` | nCreep, nDamage | — | não | — | 1217 |
+| `X.GetLastHitHealth` | bot, nCreep | — | não | — | 1236 |
+| `X.IsAllysTarget` | unit | — | não | bots/BotLib/hero_drow_ranger.lua<br>bots/BotLib/hero_huskar.lua<br>bots/BotLib/hero_lich.lua<br>bots/BotLib/hero_phantom_lancer.lua<br>bots/BotLib/hero_shadow_shaman.lua | 1251 |
+| `X.IsEnemysTarget` | unit | — | não | — | 1269 |
+| `X.CanAttackTogether` | bot | — | não | — | 1283 |
+| `X.GetMostDamageUnit` | nUnits | — | não | — | 1297 |
+| `X.GetCanTogetherCount` | nAllies | — | não | — | 1317 |
+| `X.IsOthersTarget` | nUnit | — | não | — | 1332 |
+| `X.CanBeInVisible` | bot | — | não | — | 1377 |
+| `X.UpdateCommonCamp` | creep, AvailableCamp | — | não | bots/mode_farm_generic.lua | 1413 |
+| `X.ConsiderHelpWhenCoreIsTargeted` | — | — | não | — | 1431 |
+| `X.IsModeSuitToHitCreep` | b | — | não | — | 1459 |
+| `X.IsMostAttackDamage` | b | — | não | — | 1477 |
+| `X.ShouldNotRetreat` | b | — | não | — | 1489 |
+| `X.ShouldAttackTowerCreep` | b | — | não | — | 1551 |
+| `ItemOpsDesire` | — | — | não | — | 1626 |
+| `ItemOpsThink` | — | — | não | — | 1675 |
+| `GoPickUpItem` | goPickItem | — | não | — | 1696 |
+| `SwapSmokeSupport` | — | — | não | — | 1708 |
+| `TrySwapInvItemForClarity` | — | — | não | — | 1731 |
+| `TrySwapInvItemForFlask` | — | — | não | — | 1749 |
+| `TrySwapInvItemForSmoke` | — | — | não | — | 1768 |
+| `TrySwapInvItemForMoonshard` | — | — | não | — | 1787 |
+| `TrySwapInvItemForCheese` | — | — | não | — | 1806 |
+| `TrySwapInvItemForRefresherShard` | — | — | não | — | 1827 |
+| `TrySellOrDropItem` | — | — | não | — | 1847 |
+| `J.FindLeastExpensiveItemSlot` | — | — | sim | — | 1874 |
 
 ## `bots/mode_ward_generic.lua`
 

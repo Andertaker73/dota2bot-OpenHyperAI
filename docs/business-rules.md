@@ -150,6 +150,13 @@ Fontes: `bots/mode_roam_generic.lua` e `bots/mode_team_roam_generic.lua`.
 
 - `GetDesire` aplica cap `0.72` se o desejo superar `0.9` durante laning ou
   quando o bot está pushando; fora disso mantém o valor calculado.
+- Se a detecção de ociosidade tiver uma recuperação pendente e o desejo normal
+  de Team Roam for menor que `BOT_MODE_DESIRE_LOW`, `GetDesire` usa
+  `BOT_MODE_DESIRE_LOW` como fallback. Isso deixa desejos superiores, como
+  Retreat/Defend, prevalecerem.
+- A detecção em `GetDesireHelper` apenas registra a recuperação. O
+  `Think()` selecionado executa a limpeza e o reposicionamento; `MustReactNow`,
+  cast/canalização, ataque ou uma ação atual não ociosa impedem essa recuperação.
 - Usa lock de alvo de `1.2 s`. O `Think` começa com `CanNotUseAction` e executa
   várias rotinas de item, ataque e movimento.
 - A função interna `GetDesireHelper` atualiza `laneToPush` e `laneToDefend`,
@@ -222,7 +229,7 @@ unidade/posição ou desejo, conforme indicado.
 | `bots/mode_assemble_generic.lua` | `GetDesire()` / `Think()` / `OnEnd()` | nenhum | Responde a ping normal recente; `Think` envia movimento ao local de encontro pela ponte. Critérios de desejo, expiração e gates permanecem no modo. |
 | `bots/mode_secret_shop_generic.lua` | `GetDesire()` / `GetDesireHelper()` / `Think()` | nenhum | Seleciona loja e valida condições de compra; aproximação/reposicionamento usam a ponte. Mantém critérios, escolha de loja e gates. |
 | `bots/mode_side_shop_generic.lua` | `GetDesire()` / `GetDesireHelper()` / `Think()` | nenhum | Coordena ida/espera/ataque ao Tormentor; movimentos comuns/diretos e ataques compatíveis usam a ponte. Chat e ping continuam diretos. |
-| `bots/mode_team_roam_generic.lua` | `GetDesire()` / `GetDesireHelper()` / `Think()` | nenhum | Desejo Team Roam; ataques e evasão do `Think` usam a ponte do árbitro. Gestão de itens e casts continuam diretos. |
+| `bots/mode_team_roam_generic.lua` | `GetDesire()` / `GetDesireHelper()` / `Think()` | nenhum | Desejo Team Roam; stage de recuperação ociosa durante desejo e execução apenas no `Think` ativo com fallback `LOW`; ataques e evasão do `Think` usam a ponte. Gestão de itens e casts continuam diretos. |
 | `bots/mode_team_roam_generic.lua` | `X.SupportFindTarget()`, `X.CarryFindTarget()` | nenhum | Selecionam alvo para suporte/carry; atualizam estado/alvo. |
 | `bots/mode_retreat_generic.lua` | `GetDesire()` / `GetDesireHelper()` | nenhum | Desejo Retreat; não contém `Think()` nem chamadas `Action_*`, então o movimento de recuo permanece sob o comportamento do runtime. `GetDesire` também pode forçar recuo por inventário cheio/ouro. |
 | `bots/mode_retreat_generic.lua` | `X.LowChanceToRun()` | nenhum | `boolean`; avalia se recuar perde uma oportunidade de kill. |
@@ -230,6 +237,8 @@ unidade/posição ou desejo, conforme indicado.
 | `bots/mode_outpost_generic.lua` | `GetDesire()` / `GetDesireHelper()` / `Think()` | nenhum | Desejo para captura; `Think` mantém gate, posto selecionado e alternância de captura/ataque, despachando movimento, ability-on-entity ou ataque pelo árbitro. |
 | `bots/mode_attack_generic.lua` | `Generic.GetDesire()` / `Generic.Think()` | nenhum | Desejo Attack e execução do ataque; teste de fila é diferente do gate comum. |
 | `bots/FunLib/action_gates.lua` | `HasQueuedAction(bot)` | `bot` | `boolean`; checa fila e despacha limpeza `stop=true` da fila estacionada após 1 s sem movimento, se não estiver conjurando, usando habilidade ou canalizando. Se dispatch falhar, continua bloqueando. |
+| `bots/FunLib/jmz_func.lua` | `J.CheckBotIdleState()` / `J.IsBotIdleRecoveryPending()` | nenhum | Retornam booleanos de detecção/pending; registram recuperação sem emitir ação durante `GetDesire`. |
+| `bots/FunLib/jmz_func.lua` | `J.ExecuteBotIdleRecovery()` | nenhum | `boolean`; no Think ativo de Team Roam valida gates, despacha a limpeza `stop=true` e enfileira ataque-movimento para a lane escolhida. |
 | `bots/FunLib/action_gates.lua` | `MustReactNow(bot)` | `bot` | `boolean`; bypass para reação urgente. Não interrompe cast/canalização deliberada. |
 | `bots/FunLib/action_gates.lua` | `CanNotUseAction(bot)` | `bot` | `boolean`; `true` bloqueia por morte, fila, invulnerabilidade ou cast, exceto quando `MustReactNow` é verdadeiro. |
 | `bots/FunLib/action_gates.lua` | `CanNotUseAbility(bot)` | `bot` | `boolean`; gate de habilidade, também considera fila, silêncio, stun, hex e modificadores. |

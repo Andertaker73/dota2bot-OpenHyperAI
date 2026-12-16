@@ -28,6 +28,8 @@ local nTpSolt = 15
 local beInitDone, IsSupport, IsHeroCore, bePvNMode = false, false, false, false
 local ShouldAttackSpecialUnit = false
 local lastIdleStateCheck, isInIdleState = -1, false
+local idleRecoveryReady = false
+local idleRecoveryEligible = false
 local ShouldHelpAlly, ShouldHelpWhenCoreIsTargeted = false, false
 local nearbyAllies, nearbyEnemies
 
@@ -76,7 +78,13 @@ function GetDesire()
     -- local cachedVar = J.Utils.GetCachedVars(cacheKey, 0.2 * (1 + Customize.ThinkLess))
     -- if DotaTime() > 30 and cachedVar ~= nil then return cachedVar end
 
+    idleRecoveryReady = false
+    idleRecoveryEligible = false
     local res = GetDesireHelper()
+    if idleRecoveryEligible and J.IsBotIdleRecoveryPending() and res < BOT_MODE_DESIRE_LOW then
+        res = BOT_MODE_DESIRE_LOW
+        idleRecoveryReady = true
+    end
     res = CapForLanePush(res)
 
     -- J.Utils.SetCachedVars(cacheKey, res)
@@ -87,6 +95,7 @@ function GetDesireHelper()
         return BOT_MODE_DESIRE_NONE
     end
 
+    idleRecoveryEligible = true
     Utils.SetFrameProcessTime(bot)
     EnemyRoles.UpdateEnemyHeroPositions()
 
@@ -415,6 +424,8 @@ function OnEnd()
     towerCreepMode = false
     PickedItem = nil
     targetUnit = nil
+    idleRecoveryReady = false
+    idleRecoveryEligible = false
     bot.helpAllyActive = false
 end
 
@@ -423,6 +434,10 @@ end
 -- ==============================
 function Think()
     if J.CanNotUseAction(bot) then return end
+    if idleRecoveryReady then
+        idleRecoveryReady = false
+        if J.ExecuteBotIdleRecovery() then return end
+    end
 	-- diabled think less to avoid failing to last hit
     -- if J.Utils.IsBotThinkingMeaningfulAction(bot, Customize.ThinkLess, "team_roam") then return end
 
@@ -467,10 +482,6 @@ function Think()
             once = false,
         })
         return
-    end
-
-    if isInIdleState then
-        isInIdleState = J.CheckBotIdleState()
     end
 
     if ShouldHelpAlly and J.Utils.IsValidUnit(targetUnit) then

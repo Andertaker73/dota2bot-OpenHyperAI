@@ -15,7 +15,7 @@ Este documento registra as refatorações e correções estruturais implementada
 - **Dispatch dos combos nativos Batrider/Beastmaster:** Os scripts `BotLib/hero_batrider.lua` e `BotLib/hero_beastmaster.lua` agora despacham suas limpezas `stop=false` antes dos combos Blink + Flaming Lasso e Blink + Primal Roar. A sequência enfileirada permanece direta e na ordem existente.
 - **Dispatch da limpeza compartilhada de Power Treads:** `J.SetQueuePtToINT` envia a limpeza `stop=false` pelo dispatcher antes de manter a sequência existente de Soul Ring e troca de atributo; os chamadores dos scripts de herói não precisam mudar.
 - **Dispatch da recuperação de fila travada:** `ActionGates.HasQueuedAction` envia a limpeza `stop=true` pelo dispatcher após mais de 1 s sem movimento, desde que o bot não esteja conjurando, usando uma habilidade ou canalizando. Se a limpeza não for executada, a fila continua bloqueando a ação.
-- **Dispatch em Team Roam:** Ataques e evasão de zona de habilidade no `Think()` de `mode_team_roam_generic.lua` usam a ponte. A coleta de itens, `Action_PickUpItem`, helpers externos de unidades especiais, casts e seleção de alvo permanecem inalterados; isso não é arbitragem global.
+- **Dispatch em Team Roam:** Ataques, evasão de zona de habilidade e a limpeza da recuperação ociosa no `Think()` de `mode_team_roam_generic.lua` usam a ponte. A recuperação é apenas registrada durante `GetDesire`; se o desejo normal for menor que `LOW`, o modo recebe `LOW` para poder executar a recuperação quando selecionado. Assim, desejos maiores de Retreat/Defend prevalecem. O movimento final de recuperação permanece enfileirado no `Think` ativo. Coleta de itens, `Action_PickUpItem`, helpers externos de unidades especiais, casts e seleção de alvo permanecem inalterados; isso não é arbitragem global.
 - **Dispatch em Roam solo:** Movimentos, ataques, `Action_AttackMove`, uso do Twin Gate, retaliação após dano de torre e as limpezas explícitas de fila de Tinker/Spirit Breaker usam a ponte. Os valores de `stop` são preservados. A avaliação de desejo apenas registra temporariamente o alvo da retaliação; o `Think()` ativo o consome depois dos gates. O primeiro dispatch válido no `Think()` impede que rotinas posteriores sobrescrevam a ação no mesmo tick. Outros casts e ações enfileiradas permanecem fora desta migração. Não há arbitragem global entre modos.
 - **Intents de habilidade:** O árbitro suporta `use_ability_on_location` e `use_ability_on_entity`; TP de resposta à ameaça de base em Defend e uso do Twin Gate em Roam usam essas intents. A integração continua por modo ativo, sem alterar gates nem mover outros casts para o árbitro.
 - **Dispatch em Outpost:** Aproximação, captura e ataque de `mode_outpost_generic.lua` usam a ponte compartilhada; o gate, a seleção do posto e a escolha entre habilidade de captura e ataque permanecem inalterados.
@@ -48,15 +48,13 @@ Os pontos abaixo são verificáveis no código; não significam, por si só, que
 cada cenário foi reproduzido em partida. A ordem prioriza riscos de comandos
 concorrentes ou de interrupção de ações válidas.
 
-1. **Comando emitido durante cálculo de desejo — prioridade alta.**
-   `mode_team_roam_generic.lua` chama `J.CheckBotIdleState()` dentro de
-   `GetDesireHelper()`. Quando detecta o caso, `jmz_func.lua` limpa a fila com
-   `Action_ClearActions(true)` e enfileira `ActionQueue_AttackMove`. O runtime
-   ainda está avaliando desejos nesse ponto e pode não selecionar Team Roam;
-   portanto, essa recuperação pode cancelar ou sobrepor a ação do modo que
-   realmente será executado. Próximo passo estrutural: separar detecção da
-   execução e definir como a recuperação recebe prioridade sem interromper
-   Retreat/Defend.
+1. **Ação durante `GetDesire` — corrigida nesta etapa.** `J.CheckBotIdleState()`
+   agora só detecta e registra uma recuperação pendente. Team Roam recebe desejo
+   `LOW` apenas quando seu desejo normal é menor que esse valor; a limpeza e o
+   reposicionamento só ocorrem no `Think()` ativo, depois do gate e se
+   `MustReactNow` não indicar urgência. Isso evita que o watchdog emita comandos
+   enquanto o runtime ainda está avaliando modos. Ainda não é arbitragem global,
+   e o fallback e a recuperação precisam de validação em partida.
 2. **Sem arbitragem global entre modos.** A ponte cria, resolve e executa
    imediatamente um tick para o modo que já está ativo; ela não compara os
    desejos de Laning, Defend, Push, Farm, Roam e outros antes da escolha do

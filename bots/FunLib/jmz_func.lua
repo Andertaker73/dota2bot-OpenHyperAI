@@ -6453,74 +6453,132 @@ local botIdelStateTimeThreshold = 3 -- relatively big number in case it's things
 local deltaIdleDistance = 100
 local botIdleStateTracker = { }
 
+local function resetBotIdleState(bot, botState, now)
+	botState.pendingRecovery = false
+	botState.botLocation = bot:GetLocation()
+	botState.lastCheckTime = now
+	botState.idleCount = 0
+end
+
 function J.CheckBotIdleState()
-	if DotaTime() <= 0 then return false end
+	if DotaTime() <= 0 then return false, false end
 
 	local bot = GetBot()
-	if not bot:IsAlive() then return false end
+	if bot == nil or not bot:IsAlive() then return false, false end
 
-	local botName = bot:GetUnitName();
-	local botId = bot:GetPlayerID();
-	local botMode = bot:GetActiveMode();
-
-	-- print('Checking bot '..botName..' idle state.')
+	local now = DotaTime()
+	local botId = bot:GetPlayerID()
+	local botMode = bot:GetActiveMode()
 	local botState = botIdleStateTracker[botId]
-	if botState then
-		if DotaTime() - botState.lastCheckTime >= botIdelStateTimeThreshold then
-			local diffDistance = J.GetLocationToLocationDistance( botState.botLocation, bot:GetLocation())
-			if not J.IsTryingtoUseAbility(bot)
-			-- and not bot:WasRecentlyDamagedByAnyHero(3)
+	if botState == nil then
+		botIdleStateTracker[botId] = {
+			botLocation = bot:GetLocation(),
+			lastCheckTime = now,
+			idleCount = 0,
+			pendingRecovery = false,
+		}
+		return false, false
+	end
+
+	if botState.pendingRecovery then
+		local moved = J.GetLocationToLocationDistance(botState.botLocation, bot:GetLocation())
+		local actionIsActive = bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_IDLE
+			and botMode ~= BOT_MODE_ITEM
+			and botMode ~= BOT_MODE_FARM
+		if moved > deltaIdleDistance
+			or actionIsActive
+			or J.IsTryingtoUseAbility(bot)
+			or J.IsAttacking(bot)
+		then
+			resetBotIdleState(bot, botState, now)
+			return false, false
+		end
+
+		return true, true
+	end
+
+	if now - botState.lastCheckTime >= botIdelStateTimeThreshold then
+		local diffDistance = J.GetLocationToLocationDistance(botState.botLocation, bot:GetLocation())
+		if not J.IsTryingtoUseAbility(bot)
 			and not J.IsAttacking(bot)
-			and diffDistance <= deltaIdleDistance -- normally a bot gets stuck if it stopped moving.
-			then
-				botState.idleCount = botState.idleCount + 1
-				if bot:GetCurrentActionType() == BOT_ACTION_TYPE_IDLE
+			and diffDistance <= deltaIdleDistance
+		then
+			botState.idleCount = botState.idleCount + 1
+			if bot:GetCurrentActionType() == BOT_ACTION_TYPE_IDLE
 				or botMode == BOT_MODE_ITEM
-				or botMode == BOT_MODE_FARM then
-					local nActions = bot:NumQueuedActions()
-					if nActions > 0 then
-						for i=1, nActions do
-							local aType = bot:GetQueuedActionType(i)
-							print('Bot '..botName.." has enqueued actions i="..i..", type="..tostring(aType))
-						end
-					end
-					bot:Action_ClearActions(true);
-
-					-- Should send it to most desire farming lane, if in laning or send it to desire push lane.
-					local pushLane, pushDesire = J.GetMostPushLaneDesire()
-					local defendLane, defendDesire = J.GetMostDefendLaneDesire()
-					local targetLane = bot:GetAssignedLane()
-
-					if defendLane ~= nil and defendDesire ~= nil and defendDesire > 0.4 then
-						targetLane = defendLane
-					elseif pushLane ~= nil and pushDesire ~= nil and pushDesire > 0.4 then
-						targetLane = pushLane
-					end
-
-					local frontLoc = GetLaneFrontLocation(GetTeam(), targetLane, 0)
-					bot:ActionQueue_AttackMove(frontLoc)
-					print('[ERROR] Relocating the idle bot: '..botName..'. Sending it to target lane: '..tostring(targetLane))
-				else
-					print('Bot '..botName..' is in idle state for unknown reasons. N/A.')
-				end
-				return true
-			else
-				botState.idleCount = 0
-				-- print('Bot '..botName..' is not in idle state.')
+				or botMode == BOT_MODE_FARM
+			then
+				botState.pendingRecovery = true
+				botState.botLocation = bot:GetLocation()
+				botState.lastCheckTime = now
+				return true, true
 			end
 
-			botState.botLocation = bot:GetLocation()
-			botState.lastCheckTime = DotaTime()
+			print('Bot '..bot:GetUnitName()..' is in idle state for unknown reasons. N/A.')
+			return true, false
 		end
-	else
-		local botIdleState = {
-			botLocation = bot:GetLocation(),
-			lastCheckTime = DotaTime(),
-			idleCount = 0
-		}
-		botIdleStateTracker[botId] = botIdleState
+
+		botState.idleCount = 0
+		botState.botLocation = bot:GetLocation()
+		botState.lastCheckTime = now
 	end
-	return false
+
+	return false, false
+end
+
+function J.IsBotIdleRecoveryPending()
+	local bot = GetBot()
+	if bot == nil then return false end
+
+	local botState = botIdleStateTracker[bot:GetPlayerID()]
+	return botState ~= nil and botState.pendingRecovery == true
+end
+
+function J.ExecuteBotIdleRecovery()
+	local bot = GetBot()
+	if bot == nil or not bot:IsAlive() or bot:GetActiveMode() ~= BOT_MODE_TEAM_ROAM then
+		return false
+	end
+
+	local botState = botIdleStateTracker[bot:GetPlayerID()]
+	if botState == nil or not botState.pendingRecovery then return false end
+	if J.MustReactNow(bot) or J.IsTryingtoUseAbility(bot) or J.IsAttacking(bot)
+		or bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_IDLE
+	then
+		resetBotIdleState(bot, botState, DotaTime())
+		return false
+	end
+
+	local pushLane, pushDesire = J.GetMostPushLaneDesire()
+	local defendLane, defendDesire = J.GetMostDefendLaneDesire()
+	local targetLane = bot:GetAssignedLane()
+
+	if defendLane ~= nil and defendDesire ~= nil and defendDesire > 0.4 then
+		targetLane = defendLane
+	elseif pushLane ~= nil and pushDesire ~= nil and pushDesire > 0.4 then
+		targetLane = pushLane
+	end
+
+	local frontLoc = GetLaneFrontLocation(GetTeam(), targetLane, 0)
+	if frontLoc == nil then return false end
+
+	local nActions = bot:NumQueuedActions()
+	for i = 1, nActions do
+		local actionType = bot:GetQueuedActionType(i)
+		print('Bot '..bot:GetUnitName().." has enqueued actions i="..i..", type="..tostring(actionType))
+	end
+
+	if not dispatchActionIntent(bot, "team-roam.idle-recovery-clear-queue", 90, {
+		kind = "clear_actions",
+		stop = true,
+	}) then
+		return false
+	end
+
+	bot:ActionQueue_AttackMove(frontLoc)
+	resetBotIdleState(bot, botState, DotaTime())
+	print('[ERROR] Relocating the idle bot: '..bot:GetUnitName()..'. Sending it to target lane: '..tostring(targetLane))
+	return true
 end
 
 function J.AreTreesBetween(bot, loc, r)
