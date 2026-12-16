@@ -3,6 +3,8 @@ local botName = bot:GetUnitName();
 if bot == nil or bot:IsInvulnerable() or not bot:IsHero() or not bot:IsAlive() or not string.find(botName, "hero") or bot:IsIllusion() then return end
 
 local J = require(GetScriptDirectory()..'/FunLib/jmz_func')
+local ActionArbiterBridge = require(GetScriptDirectory()..'/FunLib/action_arbiter_bridge')
+local dispatchActionIntent = ActionArbiterBridge.dispatchActionIntent
 local Customize = require(GetScriptDirectory()..'/Customize/general')
 Customize.ThinkLess = Customize.Enable and Customize.ThinkLess or 1
 
@@ -101,13 +103,19 @@ function Think()
 	end
 	if bot:DistanceFromSecretShop() == 0
 	then
-		bot:Action_MoveToLocation(preferedShop + RandomVector(200))
+		dispatchActionIntent(bot, "secret-shop.reposition", 50, {
+			kind = "move_to_location",
+			location = preferedShop + RandomVector(200),
+		})
 		return;
 	end
 
 	if bot:DistanceFromSecretShop() > 0
 	then
-		bot:Action_MoveToLocation(preferedShop + RandomVector(20));
+		dispatchActionIntent(bot, "secret-shop.approach", 50, {
+			kind = "move_to_location",
+			location = preferedShop + RandomVector(20),
+		})
 		return;
 	end
 	
