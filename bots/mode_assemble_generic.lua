@@ -2,6 +2,8 @@ local bot = GetBot()
 if bot == nil or bot:IsInvulnerable() or not bot:IsHero() or not string.find(bot:GetUnitName(), "hero") or bot:IsIllusion() then return end
 
 local J = require( GetScriptDirectory()..'/FunLib/jmz_func' )
+local ActionArbiterBridge = require(GetScriptDirectory()..'/FunLib/action_arbiter_bridge')
+local dispatchActionIntent = ActionArbiterBridge.dispatchActionIntent
 
 local PING_RECENCY = 8        -- respond to pings within this many seconds
 local ASSEMBLE_DURATION = 5    -- stay in assemble mode for this long after ping
@@ -61,5 +63,8 @@ function Think()
 		return
 	end
 
-	bot:Action_MoveToLocation(assembleLoc)
+	dispatchActionIntent(bot, "assemble.ping-location", 50, {
+		kind = "move_to_location",
+		location = assembleLoc,
+	})
 end

@@ -11314,7 +11314,7 @@
     "name": "GetDesire",
     "params": "",
     "returns": "",
-    "line": 15,
+    "line": 17,
     "exported": false,
     "callers": [
       "bots/--mode_item_generic.lua",
@@ -11351,7 +11351,7 @@
     "name": "OnEnd",
     "params": "",
     "returns": "",
-    "line": 49,
+    "line": 51,
     "exported": false,
     "callers": [
       "bots/FunLib/aba_defend.lua",
@@ -11373,7 +11373,7 @@
     "name": "Think",
     "params": "",
     "returns": "",
-    "line": 54,
+    "line": 56,
     "exported": false,
     "callers": [
       "bots/BotLib/hero_muerta.lua",

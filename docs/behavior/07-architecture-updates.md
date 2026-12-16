@@ -17,6 +17,7 @@ Este documento registra as refatorações e correções estruturais implementada
 - **Dispatch em Outpost:** Aproximação, captura e ataque de `mode_outpost_generic.lua` usam a ponte compartilhada; o gate, a seleção do posto e a escolha entre habilidade de captura e ataque permanecem inalterados.
 - **Dispatch em Ward:** Aproximação, plantio de Observer/Sentry e alternância de `item_ward_dispenser` usam intents existentes do árbitro. Seleção de spots, segurança de localização, gates e timestamps de plantio permanecem no modo.
 - **Dispatch em Rune:** Movimento por localização, ataques, Bottle sem alvo, coleta de runa e Blink usam intents do árbitro. O movimento `Action_MoveDirectly` e a limpeza de fila continuam diretos por não terem intents equivalentes.
+- **Dispatch em Assemble:** O deslocamento até o local de ping normal usa a ponte do árbitro; seleção/expiração do destino e gates permanecem inalterados.
 - **Auditoria de Retreat:** `mode_retreat_generic.lua` só expõe cálculo de desejo; não implementa `Think()` nem chamadas `Action_*`. Não há ação explícita para migrar sem criar um executor paralelo ao comportamento do runtime.
 
 ## 2. Comportamentos e Regras de Negócio Adicionadas
@@ -46,8 +47,8 @@ cada cenário foi reproduzido em jogo:
   do runtime. Ações laterais executadas durante cálculo de desejo também ficam
   fora desse ciclo.
 - **Há modos com ações diretas ainda não integradas:** Rune ainda mantém
-  `Action_MoveDirectly` e `Action_ClearActions(false)`; Secret Shop, Side Shop e
-  Assemble também permanecem sem migração. Outpost, Ward e as ações compatíveis
+  `Action_MoveDirectly` e `Action_ClearActions(false)`; Secret Shop e Side Shop
+  também permanecem sem migração. Outpost, Ward, Assemble e as ações compatíveis
   de Rune já usam a ponte.
 - **O conjunto de intents continua incompleto.** Já há movimento/ataque,
   habilidade sem alvo, habilidade em localização/entidade e coleta de runa;

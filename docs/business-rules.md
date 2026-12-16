@@ -219,6 +219,7 @@ unidade/posição ou desejo, conforme indicado.
 | `bots/mode_roam_generic.lua` | `ActualGankDesire()` / `CheckLaneToGank(position)` | posição do bot | Desejo; `CheckLaneToGank` guarda lane escolhida em estado do módulo. |
 | `bots/mode_rune_generic.lua` | `GetDesire()` / `Think()` | nenhum | Desejo para runas/Wisdom; despacha pelo árbitro movimento, ataques, Bottle sem alvo, coleta de runa e Blink. `Action_MoveDirectly` e limpeza de fila continuam diretos. |
 | `bots/mode_ward_generic.lua` | `GetDesire()` / `GetDesireHelper()` / `Think()` | nenhum | Seleciona Observer/Sentry e spot seguro; despacha aproximação, plantio e alternância de dispenser pelo árbitro. Mantém gates e timestamps. |
+| `bots/mode_assemble_generic.lua` | `GetDesire()` / `Think()` / `OnEnd()` | nenhum | Responde a ping normal recente; `Think` envia movimento ao local de encontro pela ponte. Critérios de desejo, expiração e gates permanecem no modo. |
 | `bots/mode_team_roam_generic.lua` | `GetDesire()` / `GetDesireHelper()` / `Think()` | nenhum | Desejo Team Roam; ataques e evasão do `Think` usam a ponte do árbitro. Gestão de itens e casts continuam diretos. |
 | `bots/mode_team_roam_generic.lua` | `X.SupportFindTarget()`, `X.CarryFindTarget()` | nenhum | Selecionam alvo para suporte/carry; atualizam estado/alvo. |
 | `bots/mode_retreat_generic.lua` | `GetDesire()` / `GetDesireHelper()` | nenhum | Desejo Retreat; não contém `Think()` nem chamadas `Action_*`, então o movimento de recuo permanece sob o comportamento do runtime. `GetDesire` também pode forçar recuo por inventário cheio/ouro. |
@@ -281,7 +282,8 @@ unidade/posição ou desejo, conforme indicado.
 Não existe no repositório um árbitro global nem um hook global que receba
 intenções de todos os modos. Há um dispatcher por modo ativo em
 `bots/FunLib/action_arbiter.lua`, usado por Laning, Attack, Defend, Push, Farm,
-Team Roam, Roam solo, Outpost, Ward e pelas ações compatíveis de Rune.
+Team Roam, Roam solo, Outpost, Ward, Assemble e pelas ações compatíveis de
+Rune.
 Os arquivos `mode_*.lua` expõem `GetDesire` e `Think` ao runtime; em
 particular, só o modo selecionado executa seu `Think`. Além disso, as rotinas
 de ação atuais estão misturadas com os `Think`, enquanto os `GetDesire`
@@ -481,8 +483,8 @@ validação de `jmz.CanCastAbility`. Os candidatos expiram após `0.25s`, e alvo
 são validados na seleção e novamente no despacho.
 
 Esta integração existe **somente no Think do modo ativo**, para Laning, Attack,
-Defend, Push, Farm, Team Roam, Roam solo, Outpost, Ward e ações compatíveis de
-Rune. Não coleta intenções de modos inativos, não altera a seleção `GetDesire`
+Defend, Push, Farm, Team Roam, Roam solo, Outpost, Ward, Assemble e ações
+compatíveis de Rune. Não coleta intenções de modos inativos, não altera a seleção `GetDesire`
 do runtime, não limpa filas nem substitui `CanNotUseAction`/`MustReactNow`.
 Outros modos e ações sem intent correspondente ainda podem emitir comandos
 diretamente. Portanto, isto não é a arbitragem global nem resolve por si só
@@ -499,6 +501,7 @@ conflitos entre modos.
 | `bots/mode_laning_generic.lua` | Fluxo padrão adaptado ao dispatcher-piloto; prioridades preservam kill secure, deny, last hit, harass, neutro e posicionamento. |
 | `bots/FunLib/override_generic/mode_laning_generic.lua` | Corrigido para retornar o contrato de lane/desejo; ações usam o `Think` padrão e o mesmo dispatcher. |
 | `bots/mode_attack_generic.lua` e `bots/FunLib/override_generic/mode_attack_generic.lua` | Despachar ataques e movimentos pelo árbitro, preservando seleção de alvos, gates e regras especiais; sem mudar cálculo de desejo. |
+| `bots/mode_assemble_generic.lua` | Despachar o movimento até o local de encontro pelo árbitro, preservando o cálculo/expiração do desejo e os gates. |
 | `bots/mode_retreat_generic.lua` | Só calcula desejo; não implementa `Think()` nem chamadas `Action_*`. Não criar executor paralelo sem validar o contrato do runtime. |
 | `bots/mode_push_tower_{top,mid,bot}_generic.lua` e `bots/mode_defend_tower_{top,mid,bot}_generic.lua` | Tornar wrappers adaptadores finos; garantir que desejos/intenção sejam coletados no ciclo correto. |
 | `bots/FunLib/action_gates.lua` / `bots/FunLib/jmz_func.lua` | Separar “ocupado” de “fila pendente”; fornecer ao árbitro a política única de preempção. Manter aliases `J.*` enquanto houver consumidores antigos. |
@@ -513,8 +516,8 @@ conflitos entre modos.
 3. O dispatcher por modo ativo foi introduzido em Laning e migrado
    progressivamente para outros modos. Validar o comportamento no jogo sem
    alegar arbitragem global.
-4. Laning, Attack, Defend, Push, Farm, Team Roam, Roam solo, Outpost e Ward
-   estão integrados parcialmente; Rune usa as intents já disponíveis para
+4. Laning, Attack, Defend, Push, Farm, Team Roam, Roam solo, Outpost, Ward e
+   Assemble estão integrados parcialmente; Rune usa as intents já disponíveis para
    movimento/ataque/Blink e as novas intents de habilidade sem alvo e coleta
    de runa. Retreat não tem ações explícitas no Lua auditado. `Action_MoveDirectly`,
    limpeza de fila e outros tipos ainda pendentes não passam pelo árbitro.
