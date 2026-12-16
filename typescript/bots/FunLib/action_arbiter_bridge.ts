@@ -1,14 +1,16 @@
 declare function GetScriptDirectory(): string;
 
-import { Ability, Item, Unit, Vector } from "bots/ts_libs/dota";
+import { Ability, Item, Rune, Unit, Vector } from "bots/ts_libs/dota";
 
 type ActionIntent =
     | { kind: "attack_unit"; target: Unit; once: boolean }
     | { kind: "attack_move"; location: Vector }
     | { kind: "move_to_unit"; target: Unit }
     | { kind: "move_to_location"; location: Vector }
+    | { kind: "use_ability"; ability: Ability | Item }
     | { kind: "use_ability_on_location"; ability: Ability | Item; location: Vector }
-    | { kind: "use_ability_on_entity"; ability: Ability; target: Unit };
+    | { kind: "use_ability_on_entity"; ability: Ability | Item; target: Unit }
+    | { kind: "pick_up_rune"; rune: Rune };
 
 interface ActionCandidate {
     source: string;

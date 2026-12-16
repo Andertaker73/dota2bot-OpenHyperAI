@@ -1,6 +1,8 @@
 local X = {}
 local J = require(GetScriptDirectory()..'/FunLib/jmz_func')
 local Customize = require(GetScriptDirectory()..'/Customize/general')
+local ActionArbiterBridge = require(GetScriptDirectory()..'/FunLib/action_arbiter_bridge')
+local dispatchActionIntent = ActionArbiterBridge.dispatchActionIntent
 Customize.ThinkLess = Customize.Enable and Customize.ThinkLess or 1
 
 local bot = GetBot()
@@ -248,7 +250,10 @@ end
 local fNextMovementTime = -math.huge
 function Think()
 	if bot:IsInvulnerable() and bot:DistanceFromFountain() < 500 then
-		bot:Action_MoveToLocation(bot:GetLocation() + RandomVector(500))
+		dispatchActionIntent(bot, "rune.leave-fountain", 60, {
+			kind = "move_to_location",
+			location = bot:GetLocation() + RandomVector(500),
+		})
 		return
 	end
 
@@ -313,18 +318,27 @@ function Think()
 		local preGameAllies = bot:GetNearbyHeroes(1200, false, BOT_MODE_NONE)
 		if #preGameEnemies > #preGameAllies and #preGameEnemies >= 2 then
 			local safeLoc = GetLaneFrontLocation(GetTeam(), botAssignedLane or bot:GetAssignedLane(), -1500)
-			bot:Action_MoveToLocation(safeLoc)
+			dispatchActionIntent(bot, "rune.pregame-safe-position", 60, {
+				kind = "move_to_location",
+				location = safeLoc,
+			})
 			return
 		end
 
 		if DotaTime() < -10 then
 			local vLocation = X.GetGoOutLocation()
 			if GetUnitToLocationDistance(bot, vLocation) > 300 then
-				bot:Action_MoveToLocation(vLocation)
+				dispatchActionIntent(bot, "rune.pregame-position", 50, {
+					kind = "move_to_location",
+					location = vLocation,
+				})
 				return
 			else
 				if DotaTime() >= fNextMovementTime then
-					bot:Action_MoveToLocation(vLocation + RandomVector(150))
+					dispatchActionIntent(bot, "rune.pregame-adjust-position", 50, {
+						kind = "move_to_location",
+						location = vLocation + RandomVector(150),
+					})
 					fNextMovementTime = DotaTime() + RandomFloat(1, 3)
 					return
 				end
@@ -334,18 +348,30 @@ function Think()
 
 		if GetTeam() == TEAM_RADIANT then
 			if botAssignedLane == LANE_BOT then
-				bot:Action_MoveToLocation(GetRuneSpawnLocation(RUNE_BOUNTY_2) + RandomVector(50))
+				dispatchActionIntent(bot, "rune.pregame-bounty-position", 50, {
+					kind = "move_to_location",
+					location = GetRuneSpawnLocation(RUNE_BOUNTY_2) + RandomVector(50),
+				})
 				return
 			else
-				bot:Action_MoveToLocation(GetRuneSpawnLocation(RUNE_POWERUP_1) + RandomVector(50))
+				dispatchActionIntent(bot, "rune.pregame-power-position", 50, {
+					kind = "move_to_location",
+					location = GetRuneSpawnLocation(RUNE_POWERUP_1) + RandomVector(50),
+				})
 				return
 			end
 		else
 			if botAssignedLane == LANE_TOP then
-				bot:Action_MoveToLocation(GetRuneSpawnLocation(RUNE_BOUNTY_1) + RandomVector(50))
+				dispatchActionIntent(bot, "rune.pregame-bounty-position", 50, {
+					kind = "move_to_location",
+					location = GetRuneSpawnLocation(RUNE_BOUNTY_1) + RandomVector(50),
+				})
 				return
 			else
-				bot:Action_MoveToLocation(GetRuneSpawnLocation(RUNE_POWERUP_2) + RandomVector(50))
+				dispatchActionIntent(bot, "rune.pregame-power-position", 50, {
+					kind = "move_to_location",
+					location = GetRuneSpawnLocation(RUNE_POWERUP_2) + RandomVector(50),
+				})
 				return
 			end
 		end
@@ -364,7 +390,10 @@ function Think()
 			if Bottle and J.CanCastAbility(Bottle) and rune.distance < 1200 then
 				local nCharges = Bottle:GetCurrentCharges()
 				if nCharges > 0 and (botHP ~= 1 or botMP ~= 1) then
-					bot:Action_UseAbility(Bottle)
+					dispatchActionIntent(bot, "rune.bottle.use", 70, {
+						kind = "use_ability",
+						ability = Bottle,
+					})
 					return
 				end
 			end
@@ -375,7 +404,11 @@ function Think()
 					and (1.5 * bot:GetEstimatedDamageToTarget(false, bot, 5.0, DAMAGE_TYPE_ALL) > enemyHero:GetEstimatedDamageToTarget(true, bot, 5.0, DAMAGE_TYPE_ALL))
 					and botHP > 0.3
 					then
-						bot:Action_AttackUnit(enemyHero, true)
+						dispatchActionIntent(bot, "rune.contest-enemy", 70, {
+							kind = "attack_unit",
+							target = enemyHero,
+							once = true,
+						})
 						return
 					end
 				end
@@ -384,15 +417,25 @@ function Think()
 				and J.CanBeAttacked(nEnemyCreeps[1])
 				and J.CanKillTarget(nEnemyCreeps[1], bot:GetAttackDamage(), DAMAGE_TYPE_PHYSICAL)
 				then
-					bot:Action_AttackUnit(nEnemyCreeps[1], true)
+					dispatchActionIntent(bot, "rune.clear-blocking-creep", 60, {
+						kind = "attack_unit",
+						target = nEnemyCreeps[1],
+						once = true,
+					})
 					return
 				end
 
 				bot.rune.location = vRuneLocation
-				bot:Action_MoveToLocation(vRuneLocation)
+				dispatchActionIntent(bot, "rune.approach-available", 50, {
+					kind = "move_to_location",
+					location = vRuneLocation,
+				})
 				return
 			else
-				bot:Action_PickUpRune(rune.location)
+				dispatchActionIntent(bot, "rune.pickup", 80, {
+					kind = "pick_up_rune",
+					rune = rune.location,
+				})
 				return
 			end
 		else
@@ -401,7 +444,11 @@ function Think()
 				and (1.6 * bot:GetEstimatedDamageToTarget(false, bot, 5.0, DAMAGE_TYPE_ALL) > enemyHero:GetEstimatedDamageToTarget(true, bot, 5.0, DAMAGE_TYPE_ALL))
 				and botHP > 0.3
 				then
-					bot:Action_AttackUnit(enemyHero, true)
+					dispatchActionIntent(bot, "rune.contest-enemy", 70, {
+						kind = "attack_unit",
+						target = enemyHero,
+						once = true,
+					})
 					return
 				end
 			end
@@ -410,12 +457,19 @@ function Think()
 			and J.CanBeAttacked(nEnemyCreeps[1])
 			and J.CanKillTarget(nEnemyCreeps[1], bot:GetAttackDamage(), DAMAGE_TYPE_PHYSICAL)
 			then
-				bot:Action_AttackUnit(nEnemyCreeps[1], true)
+				dispatchActionIntent(bot, "rune.clear-blocking-creep", 60, {
+					kind = "attack_unit",
+					target = nEnemyCreeps[1],
+					once = true,
+				})
 				return
 			end
 
 			bot.rune.location = vRuneLocation
-			bot:Action_MoveToLocation(vRuneLocation)
+			dispatchActionIntent(bot, "rune.approach-unavailable", 50, {
+				kind = "move_to_location",
+				location = vRuneLocation,
+			})
 			return
 		end
 	end
@@ -693,11 +747,17 @@ function X.CouldBlink(vLocation)
 			if bDist <= 500 then
 				return false
 			elseif bDist < 1200 then
-				bot:Action_UseAbilityOnLocation(blink, vLocation)
-				return true
+				return dispatchActionIntent(bot, "rune.blink-to-target", 70, {
+					kind = "use_ability_on_location",
+					ability = blink,
+					location = vLocation,
+				})
 			elseif IsLocationPassable(maxBlinkLoc) then
-				bot:Action_UseAbilityOnLocation(blink, maxBlinkLoc)
-				return true
+				return dispatchActionIntent(bot, "rune.blink-toward-target", 70, {
+					kind = "use_ability_on_location",
+					ability = blink,
+					location = maxBlinkLoc,
+				})
 			end
 		end
 	end

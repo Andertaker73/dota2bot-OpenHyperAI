@@ -215,8 +215,10 @@ unidade/posição ou desejo, conforme indicado.
 | `bots/mode_laning_generic.lua` | `GetBestHarassTarget(enemies, range)` | lista de inimigos, alcance | `Unit \| nil`; melhor alvo de harass pelo score local. |
 | `bots/mode_farm_generic.lua` | `GetDesire()` / `GetDesireHelper()` | nenhum | Desejo Farm; helper aplica exclusões, cap e seleção de local/camp. |
 | `bots/mode_farm_generic.lua` | `Think()` / `OnStart()` / `OnEnd()` | nenhum | `Think` envia ataques e movimentos pela ponte do árbitro; clear de fila e casts de itens/habilidades continuam diretos. Hooks inicializam/resetam estado do modo. |
-| `bots/mode_roam_generic.lua` | `GetDesire()` / `GetDesireHelper()` / `Think()` | nenhum | Desejo Roam; helper calcula casos especiais; `Think` despacha pelo árbitro o primeiro ataque/movimento válido de roam ou gank no tick. Twin Gate também usa intent de habilidade em entidade; outros casts, comandos de fila e ataques laterais durante o cálculo de desejo continuam diretos. |
+| `bots/mode_roam_generic.lua` | `GetDesire()` / `GetDesireHelper()` / `Think()` | nenhum | Desejo Roam; `Think` despacha ações compatíveis pelo árbitro. A retaliação após dano de torre só registra alvo durante a avaliação do desejo e é consumida pelo `Think` ativo; outros casts e comandos de fila continuam diretos. |
 | `bots/mode_roam_generic.lua` | `ActualGankDesire()` / `CheckLaneToGank(position)` | posição do bot | Desejo; `CheckLaneToGank` guarda lane escolhida em estado do módulo. |
+| `bots/mode_rune_generic.lua` | `GetDesire()` / `Think()` | nenhum | Desejo para runas/Wisdom; despacha pelo árbitro movimento, ataques, Bottle sem alvo, coleta de runa e Blink. `Action_MoveDirectly` e limpeza de fila continuam diretos. |
+| `bots/mode_ward_generic.lua` | `GetDesire()` / `GetDesireHelper()` / `Think()` | nenhum | Seleciona Observer/Sentry e spot seguro; despacha aproximação, plantio e alternância de dispenser pelo árbitro. Mantém gates e timestamps. |
 | `bots/mode_team_roam_generic.lua` | `GetDesire()` / `GetDesireHelper()` / `Think()` | nenhum | Desejo Team Roam; ataques e evasão do `Think` usam a ponte do árbitro. Gestão de itens e casts continuam diretos. |
 | `bots/mode_team_roam_generic.lua` | `X.SupportFindTarget()`, `X.CarryFindTarget()` | nenhum | Selecionam alvo para suporte/carry; atualizam estado/alvo. |
 | `bots/mode_retreat_generic.lua` | `GetDesire()` / `GetDesireHelper()` | nenhum | Desejo Retreat; não contém `Think()` nem chamadas `Action_*`, então o movimento de recuo permanece sob o comportamento do runtime. `GetDesire` também pode forçar recuo por inventário cheio/ouro. |
@@ -277,8 +279,9 @@ unidade/posição ou desejo, conforme indicado.
 ### 5.1 Limite do desenho atual
 
 Não existe no repositório um árbitro global nem um hook global que receba
-intenções de todos os modos. Há um dispatcher-piloto em
-`bots/FunLib/action_arbiter.lua`, usado apenas pelo fluxo padrão de Laning.
+intenções de todos os modos. Há um dispatcher por modo ativo em
+`bots/FunLib/action_arbiter.lua`, usado por Laning, Attack, Defend, Push, Farm,
+Team Roam, Roam solo, Outpost, Ward e pelas ações compatíveis de Rune.
 Os arquivos `mode_*.lua` expõem `GetDesire` e `Think` ao runtime; em
 particular, só o modo selecionado executa seu `Think`. Além disso, as rotinas
 de ação atuais estão misturadas com os `Think`, enquanto os `GetDesire`
@@ -319,8 +322,9 @@ significados diferentes entre desejo de modo e urgência de ação.
 Este é o contrato pretendido para um árbitro global em
 `typescript/bots/FunLib/action_arbiter.ts` (compilado para
 `bots/FunLib/action_arbiter.lua`). É um **esqueleto de arquitetura**, não um
-drop-in. O módulo Lua existente é um dispatcher-piloto de Laning e ainda não
-implementa o coletor global descrito aqui.
+drop-in. O módulo Lua existente é um dispatcher por modo ativo e ainda não
+implementa o coletor global descrito aqui; seus modos integrados enviam intents
+e as executam imediatamente, sem comparar ações de modos inativos.
 
 ```ts
 import { Unit, Vector } from "bots/ts_libs/dota";
@@ -466,7 +470,8 @@ exemplificativa: a tabela final deve ser definida e testada antes da migração.
 
 `bots/FunLib/action_arbiter.lua` implementa contexto efêmero por tick,
 submissão de candidatos, expiração, desempate por prioridade semântica e
-desejo do modo, e despacho de ataque/movimento, incluindo `attack_move`.
+desejo do modo, e despacho de ataque/movimento, habilidades sem alvo, por
+localização ou entidade, e coleta de runa.
 Laning submete kill secure, deny, last hit, harass, neutros e reposicionamento.
 Attack, tanto no modo genérico quanto no override especial, submete escape de
 torre, ataque ao alvo, aproximação, reposicionamento, assistência e perseguição
@@ -476,18 +481,18 @@ validação de `jmz.CanCastAbility`. Os candidatos expiram após `0.25s`, e alvo
 são validados na seleção e novamente no despacho.
 
 Esta integração existe **somente no Think do modo ativo**, para Laning, Attack,
-Defend, Push, Farm e os fluxos de Team Roam e Roam solo. Não coleta intenções de
-modos inativos, não altera a seleção `GetDesire` do runtime, não limpa filas nem
-substitui `CanNotUseAction`/`MustReactNow`. Os overrides especiais mantêm seus
-cálculos de desejo e regras específicas. Outros modos e tipos de cast ainda
-podem emitir ações diretamente. Portanto, isto não é a arbitragem global nem
-resolve por si só conflitos entre modos.
+Defend, Push, Farm, Team Roam, Roam solo, Outpost, Ward e ações compatíveis de
+Rune. Não coleta intenções de modos inativos, não altera a seleção `GetDesire`
+do runtime, não limpa filas nem substitui `CanNotUseAction`/`MustReactNow`.
+Outros modos e ações sem intent correspondente ainda podem emitir comandos
+diretamente. Portanto, isto não é a arbitragem global nem resolve por si só
+conflitos entre modos.
 
 ## 6. Arquivos envolvidos e sequência de migração
 
 | Arquivo | Alteração proposta |
 |---|---|
-| `bots/FunLib/action_arbiter.lua` (piloto implementado) | Contexto por tick, seleção de candidato e dispatch de ataque, movimento, attack-move, ability-on-location e ability-on-entity; sem preempção ou limpeza de fila. |
+| `bots/FunLib/action_arbiter.lua` (dispatcher por modo ativo) | Contexto por tick, seleção de candidato e dispatch de ataque, movimento, attack-move, habilidade sem alvo/em localização/em entidade e coleta de runa; sem preempção ou limpeza de fila. |
 | `typescript/bots/FunLib/action_arbiter.ts` (futuro) | Possível implementação tipada do coletor global, somente após validar ponto de integração e contrato de preempção. |
 | `typescript/bots/FunLib/aba_push.ts` | Separar cálculo de intenção de `PushThink`; submeter movimento/ataque ao árbitro; remover ações diretas somente após adapter estar conectado. |
 | `typescript/bots/FunLib/aba_defend.ts` | Ataques, movimentos, attack-move e TP de defesa passam pelo árbitro. Preservar urgências de Ancient/respondedor sobre push/farm. |
@@ -505,14 +510,14 @@ resolve por si só conflitos entre modos.
    motivo de bloqueio dos gates.
 2. Extrair avaliadores puros e cobrir coleta/ordenação com testes, sem alterar
    ainda a emissão real de ações.
-3. O primeiro dispatcher por modo ativo está implementado para Laning. Validar
-   o comportamento no jogo e continuar migrando outros modos sem alegar
-   arbitragem global.
-4. Laning, Attack, Defend, Push, Farm e os fluxos de Team Roam e Roam solo
-   estão integrados parcialmente. Retreat não tem ações explícitas no Lua
-   auditado. O árbitro suporta habilidades em localização e em entidade para
-   os casos de TP defensivo e Twin Gate; outros tipos continuam pendentes de
-   implementação e migração individual.
+3. O dispatcher por modo ativo foi introduzido em Laning e migrado
+   progressivamente para outros modos. Validar o comportamento no jogo sem
+   alegar arbitragem global.
+4. Laning, Attack, Defend, Push, Farm, Team Roam, Roam solo, Outpost e Ward
+   estão integrados parcialmente; Rune usa as intents já disponíveis para
+   movimento/ataque/Blink e as novas intents de habilidade sem alvo e coleta
+   de runa. Retreat não tem ações explícitas no Lua auditado. `Action_MoveDirectly`,
+   limpeza de fila e outros tipos ainda pendentes não passam pelo árbitro.
 5. Executar `npm run build` para alterações TypeScript e `luac5.1 -p` nos Lua
    alterados/gerados; testar freeze de fila, defesa do Ancient, cast/canalização,
    TP, last hit/deny e preempção de retreat.

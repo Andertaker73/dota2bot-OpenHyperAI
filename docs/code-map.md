@@ -6,10 +6,10 @@
 
 | Função | Parâmetros | Retorno | Exportada | Chamada por | Linha |
 |---|---|---|---|---|---|
-| `ActionArbiter.NewTick` | now | — | não | bots/FunLib/action_arbiter_bridge.lua<br>bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/mode_attack_generic.lua<br>bots/mode_laning_generic.lua<br>typescript/bots/FunLib/action_arbiter_bridge.ts | 12 |
-| `ActionArbiter.Submit` | tick, candidate | — | não | bots/FunLib/action_arbiter_bridge.lua<br>bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/mode_attack_generic.lua<br>bots/mode_laning_generic.lua<br>typescript/bots/FunLib/action_arbiter_bridge.ts | 22 |
-| `ActionArbiter.Resolve` | tick, now | — | não | bots/FunLib/action_arbiter_bridge.lua<br>bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/mode_attack_generic.lua<br>bots/mode_laning_generic.lua<br>typescript/bots/FunLib/action_arbiter_bridge.ts | 69 |
-| `ActionArbiter.Execute` | bot, candidate | — | não | bots/FunLib/action_arbiter_bridge.lua<br>bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/mode_attack_generic.lua<br>bots/mode_laning_generic.lua<br>typescript/bots/FunLib/action_arbiter_bridge.ts | 103 |
+| `ActionArbiter.NewTick` | now | — | não | bots/FunLib/action_arbiter_bridge.lua<br>bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/mode_attack_generic.lua<br>bots/mode_laning_generic.lua<br>typescript/bots/FunLib/action_arbiter_bridge.ts | 14 |
+| `ActionArbiter.Submit` | tick, candidate | — | não | bots/FunLib/action_arbiter_bridge.lua<br>bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/mode_attack_generic.lua<br>bots/mode_laning_generic.lua<br>typescript/bots/FunLib/action_arbiter_bridge.ts | 24 |
+| `ActionArbiter.Resolve` | tick, now | — | não | bots/FunLib/action_arbiter_bridge.lua<br>bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/mode_attack_generic.lua<br>bots/mode_laning_generic.lua<br>typescript/bots/FunLib/action_arbiter_bridge.ts | 76 |
+| `ActionArbiter.Execute` | bot, candidate | — | não | bots/FunLib/action_arbiter_bridge.lua<br>bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/mode_attack_generic.lua<br>bots/mode_laning_generic.lua<br>typescript/bots/FunLib/action_arbiter_bridge.ts | 114 |
 
 ## `bots/FunLib/jmz_func.lua`
 
@@ -585,32 +585,32 @@
 
 | Função | Parâmetros | Retorno | Exportada | Chamada por | Linha |
 |---|---|---|---|---|---|
-| `IsHumanClaimingRune` | nRune | — | não | — | 25 |
-| `GetDesire` | — | — | não | bots/--mode_item_generic.lua<br>bots/BotLib/hero_muerta.lua<br>bots/FunLib/aba_special_units.lua<br>bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/FunLib/override_generic/mode_laning_generic.lua | 59 |
-| `OnStart` | — | — | não | bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/mode_attack_generic.lua<br>bots/mode_farm_generic.lua<br>bots/mode_outpost_generic.lua<br>bots/mode_roam_generic.lua | 234 |
-| `OnEnd` | — | — | não | bots/FunLib/aba_defend.lua<br>bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/mode_assemble_generic.lua<br>bots/mode_attack_generic.lua<br>bots/mode_farm_generic.lua | 241 |
-| `Think` | — | — | não | bots/BotLib/hero_muerta.lua<br>bots/Buff/Timers.lua<br>bots/FretBots/Timers.lua<br>bots/FunLib/aba_minion.lua<br>bots/FunLib/aba_special_units.lua | 249 |
-| `X.InitRune` | — | — | não | — | 427 |
-| `X.IsSuitableToPickRune` | — | — | não | — | 448 |
-| `X.IsNearRune` | hUnit, nRadius | — | não | — | 466 |
-| `X.GetBestRune` | — | — | não | — | 480 |
-| `X.IsTheClosestAlly` | hUnit, vLocation | — | não | — | 512 |
-| `X.IsThereAllyWithBottle` | vLocation, nRadius | — | não | — | 528 |
-| `X.IsTherePosition` | nPos, nRuneLoc, nRadius | — | não | — | 542 |
-| `X.IsPingedByHumanPlayer` | vLocation, nRadius | — | não | — | 561 |
-| `X.IsPowerRune` | nRuneLoc | — | não | — | 582 |
-| `X.IsMissing` | nRune | — | não | — | 597 |
-| `X.IsEnemyPickRune` | nRune | — | não | — | 604 |
-| `X.IsUnitAroundLocation` | vLoc, nRadius | — | não | bots/mode_farm_generic.lua | 622 |
-| `X.GetScaledDesire` | nBase, nCurrDist, nMaxDist | — | não | — | 637 |
-| `X.GetGoOutLocation` | — | — | não | — | 654 |
-| `X.CouldBlink` | vLocation | — | não | bots/mode_farm_generic.lua | 678 |
-| `X.IsTeamMustSaveRune` | nRune | — | não | — | 707 |
-| `X.UpdateWisdom` | — | — | não | — | 724 |
-| `X.GetCurrentWisdomTime` | — | — | não | — | 757 |
-| `X.GetWisdomAlly` | vLocation | — | não | — | 765 |
-| `X.GetWisdomDesire` | vLocation | — | não | — | 781 |
-| `X.GetShrineOfWisdomTeam` | — | — | não | — | 804 |
+| `IsHumanClaimingRune` | nRune | — | não | — | 27 |
+| `GetDesire` | — | — | não | bots/--mode_item_generic.lua<br>bots/BotLib/hero_muerta.lua<br>bots/FunLib/aba_special_units.lua<br>bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/FunLib/override_generic/mode_laning_generic.lua | 61 |
+| `OnStart` | — | — | não | bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/mode_attack_generic.lua<br>bots/mode_farm_generic.lua<br>bots/mode_outpost_generic.lua<br>bots/mode_roam_generic.lua | 236 |
+| `OnEnd` | — | — | não | bots/FunLib/aba_defend.lua<br>bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/mode_assemble_generic.lua<br>bots/mode_attack_generic.lua<br>bots/mode_farm_generic.lua | 243 |
+| `Think` | — | — | não | bots/BotLib/hero_muerta.lua<br>bots/Buff/Timers.lua<br>bots/FretBots/Timers.lua<br>bots/FunLib/aba_minion.lua<br>bots/FunLib/aba_special_units.lua | 251 |
+| `X.InitRune` | — | — | não | — | 481 |
+| `X.IsSuitableToPickRune` | — | — | não | — | 502 |
+| `X.IsNearRune` | hUnit, nRadius | — | não | — | 520 |
+| `X.GetBestRune` | — | — | não | — | 534 |
+| `X.IsTheClosestAlly` | hUnit, vLocation | — | não | — | 566 |
+| `X.IsThereAllyWithBottle` | vLocation, nRadius | — | não | — | 582 |
+| `X.IsTherePosition` | nPos, nRuneLoc, nRadius | — | não | — | 596 |
+| `X.IsPingedByHumanPlayer` | vLocation, nRadius | — | não | — | 615 |
+| `X.IsPowerRune` | nRuneLoc | — | não | — | 636 |
+| `X.IsMissing` | nRune | — | não | — | 651 |
+| `X.IsEnemyPickRune` | nRune | — | não | — | 658 |
+| `X.IsUnitAroundLocation` | vLoc, nRadius | — | não | bots/mode_farm_generic.lua | 676 |
+| `X.GetScaledDesire` | nBase, nCurrDist, nMaxDist | — | não | — | 691 |
+| `X.GetGoOutLocation` | — | — | não | — | 708 |
+| `X.CouldBlink` | vLocation | — | não | bots/mode_farm_generic.lua | 732 |
+| `X.IsTeamMustSaveRune` | nRune | — | não | — | 767 |
+| `X.UpdateWisdom` | — | — | não | — | 784 |
+| `X.GetCurrentWisdomTime` | — | — | não | — | 817 |
+| `X.GetWisdomAlly` | vLocation | — | não | — | 825 |
+| `X.GetWisdomDesire` | vLocation | — | não | — | 841 |
+| `X.GetShrineOfWisdomTeam` | — | — | não | — | 864 |
 
 ## `bots/mode_secret_shop_generic.lua`
 

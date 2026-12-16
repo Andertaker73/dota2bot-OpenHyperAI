@@ -16,6 +16,7 @@ Este documento registra as refatorações e correções estruturais implementada
 - **Intents de habilidade:** O árbitro suporta `use_ability_on_location` e `use_ability_on_entity`; TP de resposta à ameaça de base em Defend e uso do Twin Gate em Roam usam essas intents. A integração continua por modo ativo, sem alterar gates nem mover outros casts para o árbitro.
 - **Dispatch em Outpost:** Aproximação, captura e ataque de `mode_outpost_generic.lua` usam a ponte compartilhada; o gate, a seleção do posto e a escolha entre habilidade de captura e ataque permanecem inalterados.
 - **Dispatch em Ward:** Aproximação, plantio de Observer/Sentry e alternância de `item_ward_dispenser` usam intents existentes do árbitro. Seleção de spots, segurança de localização, gates e timestamps de plantio permanecem no modo.
+- **Dispatch em Rune:** Movimento por localização, ataques, Bottle sem alvo, coleta de runa e Blink usam intents do árbitro. O movimento `Action_MoveDirectly` e a limpeza de fila continuam diretos por não terem intents equivalentes.
 - **Auditoria de Retreat:** `mode_retreat_generic.lua` só expõe cálculo de desejo; não implementa `Think()` nem chamadas `Action_*`. Não há ação explícita para migrar sem criar um executor paralelo ao comportamento do runtime.
 
 ## 2. Comportamentos e Regras de Negócio Adicionadas
@@ -44,14 +45,15 @@ cada cenário foi reproduzido em jogo:
   desejos de Laning, Defend, Push, Farm, Roam e outros modos antes da escolha
   do runtime. Ações laterais executadas durante cálculo de desejo também ficam
   fora desse ciclo.
-- **Há modos com ações diretas ainda não integradas:** Rune, Secret Shop, Side
-  Shop e Assemble. Outpost e Ward já foram migrados. Essas rotinas ainda podem
-  emitir movimento, ataque ou uso de habilidade sem passar pela ponte.
+- **Há modos com ações diretas ainda não integradas:** Rune ainda mantém
+  `Action_MoveDirectly` e `Action_ClearActions(false)`; Secret Shop, Side Shop e
+  Assemble também permanecem sem migração. Outpost, Ward e as ações compatíveis
+  de Rune já usam a ponte.
 - **O conjunto de intents continua incompleto.** Já há movimento/ataque,
-  habilidade em localização e habilidade em entidade; ainda faltam formas
-  explícitas para `Action_UseAbility` (sem alvo), `Action_UseAbilityOnTree`,
-  limpeza/fila de ações e ações de inventário. Chamadas existentes desses tipos
-  permanecem diretas nos modos.
+  habilidade sem alvo, habilidade em localização/entidade e coleta de runa;
+  ainda faltam formas explícitas para `Action_MoveDirectly`,
+  `Action_UseAbilityOnTree`, limpeza/fila de ações e ações de inventário.
+  Chamadas existentes desses tipos permanecem diretas nos modos.
 - **Retaliação de Roam sem ação lateral no cálculo de desejo:** após dano de
   torre, a avaliação de Roam apenas registra temporariamente o alvo; o `Think()`
   ativo consome a intenção pelo árbitro após os gates, com expiração de 0,2s.
