@@ -2,6 +2,7 @@
 -- mode_attack_generic.lua (override for weak/buggy heroes)
 --------------------------------------------------------------------
 local J = require(GetScriptDirectory()..'/FunLib/jmz_func')
+local ActionArbiter = require(GetScriptDirectory()..'/FunLib/action_arbiter')
 local X = {}
 
 local bot = GetBot()
@@ -244,6 +245,33 @@ end
 function Generic.Think()
 	if J.CanNotUseAction(bot) then return end
 
+	local tick = ActionArbiter.NewTick(DotaTime())
+	local activeModeDesire = bot:GetActiveModeDesire()
+	local function dispatch(source, priority, intent)
+		ActionArbiter.Submit(tick, {
+			source = source,
+			priority = priority,
+			desire = activeModeDesire,
+			expiresAt = tick.now + 0.25,
+			intent = intent,
+		})
+		local winner = ActionArbiter.Resolve(tick, DotaTime())
+		ActionArbiter.Execute(bot, winner)
+	end
+	local function dispatchMove(source, priority, location)
+		dispatch(source, priority, {
+			kind = "move_to_location",
+			location = location,
+		})
+	end
+	local function dispatchAttack(source, priority, target)
+		dispatch(source, priority, {
+			kind = "attack_unit",
+			target = target,
+			once = true,
+		})
+	end
+
 	local nEnemyHeroes = bot:GetNearbyHeroes(1600, true, BOT_MODE_NONE)
 	local nEnemyTowers = bot:GetNearbyTowers(1600, true)
 	local bTeamFight = J.IsInTeamFight(bot, 1600)
@@ -253,7 +281,7 @@ function Generic.Think()
 		for _, enemy in ipairs(nEnemyHeroes) do
 			if J.IsValidHero(enemy) and J.IsInRange(bot, enemy, 750) and not J.IsSuspiciousIllusion(enemy)
 			and (enemy:GetUnitName() == 'npc_dota_hero_pugna' or enemy:GetUnitName() == 'npc_dota_hero_rubick') then
-				bot:Action_MoveToLocation(J.VectorAway(botLocation, enemy:GetLocation(), 800))
+				dispatchMove("attack.escape-life-drain", 100, J.VectorAway(botLocation, enemy:GetLocation(), 800))
 				return
 			end
 		end
@@ -262,7 +290,7 @@ function Generic.Think()
 		for _, enemy in ipairs(nEnemyHeroes) do
 			if J.IsValidHero(enemy) and J.IsInRange(bot, enemy, 750) and not J.IsSuspiciousIllusion(enemy)
 			and enemy:GetUnitName() == 'npc_dota_hero_razor' then
-				bot:Action_MoveToLocation(J.VectorAway(botLocation, enemy:GetLocation(), 800))
+				dispatchMove("attack.escape-static-link", 100, J.VectorAway(botLocation, enemy:GetLocation(), 800))
 				return
 			end
 		end
@@ -274,7 +302,8 @@ function Generic.Think()
 				or enemy:HasModifier('modifier_skeleton_king_reincarnation_scepter_active'))
 			then
 				if J.IsInRange(bot, enemy, enemy:GetAttackRange() + 150) then
-					bot:Action_MoveToLocation(J.VectorAway(botLocation, enemy:GetLocation(), enemy:GetAttackRange() * 2))
+					dispatchMove("attack.kite-undying-target", 95,
+						J.VectorAway(botLocation, enemy:GetLocation(), enemy:GetAttackRange() * 2))
 					return
 				end
 			end
@@ -289,7 +318,8 @@ function Generic.Think()
 				end
 			end
 			if unitDamage / (botHealth + bot:GetHealthRegen() * 3.0) >= 0.2 then
-				bot:Action_MoveToLocation(J.VectorAway(botLocation, nEnemyTowers[1]:GetLocation(), 800))
+				dispatchMove("attack.tower-escape", 90,
+					J.VectorAway(botLocation, nEnemyTowers[1]:GetLocation(), 800))
 				return
 			end
 		end
@@ -366,12 +396,12 @@ function Generic.Think()
 		if botAttackRange < 330 and botName ~= 'npc_dota_hero_templar_assassin' then
 			if dist < botAttackRange then
 				if not J.CanBeAttacked(__target) then
-					bot:Action_MoveToLocation(__target:GetLocation())
+					dispatchMove("attack.reposition-unattackable", 70, __target:GetLocation())
 				else
-					bot:Action_AttackUnit(__target, true)
+					dispatchAttack("attack.target", 80, __target)
 				end
 			else
-				bot:Action_MoveToLocation(__target:GetLocation())
+				dispatchMove("attack.approach-target", 60, __target:GetLocation())
 			end
 			return
 		else
@@ -379,15 +409,17 @@ function Generic.Think()
 			if dist < botAttackRange then
 				if not J.CanBeAttacked(__target) then
 					if dist < botAttackRange - 100 then
-						bot:Action_MoveToLocation(J.VectorAway(botLocation, __target:GetLocation(), botAttackRange - dist - 100))
+						dispatchMove("attack.kite-unattackable", 70,
+							J.VectorAway(botLocation, __target:GetLocation(), botAttackRange - dist - 100))
 					elseif dist > botAttackRange - 100 then
-						bot:Action_MoveToLocation(J.VectorTowards(botLocation, __target:GetLocation(), dist - botAttackRange - 100))
+						dispatchMove("attack.reposition-unattackable", 70,
+							J.VectorTowards(botLocation, __target:GetLocation(), dist - botAttackRange - 100))
 					end
 				else
-					bot:Action_AttackUnit(__target, true)
+					dispatchAttack("attack.target", 80, __target)
 				end
 			else
-				bot:Action_MoveToLocation(__target:GetLocation())
+				dispatchMove("attack.approach-target", 60, __target:GetLocation())
 			end
 			return
 		end
@@ -395,7 +427,7 @@ function Generic.Think()
 
 	-- Help ally movement
 	if helpAlly.should then
-		bot:Action_MoveToLocation(helpAlly.location)
+		dispatchMove("attack.assist-ally", 50, helpAlly.location)
 		return
 	end
 
@@ -420,7 +452,7 @@ function Generic.Think()
 			end
 		end
 		if vBest then
-			bot:Action_MoveToLocation(vBest)
+			dispatchMove("attack.fog-chase", 40, vBest)
 			return
 		end
 	end

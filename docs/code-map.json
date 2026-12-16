@@ -11246,6 +11246,8 @@
     "exported": false,
     "callers": [
       "bots/FunLib/action_arbiter.lua",
+      "bots/FunLib/override_generic/mode_attack_generic.lua",
+      "bots/mode_attack_generic.lua",
       "bots/mode_laning_generic.lua"
     ]
   },
@@ -11259,6 +11261,8 @@
     "exported": false,
     "callers": [
       "bots/FunLib/action_arbiter.lua",
+      "bots/FunLib/override_generic/mode_attack_generic.lua",
+      "bots/mode_attack_generic.lua",
       "bots/mode_laning_generic.lua"
     ]
   },
@@ -11272,6 +11276,8 @@
     "exported": false,
     "callers": [
       "bots/FunLib/action_arbiter.lua",
+      "bots/FunLib/override_generic/mode_attack_generic.lua",
+      "bots/mode_attack_generic.lua",
       "bots/mode_laning_generic.lua"
     ]
   },
@@ -11285,6 +11291,8 @@
     "exported": false,
     "callers": [
       "bots/FunLib/action_arbiter.lua",
+      "bots/FunLib/override_generic/mode_attack_generic.lua",
+      "bots/mode_attack_generic.lua",
       "bots/mode_laning_generic.lua"
     ]
   },
@@ -11433,7 +11441,7 @@
     "name": "IsValidUnit",
     "params": "hUnit",
     "returns": "",
-    "line": 32,
+    "line": 33,
     "exported": false,
     "callers": [
       "bots/BotLib/hero_abaddon.lua",
@@ -11529,7 +11537,7 @@
     "name": "Generic.OnStart",
     "params": "",
     "returns": "",
-    "line": 36,
+    "line": 37,
     "exported": false,
     "callers": [
       "bots/FunLib/override_generic/mode_attack_generic.lua",
@@ -11548,7 +11556,7 @@
     "name": "Generic.OnEnd",
     "params": "",
     "returns": "",
-    "line": 37,
+    "line": 38,
     "exported": false,
     "callers": [
       "bots/FunLib/aba_defend.lua",
@@ -11570,7 +11578,7 @@
     "name": "GetActualDesire",
     "params": "nDesire",
     "returns": "",
-    "line": 42,
+    "line": 43,
     "exported": false,
     "callers": [
       "bots/FunLib/override_generic/mode_attack_generic.lua",
@@ -11583,7 +11591,7 @@
     "name": "Generic.GetDesire",
     "params": "",
     "returns": "",
-    "line": 49,
+    "line": 50,
     "exported": false,
     "callers": [
       "bots/--mode_item_generic.lua",
@@ -11620,7 +11628,7 @@
     "name": "Generic.Think",
     "params": "",
     "returns": "",
-    "line": 171,
+    "line": 172,
     "exported": false,
     "callers": [
       "bots/BotLib/hero_muerta.lua",
@@ -11660,10 +11668,23 @@
   {
     "file": "bots/mode_attack_generic.lua",
     "lang": "lua",
+    "name": "dispatch",
+    "params": "source, priority, intent",
+    "returns": "",
+    "line": 193,
+    "exported": false,
+    "callers": [
+      "bots/FunLib/override_generic/mode_attack_generic.lua",
+      "bots/mode_attack_generic.lua"
+    ]
+  },
+  {
+    "file": "bots/mode_attack_generic.lua",
+    "lang": "lua",
     "name": "GetDesire",
     "params": "",
     "returns": "",
-    "line": 262,
+    "line": 287,
     "exported": false,
     "callers": [
       "bots/--mode_item_generic.lua",
@@ -11700,7 +11721,7 @@
     "name": "Think",
     "params": "",
     "returns": "",
-    "line": 263,
+    "line": 288,
     "exported": false,
     "callers": [
       "bots/BotLib/hero_muerta.lua",
@@ -11743,7 +11764,7 @@
     "name": "OnStart",
     "params": "",
     "returns": "",
-    "line": 264,
+    "line": 289,
     "exported": false,
     "callers": [
       "bots/FunLib/override_generic/mode_attack_generic.lua",
@@ -11762,7 +11783,7 @@
     "name": "OnEnd",
     "params": "",
     "returns": "",
-    "line": 265,
+    "line": 290,
     "exported": false,
     "callers": [
       "bots/FunLib/aba_defend.lua",
@@ -11784,7 +11805,7 @@
     "name": "GetDesire",
     "params": "",
     "returns": "",
-    "line": 267,
+    "line": 292,
     "exported": false,
     "callers": [
       "bots/--mode_item_generic.lua",
@@ -11821,7 +11842,7 @@
     "name": "Think",
     "params": "",
     "returns": "",
-    "line": 268,
+    "line": 293,
     "exported": false,
     "callers": [
       "bots/BotLib/hero_muerta.lua",
@@ -11864,7 +11885,7 @@
     "name": "OnStart",
     "params": "",
     "returns": "",
-    "line": 269,
+    "line": 294,
     "exported": false,
     "callers": [
       "bots/FunLib/override_generic/mode_attack_generic.lua",
@@ -11883,7 +11904,7 @@
     "name": "OnEnd",
     "params": "",
     "returns": "",
-    "line": 270,
+    "line": 295,
     "exported": false,
     "callers": [
       "bots/FunLib/aba_defend.lua",

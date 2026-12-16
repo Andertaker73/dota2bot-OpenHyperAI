@@ -11,6 +11,7 @@ if bot == nil or bot:IsInvulnerable() or not bot:IsHero() or not bot:IsAlive() o
 
 local Utils = require( GetScriptDirectory()..'/FunLib/utils')
 local J = require(GetScriptDirectory()..'/FunLib/jmz_func')
+local ActionArbiter = require(GetScriptDirectory()..'/FunLib/action_arbiter')
 
 local local_mode_attack_generic
 if bot:IsInvulnerable() or not bot:IsHero() or not string.find(botName, "hero") or bot:IsIllusion() then
@@ -187,6 +188,20 @@ function Generic.Think()
 		return
 	end
 
+	local tick = ActionArbiter.NewTick(DotaTime())
+	local activeModeDesire = bot:GetActiveModeDesire()
+	local function dispatch(source, priority, intent)
+		ActionArbiter.Submit(tick, {
+			source = source,
+			priority = priority,
+			desire = activeModeDesire,
+			expiresAt = tick.now + 0.25,
+			intent = intent,
+		})
+		local winner = ActionArbiter.Resolve(tick, DotaTime())
+		ActionArbiter.Execute(bot, winner)
+	end
+
 	botAttackRange = bot:GetAttackRange() + bot:GetBoundingRadius()
 	botLocation = bot:GetLocation()
 
@@ -195,7 +210,10 @@ function Generic.Think()
 
 	-- 塔在打我们且没队友帮 → 撤出塔范围（对线期避免白送）
 	if J.IsValidBuilding(nEnemyTowers[1]) and nEnemyTowers[1]:GetAttackTarget() == bot then
-		bot:Action_MoveToLocation(J.VectorAway(botLocation, nEnemyTowers[1]:GetLocation(), 900))
+		dispatch("attack.tower-escape", 100, {
+			kind = "move_to_location",
+			location = J.VectorAway(botLocation, nEnemyTowers[1]:GetLocation(), 900),
+		})
 		return
 	end
 
@@ -246,9 +264,16 @@ function Generic.Think()
 		bot:SetTarget(__target)
 		local dist = GetUnitToUnitDistance(bot, __target)
 		if dist <= botAttackRange then
-			bot:Action_AttackUnit(__target, true)
+			dispatch("attack.counterattack", 80, {
+				kind = "attack_unit",
+				target = __target,
+				once = true,
+			})
 		else
-			bot:Action_MoveToLocation(__target:GetLocation())
+			dispatch("attack.approach-target", 70, {
+				kind = "move_to_location",
+				location = __target:GetLocation(),
+			})
 		end
 		return
 	end
