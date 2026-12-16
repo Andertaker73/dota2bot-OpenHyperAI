@@ -183,6 +183,14 @@ local function RoamAttackMove(location)
 	})
 end
 
+local function RoamUseAbilityOnEntity(ability, target)
+	return RoamDispatchIntent({
+		kind = "use_ability_on_entity",
+		ability = ability,
+		target = target,
+	})
+end
+
 function Think()
 	roamActionDispatched = false
     -- OHA FIX: Se há um alvo letal, ignore o modo atual e persiga
@@ -1029,7 +1037,7 @@ function ThinkActualGankingInLanes()
 					return
 				elseif gateWarp:IsFullyCastable()
 				then
-					bot:Action_UseAbilityOnEntity(gateWarp, targetGate)
+					RoamUseAbilityOnEntity(gateWarp, targetGate)
 					return
 				end
 			end

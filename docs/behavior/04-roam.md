@@ -93,8 +93,10 @@ Assim, a integração evita que as rotinas de Roam sobrescrevam umas às outras,
 mas ainda não compara intents simultâneas por prioridade nem arbitra entre
 modos.
 
-Gates e seleção de alvo/localização permanecem iguais. Casts, compras,
-`Action_ClearActions`, `ActionQueue_AttackUnit` e uso do Twin Gate continuam
-diretos. Os dois ataques condicionais executados em `GetDesireHelper()` após
-dano de torre também permanecem diretos, pois são efeitos laterais durante o
-cálculo de desejo e não fazem parte do fluxo de `Think()`.
+Gates e seleção de alvo/localização permanecem iguais. O uso do Twin Gate passa
+pela intent `use_ability_on_entity`, ainda condicionado a
+`gateWarp:IsFullyCastable()`. Outros casts, compras, `Action_ClearActions` e
+`ActionQueue_AttackUnit` continuam diretos. Os dois ataques condicionais
+executados em `GetDesireHelper()` após dano de torre também permanecem diretos,
+pois são efeitos laterais durante o cálculo de desejo e não fazem parte do
+fluxo de `Think()`.

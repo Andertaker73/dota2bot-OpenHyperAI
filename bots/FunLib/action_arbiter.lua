@@ -6,6 +6,7 @@ local supportedIntents = {
     move_to_unit = true,
     move_to_location = true,
     use_ability_on_location = true,
+    use_ability_on_entity = true,
 }
 
 function ActionArbiter:NewTick(now)
@@ -40,8 +41,8 @@ function ActionArbiter:Submit(tick, candidate)
     else
         assert(intent.target ~= nil, intent.kind .. " intent requires a target")
     end
-    if intent.kind == "use_ability_on_location" then
-        assert(intent.ability ~= nil, "use_ability_on_location intent requires an ability")
+    if intent.kind == "use_ability_on_location" or intent.kind == "use_ability_on_entity" then
+        assert(intent.ability ~= nil, intent.kind .. " intent requires an ability")
     end
     if intent.kind == "attack_unit" then
         assert(type(intent.once) == "boolean", "attack_unit intent requires a once flag")
@@ -74,11 +75,18 @@ function ActionArbiter:Resolve(tick, now)
     local winner = nil
     for _, candidate in ipairs(tick.candidates) do
         local intent = candidate.intent
-        local intentIsActionable =
-            intent.kind == "move_to_location" or
-                intent.kind == "attack_move" or
-                intent.kind == "use_ability_on_location" or
-            (intent.target ~= nil and intent.target:IsAlive())
+        local intentIsActionable = false
+        if intent.kind == "move_to_location" or intent.kind == "attack_move" then
+            intentIsActionable = true
+        elseif intent.kind == "use_ability_on_location" then
+            intentIsActionable = intent.ability ~= nil and intent.location ~= nil
+        elseif intent.kind == "use_ability_on_entity" then
+            intentIsActionable = intent.ability ~= nil
+                and intent.target ~= nil
+                and intent.target:IsAlive()
+        else
+            intentIsActionable = intent.target ~= nil and intent.target:IsAlive()
+        end
         if candidate.expiresAt >= now and intentIsActionable
             and (winner == nil
                 or candidate.priority > winner.priority
@@ -136,6 +144,14 @@ function ActionArbiter:Execute(bot, candidate)
             return false
         end
         bot:Action_UseAbilityOnLocation(intent.ability, intent.location)
+        return true
+    end
+
+    if intent.kind == "use_ability_on_entity" then
+        if intent.ability == nil or intent.target == nil or not intent.target:IsAlive() then
+            return false
+        end
+        bot:Action_UseAbilityOnEntity(intent.ability, intent.target)
         return true
     end
 
