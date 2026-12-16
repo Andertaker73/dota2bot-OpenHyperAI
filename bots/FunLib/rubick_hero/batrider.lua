@@ -38,22 +38,52 @@ function X.ConsiderStolenSpell(ability)
                 return
             end
 
+            local queueSteps = {}
             FireflyDesire = X.ConsiderFirefly()
             if FireflyDesire > 0
             then
-                bot:ActionQueue_UseAbility(Firefly)
-                bot:ActionQueue_Delay(0.1)
+                table.insert(queueSteps, {
+                    kind = "use_ability",
+                    ability = Firefly,
+                })
+                table.insert(queueSteps, {
+                    kind = "delay",
+                    duration = 0.1,
+                })
             end
 
             if X.CanBKB()
             then
-                bot:ActionQueue_UseAbility(BlackKingBar)
-                bot:ActionQueue_Delay(0.1)
+                table.insert(queueSteps, {
+                    kind = "use_ability",
+                    ability = BlackKingBar,
+                })
+                table.insert(queueSteps, {
+                    kind = "delay",
+                    duration = 0.1,
+                })
             end
 
-            bot:ActionQueue_UseAbilityOnLocation(Blink, BlinkLassoTarget:GetLocation())
-            bot:ActionQueue_Delay(0.1)
-            bot:ActionQueue_UseAbilityOnEntity(FlamingLasso, BlinkLassoTarget)
+            table.insert(queueSteps, {
+                kind = "use_ability_on_location",
+                ability = Blink,
+                location = BlinkLassoTarget:GetLocation(),
+            })
+            table.insert(queueSteps, {
+                kind = "delay",
+                duration = 0.1,
+            })
+            table.insert(queueSteps, {
+                kind = "use_ability_on_entity",
+                ability = FlamingLasso,
+                target = BlinkLassoTarget,
+            })
+            if not dispatchActionIntent(bot, "rubick.batrider-blink-lasso-sequence", 90, {
+                kind = "queue_sequence",
+                steps = queueSteps,
+            }) then
+                return
+            end
             return
         end
     end

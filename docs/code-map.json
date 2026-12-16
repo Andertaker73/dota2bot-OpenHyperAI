@@ -11308,10 +11308,34 @@
   {
     "file": "bots/FunLib/action_arbiter.lua",
     "lang": "lua",
+    "name": "copyQueueSequenceSteps",
+    "params": "steps",
+    "returns": "",
+    "line": 19,
+    "exported": false,
+    "callers": [
+      "bots/FunLib/action_arbiter.lua"
+    ]
+  },
+  {
+    "file": "bots/FunLib/action_arbiter.lua",
+    "lang": "lua",
+    "name": "isQueueSequenceActionable",
+    "params": "steps",
+    "returns": "",
+    "line": 61,
+    "exported": false,
+    "callers": [
+      "bots/FunLib/action_arbiter.lua"
+    ]
+  },
+  {
+    "file": "bots/FunLib/action_arbiter.lua",
+    "lang": "lua",
     "name": "ActionArbiter.NewTick",
     "params": "now",
     "returns": "",
-    "line": 18,
+    "line": 84,
     "exported": false,
     "callers": [
       "bots/FunLib/action_arbiter.lua",
@@ -11326,7 +11350,7 @@
     "name": "ActionArbiter.Submit",
     "params": "tick, candidate",
     "returns": "",
-    "line": 28,
+    "line": 94,
     "exported": false,
     "callers": [
       "bots/FunLib/action_arbiter.lua",
@@ -11341,7 +11365,7 @@
     "name": "ActionArbiter.CanDispatch",
     "params": "bot, candidate, now",
     "returns": "",
-    "line": 89,
+    "line": 159,
     "exported": false,
     "callers": [
       "bots/FunLib/action_arbiter.lua",
@@ -11355,7 +11379,7 @@
     "name": "ActionArbiter.RecordDispatch",
     "params": "bot, candidate, now",
     "returns": "",
-    "line": 106,
+    "line": 192,
     "exported": false,
     "callers": [
       "bots/FunLib/action_arbiter.lua",
@@ -11369,7 +11393,7 @@
     "name": "ActionArbiter.Resolve",
     "params": "tick, now",
     "returns": "",
-    "line": 124,
+    "line": 220,
     "exported": false,
     "callers": [
       "bots/FunLib/action_arbiter.lua",
@@ -11384,7 +11408,7 @@
     "name": "ActionArbiter.Execute",
     "params": "bot, candidate",
     "returns": "",
-    "line": 170,
+    "line": 268,
     "exported": false,
     "callers": [
       "bots/FunLib/action_arbiter.lua",

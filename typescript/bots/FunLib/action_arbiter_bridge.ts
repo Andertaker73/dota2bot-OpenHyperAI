@@ -2,6 +2,13 @@ declare function GetScriptDirectory(): string;
 
 import { Ability, Item, Rune, Unit, Vector } from "bots/ts_libs/dota";
 
+type ActionSequenceStep =
+    | { kind: "use_ability"; ability: Ability | Item }
+    | { kind: "use_ability_on_location"; ability: Ability | Item; location: Vector }
+    | { kind: "use_ability_on_entity"; ability: Ability | Item; target: Unit }
+    | { kind: "attack_unit"; target: Unit; once: boolean }
+    | { kind: "delay"; duration: number };
+
 type ActionIntent =
     | { kind: "attack_unit"; target: Unit; once: boolean }
     | { kind: "attack_move"; location: Vector }
@@ -12,6 +19,7 @@ type ActionIntent =
     | { kind: "use_ability_on_location"; ability: Ability | Item; location: Vector }
     | { kind: "use_ability_on_entity"; ability: Ability | Item; target: Unit }
     | { kind: "use_ability_on_tree"; ability: Ability | Item; tree: number }
+    | { kind: "queue_sequence"; steps: ActionSequenceStep[] }
     | { kind: "pick_up_rune"; rune: Rune }
     | { kind: "pick_up_item"; target: Item }
     | { kind: "clear_actions"; stop: boolean };
@@ -63,7 +71,7 @@ export function dispatchActionIntent(bot: Unit, source: string, priority: number
         ActionDiagnostics.Log(
             bot,
             `dispatch:${source}:${intent.kind}:superseded`,
-            `dispatch source=${source} intent=${intent.kind} priority=${priority} desire=${desire} result=superseded_by_higher_priority_same_tick`,
+            `dispatch source=${source} intent=${intent.kind} priority=${priority} desire=${desire} result=blocked_by_existing_dispatch`,
         );
         return false;
     }

@@ -36,15 +36,39 @@ function X.ConsiderStolenSpell(ability)
                 return
             end
 
+            local queueSteps = {}
             if X.CanBKB()
             then
-                bot:ActionQueue_UseAbility(BlackKingBar)
-                bot:ActionQueue_Delay(0.1)
+                table.insert(queueSteps, {
+                    kind = "use_ability",
+                    ability = BlackKingBar,
+                })
+                table.insert(queueSteps, {
+                    kind = "delay",
+                    duration = 0.1,
+                })
             end
 
-            bot:ActionQueue_UseAbilityOnLocation(Blink, BlinkLocation)
-            bot:ActionQueue_Delay(0.1)
-            bot:ActionQueue_UseAbilityOnEntity(PrimalRoar, BlinkRoarTarget)
+            table.insert(queueSteps, {
+                kind = "use_ability_on_location",
+                ability = Blink,
+                location = BlinkLocation,
+            })
+            table.insert(queueSteps, {
+                kind = "delay",
+                duration = 0.1,
+            })
+            table.insert(queueSteps, {
+                kind = "use_ability_on_entity",
+                ability = PrimalRoar,
+                target = BlinkRoarTarget,
+            })
+            if not dispatchActionIntent(bot, "rubick.beastmaster-blink-roar-sequence", 90, {
+                kind = "queue_sequence",
+                steps = queueSteps,
+            }) then
+                return
+            end
             return
         end
     end

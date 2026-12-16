@@ -17,7 +17,7 @@ function ____exports.dispatchActionIntent(bot, source, priority, intent)
         ActionDiagnostics:Log(
             bot,
             ((("dispatch:" .. source) .. ":") .. intent.kind) .. ":superseded",
-            ((((((("dispatch source=" .. source) .. " intent=") .. intent.kind) .. " priority=") .. tostring(priority)) .. " desire=") .. tostring(desire)) .. " result=superseded_by_higher_priority_same_tick"
+            ((((((("dispatch source=" .. source) .. " intent=") .. intent.kind) .. " priority=") .. tostring(priority)) .. " desire=") .. tostring(desire)) .. " result=blocked_by_existing_dispatch"
         )
         return false
     end

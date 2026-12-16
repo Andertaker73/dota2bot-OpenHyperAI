@@ -10,10 +10,76 @@ local supportedIntents = {
     use_ability_on_entity = true,
     use_ability_on_tree = true,
     use_ability = true,
+    queue_sequence = true,
     pick_up_rune = true,
     pick_up_item = true,
     clear_actions = true,
 }
+
+local function copyQueueSequenceSteps(steps)
+    assert(type(steps) == "table" and #steps > 0, "queue_sequence intent requires non-empty steps")
+
+    local copied = {}
+    for index, step in ipairs(steps) do
+        assert(type(step) == "table", "queue_sequence steps must be tables")
+        local kind = step.kind
+        local accepted = { kind = kind }
+
+        if kind == "delay" then
+            assert(type(step.duration) == "number" and step.duration >= 0 and step.duration < math.huge,
+                "queue_sequence delay requires a finite non-negative duration")
+            accepted.duration = step.duration
+        elseif kind == "use_ability" then
+            assert(step.ability ~= nil, "queue_sequence use_ability step requires an ability")
+            accepted.ability = step.ability
+        elseif kind == "use_ability_on_location" then
+            assert(step.ability ~= nil and step.location ~= nil,
+                "queue_sequence use_ability_on_location step requires an ability and location")
+            accepted.ability = step.ability
+            accepted.location = step.location
+        elseif kind == "use_ability_on_entity" then
+            assert(step.ability ~= nil and step.target ~= nil,
+                "queue_sequence use_ability_on_entity step requires an ability and target")
+            accepted.ability = step.ability
+            accepted.target = step.target
+        elseif kind == "attack_unit" then
+            assert(step.target ~= nil and type(step.once) == "boolean",
+                "queue_sequence attack_unit step requires a target and once flag")
+            accepted.target = step.target
+            accepted.once = step.once
+        else
+            error("queue_sequence received an unsupported step kind at index " .. index)
+        end
+
+        copied[index] = accepted
+    end
+
+    assert(#copied == #steps, "queue_sequence steps must be a contiguous array")
+    return copied
+end
+
+local function isQueueSequenceActionable(steps)
+    if type(steps) ~= "table" or #steps == 0 then return false end
+
+    for _, step in ipairs(steps) do
+        if step.kind == "use_ability" then
+            if step.ability == nil then return false end
+        elseif step.kind == "use_ability_on_location" then
+            if step.ability == nil or step.location == nil then return false end
+        elseif step.kind == "use_ability_on_entity" or step.kind == "attack_unit" then
+            if step.target == nil or not step.target:IsAlive() then return false end
+            if step.kind == "use_ability_on_entity" and step.ability == nil then return false end
+        elseif step.kind == "delay" then
+            if type(step.duration) ~= "number" or step.duration < 0 or step.duration >= math.huge then
+                return false
+            end
+        else
+            return false
+        end
+    end
+
+    return true
+end
 
 function ActionArbiter:NewTick(now)
     assert(type(now) == "number", "ActionArbiter.NewTick requires a numeric time")
@@ -40,10 +106,13 @@ function ActionArbiter:Submit(tick, candidate)
     local intent = candidate.intent
     assert(supportedIntents[intent.kind], "ActionArbiter received an unsupported intent kind")
 
+    local copiedSequenceSteps = nil
     if intent.kind == "pick_up_rune" then
         assert(type(intent.rune) == "number", "pick_up_rune intent requires a numeric rune")
     elseif intent.kind == "pick_up_item" then
         assert(intent.target ~= nil, "pick_up_item intent requires an item")
+    elseif intent.kind == "queue_sequence" then
+        copiedSequenceSteps = copyQueueSequenceSteps(intent.steps)
     elseif intent.kind == "clear_actions" then
         assert(type(intent.stop) == "boolean", "clear_actions intent requires a stop flag")
     elseif intent.kind == "move_to_location" or intent.kind == "move_directly"
@@ -76,6 +145,7 @@ function ActionArbiter:Submit(tick, candidate)
             location = intent.location,
             ability = intent.ability,
             tree = intent.tree,
+            steps = copiedSequenceSteps,
             once = intent.once,
             rune = intent.rune,
             stop = intent.stop,
@@ -90,6 +160,22 @@ function ActionArbiter:CanDispatch(bot, candidate, now)
     assert(bot ~= nil, "ActionArbiter.CanDispatch requires a bot")
     assert(type(candidate) == "table", "ActionArbiter.CanDispatch requires a candidate")
     assert(type(now) == "number", "ActionArbiter.CanDispatch requires a numeric time")
+
+    local sequenceState = bot._actionSequenceDispatchState
+    if sequenceState ~= nil then
+        local sequenceIsActive = bot:IsAlive()
+            and (bot:NumQueuedActions() > 0
+                or bot:IsUsingAbility()
+                or bot:IsCastingAbility()
+                or bot:IsChanneling())
+        if not sequenceIsActive then
+            bot._actionSequenceDispatchState = nil
+        elseif candidate.priority <= sequenceState.priority
+            and (candidate.priority < sequenceState.priority or candidate.desire <= sequenceState.desire)
+        then
+            return false
+        end
+    end
 
     local state = bot._actionDispatchState
     if state == nil or state.now ~= now then
@@ -109,10 +195,20 @@ function ActionArbiter:RecordDispatch(bot, candidate, now)
     assert(type(now) == "number", "ActionArbiter.RecordDispatch requires a numeric time")
 
     if candidate.intent.kind == "clear_actions" then
+        bot._actionSequenceDispatchState = nil
         if candidate.intent.stop then
             bot._actionDispatchState = nil
         end
         return
+    end
+
+    if candidate.intent.kind == "queue_sequence" then
+        bot._actionSequenceDispatchState = {
+            priority = candidate.priority,
+            desire = candidate.desire,
+        }
+    else
+        bot._actionSequenceDispatchState = nil
     end
 
     bot._actionDispatchState = {
@@ -147,6 +243,8 @@ function ActionArbiter:Resolve(tick, now)
             intentIsActionable = intent.ability ~= nil and intent.location ~= nil
         elseif intent.kind == "use_ability_on_tree" then
             intentIsActionable = intent.ability ~= nil and type(intent.tree) == "number"
+        elseif intent.kind == "queue_sequence" then
+            intentIsActionable = isQueueSequenceActionable(intent.steps)
         elseif intent.kind == "use_ability_on_entity" then
             intentIsActionable = intent.ability ~= nil
                 and intent.target ~= nil
@@ -267,6 +365,27 @@ function ActionArbiter:Execute(bot, candidate)
             return false
         end
         bot:Action_UseAbilityOnTree(intent.ability, intent.tree)
+        return true
+    end
+
+    if intent.kind == "queue_sequence" then
+        if not isQueueSequenceActionable(intent.steps) then
+            return false
+        end
+
+        for _, step in ipairs(intent.steps) do
+            if step.kind == "use_ability" then
+                bot:ActionQueue_UseAbility(step.ability)
+            elseif step.kind == "use_ability_on_location" then
+                bot:ActionQueue_UseAbilityOnLocation(step.ability, step.location)
+            elseif step.kind == "use_ability_on_entity" then
+                bot:ActionQueue_UseAbilityOnEntity(step.ability, step.target)
+            elseif step.kind == "attack_unit" then
+                bot:ActionQueue_AttackUnit(step.target, step.once)
+            elseif step.kind == "delay" then
+                bot:ActionQueue_Delay(step.duration)
+            end
+        end
         return true
     end
 

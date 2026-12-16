@@ -162,9 +162,26 @@ function X.SkillsComplement()
         }) then
             return
         end
-        bot:ActionQueue_UseAbilityOnLocation(Blink, BlinkLocation)
-        bot:ActionQueue_Delay(0.1)
-        bot:ActionQueue_UseAbility(Overgrowth)
+        if not dispatchActionIntent(bot, "treant.blink-overgrowth-sequence", 90, {
+            kind = "queue_sequence",
+            steps = {
+                {
+                    kind = "use_ability_on_location",
+                    ability = Blink,
+                    location = BlinkLocation,
+                },
+                {
+                    kind = "delay",
+                    duration = 0.1,
+                },
+                {
+                    kind = "use_ability",
+                    ability = Overgrowth,
+                },
+            },
+        }) then
+            return
+        end
         return
     end
 

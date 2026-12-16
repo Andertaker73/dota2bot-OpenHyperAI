@@ -11,12 +11,13 @@ Este documento registra as refatorações e correções estruturais implementada
 - **Dispatch em Defend:** Movimentos, ataques, `Action_AttackMove` e TP para localização de `DefendThink` passam pelo árbitro. O TP continua validado por `jmz.CanCastAbility`; o compromisso de lane dura enquanto a ameaça local continuar ativa, mesmo se outra lane passar a ter maior score, e `DefendThink` usa a lane comprometida durante esse período. Outros casts continuam diretos.
 - **Dispatch em Push:** Ataques e movimentos de `PushThink` agora usam a ponte TypeScript compartilhada com Defend. `GetPushDesire` deixou de emitir o ataque ao Ancient durante a avaliação do desejo; a intenção equivalente é executada somente pelo `Think` do Push ativo. Isso continua sendo dispatch por modo, não arbitragem global.
 - **Dispatch em Farm:** Ataques, movimentos e as limpezas explícitas de fila de `runMode` e antes do Blink enfileirado do Anti-Mage usam a ponte. O pedido de `runMode` é registrado durante `GetDesire` e executado apenas pelo `Think` ativo; a configuração do atributo e o cast enfileirado de Blink permanecem diretos.
-- **Dispatch em combos roubados de Rubick:** As limpezas `stop=false` antes das sequências Blink + Primal Roar de Beastmaster e Blink + Flaming Lasso de Batrider passam pela ponte. BKB/Firefly, Blink e ultimate continuam enfileirados diretamente e na ordem original; se o dispatch da limpeza falhar, a sequência não é enfileirada.
-- **Dispatch dos combos nativos Batrider/Beastmaster:** Os scripts `BotLib/hero_batrider.lua` e `BotLib/hero_beastmaster.lua` agora despacham suas limpezas `stop=false` antes dos combos Blink + Flaming Lasso e Blink + Primal Roar. A sequência enfileirada permanece direta e na ordem existente.
-- **Dispatch em Tiny:** A limpeza `stop=false` antes do combo Blink + Toss passa pela ponte. Blink, delay de `0.1 s` e Toss continuam enfileirados diretamente na ordem original; se o dispatch falhar, a sequência não é iniciada.
-- **Dispatch em Treant:** A limpeza `stop=false` antes do combo Blink + Overgrowth passa pela ponte. Blink, delay de `0.1 s` e Overgrowth continuam enfileirados diretamente na ordem original; se o dispatch falhar, a sequência não é iniciada.
+- **Dispatch em combos roubados de Rubick:** As limpezas `stop=false` e os combos Blink + Primal Roar de Beastmaster e Blink + Flaming Lasso de Batrider passam pela ponte como uma intent de sequência. A ordem, os delays e os casts opcionais de BKB/Firefly são preservados; nenhuma etapa é enfileirada se a sequência perder a arbitragem.
+- **Dispatch dos combos nativos Batrider/Beastmaster:** Os scripts `BotLib/hero_batrider.lua` e `BotLib/hero_beastmaster.lua` enviam cada combo Blink + ultimate como uma intent atômica após a limpeza `stop=false`. BKB/Firefly opcionais, Blink, delays e ultimate mantêm a ordem original.
+- **Dispatch em Tiny:** O combo Blink + delay de `0.1 s` + Toss é uma intent de sequência após a limpeza `stop=false`; passos não são enfileirados se a sequência perder a arbitragem.
+- **Dispatch em Treant:** O combo Blink + delay de `0.1 s` + Overgrowth é uma intent de sequência após a limpeza `stop=false`; passos não são enfileirados se a sequência perder a arbitragem.
 - **Dispatch da limpeza compartilhada de Power Treads:** `J.SetQueuePtToINT` envia a limpeza `stop=false` pelo dispatcher antes de manter a sequência existente de Soul Ring e troca de atributo; os chamadores dos scripts de herói não precisam mudar.
-- **Prioridade compartilhada no mesmo tick:** Intents enviadas pela ponte para o mesmo bot e `DotaTime` são comparadas por prioridade e, em empate, por desejo. Uma intent inferior não substitui a vencedora; uma intent superior pode preemptá-la. Limpezas de fila continuam preparatórias e não ocupam o slot da ação seguinte. Isso arbitra ações já enviadas, não os desejos de todos os modos do runtime nem chamadas `Action_*` diretas.
+- **Prioridade compartilhada de ações:** Intents enviadas pela ponte para o mesmo bot e `DotaTime` são comparadas por prioridade e, em empate, por desejo. Uma intent inferior não substitui a vencedora; uma intent superior pode preemptá-la. Limpezas de fila continuam preparatórias e não ocupam o slot da ação seguinte. Sequências são enviadas como um único candidato e mantêm o bloqueio de ações inferiores enquanto houver fila/cast/canalização; ações com prioridade maior ou, em empate, desejo maior podem preemptá-las.
+- **Escopo do `ActionArbiter`:** O árbitro é compartilhado entre módulos que chamam a ponte, mas decide comandos, não desejos. Ele foi criado para evitar que ações emitidas por sistemas independentes se sobrescrevam e para permitir migração gradual sem substituir o seletor de modos da engine. Só participam as ações explicitamente enviadas pela ponte; `GetDesire` continua sob controle do runtime.
 - **Dispatch da recuperação de fila travada:** `ActionGates.HasQueuedAction` rastreia posição (avanço de mais de 60 unidades), tipo de ação e tamanho da fila. Só considera limpeza `stop=true` depois de mais de 1 s sem progresso e para movimento ou ataque com alvo inválido; cast, canalização e ações estacionárias como ataque a alvo vivo/delay não são limpos por imobilidade isolada. Se o dispatch falhar, a fila continua bloqueando a ação.
 - **Dispatch em Team Roam:** Ataques, evasão, ataque a unidades especiais e coleta de itens usam a ponte. A coleta ocorre como fallback, só quando o desejo ativo está abaixo de `HIGH`, e não substitui combate/posicionamento. A flag para atacar unidades especiais é renovada em cada `GetDesire`. A recuperação ociosa só é executada no `Think` ativo, com fallback `LOW` quando necessário. Casts continuam diretos; isso não arbitra desejos entre modos.
 - **Dispatch de compras e recuperação de itens:** Movimentos para Secret Shop e recuperação de itens do herói e do urso do Lone Druid passam pela ponte com prioridade baixa; são suspensos durante Retreat ou quando o desejo do modo ativo é `HIGH` ou maior. O courier mantém suas próprias ordens; nenhum comando do courier participa da arbitragem do herói.
@@ -60,9 +61,11 @@ concorrentes ou de interrupção de ações válidas.
    enquanto o runtime ainda está avaliando modos. Ainda não é arbitragem global,
    e o fallback e a recuperação precisam de validação em partida.
 2. **Sem arbitragem global dos desejos de modo.** O runtime continua escolhendo
-   Laning, Defend, Push, Farm, Roam e outros. A ponte agora compara intents
-   compatíveis do mesmo bot no mesmo `DotaTime`, mas não coleta desejos de todos
-   os modos antes da decisão e não intercepta chamadas `Action_*` diretas.
+   Laning, Defend, Push, Farm, Roam e outros. O `ActionArbiter` não foi criado
+   para substituir essa seleção: o código do fork não expõe um ponto central
+   que reúna os desejos de todos os modos antes da escolha. Duplicar essa
+   avaliação criaria um segundo seletor concorrente. A ponte compara somente
+   comandos enviados explicitamente por módulos integrados.
 3. **Recuperação após 1 s — filtro de progresso adicionado; validação pendente.**
    `HasQueuedAction` agora reinicia o relógio se a posição avançar mais de 60
    unidades, se o tipo de ação mudar ou se o tamanho da fila mudar; não limpa
@@ -70,23 +73,18 @@ concorrentes ou de interrupção de ações válidas.
    não classificadas como movimento. Uma ordem de movimento válida porém parada
    por mais de 1 s ainda pode ser confundida com travamento; o limite de 1 s foi
    mantido conforme solicitado e precisa de validação em partida.
-4. **Sequências de heróis ainda limpam/enfileiram ações diretamente.** Há
-   chamadas fora do dispatcher em `bots/BotLib/hero_*.lua` e outros helpers.
-   Os combos nativos de Batrider/Beastmaster, suas variantes roubadas de Rubick
-   e os pre-clears de Blink + Toss (Tiny) e Blink + Overgrowth (Treant) já
-   despacham a limpeza, mas ainda enfileiram diretamente os casts.
-   `hero_invoker.lua` mantém limpezas/comandos diretos. Essas ações podem
-   substituir a fila preparada por outro fluxo. Migrações devem preservar
-   `stop`, atrasos e ordem de execução. `mode_retreat_generic_wip.lua` também
-   contém chamadas diretas, mas seu nome indica que não é um modo genérico
-   ativo.
-5. **Intents ainda incompletas.** O dispatcher cobre limpeza, movimento,
-   ataque, habilidades/itens sem alvo, em localização, entidade ou árvore,
-   coleta de runa e coleta de item. Os usos genéricos de itens sem sequência
-   foram migrados; sequências que exigem `ActionQueue_*`, ações especiais de
-   inventário, chat/ping do Side Shop e algumas chamadas diretas em scripts de
-   herói ainda não são compostas como intents atômicas e podem substituir
-   intents da ponte.
+4. **Sequências de heróis ainda não migradas por completo.** Batrider,
+   Beastmaster, as variantes roubadas de Rubick, Tiny e Treant agora enviam os
+   combos citados acima como intents atômicas. `hero_invoker.lua`,
+   `jmz_func.lua`, `sCastType == 'twice'` e outros scripts ainda têm chamadas
+   `ActionQueue_*` diretas. A migração precisa preservar `stop`, delays e
+   ordem. `mode_retreat_generic_wip.lua` também tem chamadas diretas, mas não
+   é um modo genérico ativo.
+5. **Intents ainda incompletas.** Além de limpeza, movimento, ataque,
+   habilidade/item direcionado e coleta, o dispatcher agora aceita sequências
+   de uso de habilidade, ataque e delay. Ações especiais de inventário,
+   chat/ping do Side Shop e comandos diretos que ainda não foram migrados
+   continuam fora da arbitragem e podem substituir intents da ponte.
 6. **Retreat não tem executor próprio neste fork.** `mode_retreat_generic.lua`
    calcula desejo, mas não define `Think()` nem emite `Action_*`; o recuo
    explícito depende do comportamento padrão do runtime.

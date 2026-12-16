@@ -176,9 +176,27 @@ function X.SkillsComplement()
 		}) then
 			return
 		end
-		bot:ActionQueue_UseAbilityOnLocation(Blink, BlinkLocation)
-		bot:ActionQueue_Delay(0.1)
-		bot:ActionQueue_UseAbilityOnEntity(Toss, BlinkTossTarget)
+		if not dispatchActionIntent(bot, "tiny.blink-toss-sequence", 90, {
+			kind = "queue_sequence",
+			steps = {
+			    {
+			        kind = "use_ability_on_location",
+			        ability = Blink,
+			        location = BlinkLocation,
+			    },
+			    {
+			        kind = "delay",
+			        duration = 0.1,
+			    },
+			    {
+			        kind = "use_ability_on_entity",
+			        ability = Toss,
+			        target = BlinkTossTarget,
+			    },
+			},
+		}) then
+			return
+		end
 		return
 	end
 
