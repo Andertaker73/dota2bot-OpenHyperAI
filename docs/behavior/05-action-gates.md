@@ -30,7 +30,7 @@ A checagem primária. Ela retorna `true` (bloqueando o bot) se:
 ### 1.2 `J.HasQueuedAction(bot)`
 Verifica se `bot:NumQueuedActions() > 0`. Esta é a causa mais comum de freeze. Se o pathfinding do bot falhar ao andar para cima de um alvo (porque o alvo morreu), a ação de `MoveToUnit` pode ficar presa na fila por vários frames, bloqueando a defesa e o recuo.
 
-Se a posição não mudar por mais de 2 s e o bot não estiver conjurando, usando
+Se a posição não mudar por mais de 1 s e o bot não estiver conjurando, usando
 uma habilidade ou canalizando, a limpeza recuperadora `stop=true` é enviada
 pelo dispatcher. Se o dispatch falhar, o gate mantém a fila como bloqueadora e
 tenta novamente em uma checagem posterior.

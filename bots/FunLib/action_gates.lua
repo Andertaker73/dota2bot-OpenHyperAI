@@ -27,7 +27,7 @@ function ActionGates.HasQueuedAction( bot )
             if moved > 60 then
                 bot._stuckLastPos = pos
                 bot._stuckLastCheckTime = now
-            elseif now - bot._stuckLastCheckTime > 2.0 then
+            elseif now - bot._stuckLastCheckTime > 1.0 then
                 -- Travado: evita limpar durante cast, uso de habilidade ou canalização.
                 if not bot:IsCastingAbility() and not bot:IsUsingAbility() and not bot:IsChanneling() then
                     if dispatchActionIntent(bot, "action-gates.stuck-queue-clear", 100, {
