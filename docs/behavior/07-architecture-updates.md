@@ -6,6 +6,7 @@ Este documento registra as refatorações e correções estruturais implementada
 - **Desacoplamento Push/Defend:** A lógica de quem deve defender a base foi isolada no `responder_policy.ts`. Tanto `aba_push.ts` quanto `aba_defend.ts` importam desse módulo neutro, quebrando a dependência circular.
 - **Cache Unificado:** Todos os caches locais de Push e Defend foram movidos para `global_cache.ts`. O estado do jogo (networth, torres, localizações) é calculado uma vez por tick e compartilhado.
 - **Desmembramento do jmz_func.lua:** O arquivo deixou de ser um "God Object". As lógicas de "Action Gates" (pode agir?) e "Hero Init" foram movidas para `action_gates.lua` e `hero_init.lua`. O `jmz_func.lua` agora apenas agrega e expõe as funções.
+- **Dispatch único no Laning:** O override de heróis especiais agora fornece desejo e lane ao modo padrão; não executa um `Think` próprio. Assim, ações de Laning dos heróis especiais usam o mesmo dispatcher piloto em `action_arbiter.lua`. Isso ainda não arbitra intenções de outros modos.
 
 ## 2. Comportamentos e Regras de Negócio Adicionadas
 - **Defesa do Ancient:** `aba_defend.ts` agora força a âncora (ponto de encontro) no Ancient se ele estiver sob ataque, ignorando a lane.

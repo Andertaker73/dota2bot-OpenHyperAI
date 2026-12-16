@@ -129,10 +129,10 @@
 | `J.GetInLocLaneCreepCount` | bot, nRadius, nFindRadius, vLocation | — | sim | bots/BotLib/hero_crystal_maiden.lua<br>bots/BotLib/hero_silencer.lua<br>bots/BotLib/hero_sniper.lua | 2272 |
 | `J.GetInvUnitCount` | pierceImmune, unitList | — | sim | bots/BotLib/hero_zuus.lua | 2289 |
 | `J.HasHealingItem` | bot | — | sim | bots/mode_roam_generic.lua | 2308 |
-| `J.ShouldGoFarmDuringLaning` | bot | — | sim | bots/FunLib/override_generic/mode_laning_generic.lua<br>bots/mode_laning_generic.lua | 2314 |
+| `J.ShouldGoFarmDuringLaning` | bot | — | sim | bots/mode_laning_generic.lua | 2314 |
 | `J.GetDistanceFromEnemyFountain` | bot | — | sim | bots/BotLib/hero_arc_warden.lua<br>bots/BotLib/hero_drow_ranger.lua<br>bots/FunLib/rubick_hero/arc_warden.lua<br>bots/mode_farm_generic.lua<br>bots/mode_retreat_generic.lua | 2328 |
 | `J.GetDistanceFromAllyFountain` | bot | — | sim | bots/BotLib/hero_phantom_assassin.lua<br>bots/BotLib/hero_riki.lua | 2338 |
-| `J.GetDistanceFromAncient` | bot, bEnemy | — | sim | bots/FunLib/aba_special_units.lua<br>bots/FunLib/override_generic/mode_laning_generic.lua<br>bots/FunLib/utils.lua<br>bots/mode_laning_generic.lua<br>bots/mode_retreat_generic.lua | 2348 |
+| `J.GetDistanceFromAncient` | bot, bEnemy | — | sim | bots/FunLib/aba_special_units.lua<br>bots/FunLib/utils.lua<br>bots/mode_laning_generic.lua<br>bots/mode_retreat_generic.lua<br>typescript/bots/FunLib/utils.ts | 2348 |
 | `J.GetAroundTargetAllyHeroCount` | target, nRadius | — | sim | bots/BotLib/hero_necrolyte.lua<br>bots/ability_item_usage_generic.lua | 2359 |
 | `J.GetAroundTargetOtherAllyHeroCount` | bot, target, nRadius | — | sim | bots/ability_item_usage_generic.lua | 2368 |
 | `J.GetAllyCreepNearLoc` | bot, vLoc, nRadius | — | sim | — | 2382 |
@@ -251,9 +251,9 @@
 | `J.HasAghanimsShard` | bot | — | sim | bots/BotLib/hero_abaddon.lua<br>bots/BotLib/hero_earth_spirit.lua<br>bots/BotLib/hero_pugna.lua | 4469 |
 | `J.GetCanBeKilledUnit` | units, nDamage, nDmgType, magicImmune | — | sim | bots/BotLib/hero_earth_spirit.lua | 4473 |
 | `J.GetClosestUnit` | units | — | sim | bots/BotLib/hero_earth_spirit.lua | 4486 |
-| `J.IsModeTurbo` | — | — | sim | bots/BotLib/hero_alchemist.lua<br>bots/FunLib/aba_site.lua<br>bots/FunLib/override_generic/mode_laning_generic.lua<br>bots/FunLib/rubick_hero/alchemist.lua<br>bots/FunLib/utils.lua | 4494 |
+| `J.IsModeTurbo` | — | — | sim | bots/BotLib/hero_alchemist.lua<br>bots/FunLib/aba_site.lua<br>bots/FunLib/rubick_hero/alchemist.lua<br>bots/FunLib/utils.lua<br>bots/ability_item_usage_generic.lua | 4494 |
 | `J.IsCore` | bot | — | sim | bots/BotLib/hero_abaddon.lua<br>bots/BotLib/hero_abyssal_underlord.lua<br>bots/BotLib/hero_antimage.lua<br>bots/BotLib/hero_brewmaster.lua<br>bots/BotLib/hero_chen.lua | 4510 |
-| `J.IsPosxHuman` | x | — | sim | bots/FunLib/override_generic/mode_laning_generic.lua<br>bots/mode_laning_generic.lua | 4515 |
+| `J.IsPosxHuman` | x | — | sim | bots/mode_laning_generic.lua | 4515 |
 | `J.GetCoresTotalNetworth` | — | — | sim | — | 4529 |
 | `J.GetPosition` | bot | — | sim | bots/FunLib/aba_defend.lua<br>bots/FunLib/aba_item.lua<br>bots/FunLib/aba_role.lua<br>bots/FunLib/aba_site.lua<br>bots/FunLib/override_generic/mode_laning_generic.lua | 4537 |
 | `GetEffectiveHealthFromArmor` | nHealth, fArmor | — | não | — | 4549 |
@@ -306,7 +306,7 @@
 | `J.GetMeepos` | — | — | sim | bots/BotLib/hero_meepo.lua | 5611 |
 | `J.IsMeepoClone` | hero | — | sim | bots/BotLib/hero_abyssal_underlord.lua<br>bots/BotLib/hero_brewmaster.lua<br>bots/BotLib/hero_keeper_of_the_light.lua<br>bots/BotLib/hero_life_stealer.lua<br>bots/BotLib/hero_marci.lua | 5627 |
 | `J.DoesSomeoneHaveModifier` | nUnitList, modifierName | — | sim | bots/BotLib/hero_phoenix.lua | 5655 |
-| `J.NumHumanBotPlayersInTeam` | — | — | sim | bots/FunLib/aba_push.lua<br>bots/FunLib/aba_role.lua<br>bots/FunLib/override_generic/mode_laning_generic.lua<br>bots/FunLib/utils.lua<br>bots/mode_farm_generic.lua | 5669 |
+| `J.NumHumanBotPlayersInTeam` | — | — | sim | bots/FunLib/aba_push.lua<br>bots/FunLib/aba_role.lua<br>bots/FunLib/utils.lua<br>bots/mode_farm_generic.lua<br>bots/mode_laning_generic.lua | 5669 |
 | `J.GetEnemiesAroundAncient` | bot, nRadius | — | sim | bots/FunLib/override_generic/mode_laning_generic.lua<br>bots/mode_laning_generic.lua<br>bots/mode_outpost_generic.lua<br>bots/mode_roshan_generic.lua<br>bots/mode_side_shop_generic.lua | 5684 |
 | `J.DoesUnitHaveTemporaryBuff` | hUnit | — | sim | bots/mode_side_shop_generic.lua | 5688 |
 | `J.GetEnemiesAroundLoc` | vLoc, nRadius | — | sim | bots/BotLib/hero_invoker.lua<br>bots/FunLib/aba_push.lua<br>bots/ability_item_usage_generic.lua<br>typescript/bots/FunLib/aba_push.ts<br>typescript/bots/FunLib/jmz_func.d.ts | 5706 |
@@ -358,8 +358,8 @@
 | `J.GetBestRetreatTree` | bot, nCastRange | — | sim | bots/BotLib/hero_shredder.lua | 6585 |
 | `J.GetBestTree` | bot, enemyLoc, enemy, nCastRange, hitRadios | — | sim | bots/BotLib/hero_shredder.lua | 6615 |
 | `J.GetUltLoc` | bot, target, nManaCost, nCastRange, s | — | sim | bots/BotLib/hero_shredder.lua | 6655 |
-| `J.ShouldChaseForKill` | bot, target | — | sim | bots/FunLib/override_generic/mode_laning_generic.lua<br>bots/mode_farm_generic.lua<br>bots/mode_laning_generic.lua<br>bots/mode_roam_generic.lua | 6694 |
-| `J.GetSafeNeutralCreeps` | bot, radius | — | sim | bots/FunLib/override_generic/mode_laning_generic.lua<br>bots/mode_farm_generic.lua<br>bots/mode_laning_generic.lua | 6718 |
+| `J.ShouldChaseForKill` | bot, target | — | sim | bots/mode_farm_generic.lua<br>bots/mode_laning_generic.lua<br>bots/mode_roam_generic.lua | 6694 |
+| `J.GetSafeNeutralCreeps` | bot, radius | — | sim | bots/mode_farm_generic.lua<br>bots/mode_laning_generic.lua | 6718 |
 
 ## `bots/mode_assemble_generic.lua`
 
@@ -429,8 +429,8 @@
 | `X.CouldBlade` | bot, nLocation | — | não | — | 899 |
 | `X.CouldBlink` | bot, nLocation | — | não | bots/mode_rune_generic.lua | 932 |
 | `X.IsLocCanBeSeen` | vLoc | — | não | — | 1003 |
-| `PickOneAnnouncer` | — | — | não | bots/FunLib/override_generic/mode_laning_generic.lua<br>bots/mode_laning_generic.lua | 1020 |
-| `AnnounceMessages` | — | — | não | bots/FunLib/override_generic/mode_laning_generic.lua<br>bots/mode_laning_generic.lua | 1032 |
+| `PickOneAnnouncer` | — | — | não | bots/mode_laning_generic.lua | 1020 |
+| `AnnounceMessages` | — | — | não | bots/mode_laning_generic.lua | 1032 |
 | `X.ShouldRun` | bot | — | não | bots/mode_retreat_generic.lua | 1076 |
 | `X.IsThereT3Detroyed` | — | — | não | — | 1337 |
 
@@ -441,12 +441,12 @@
 | `GetDesire` | — | — | não | bots/--mode_item_generic.lua<br>bots/BotLib/hero_muerta.lua<br>bots/FunLib/aba_special_units.lua<br>bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/FunLib/override_generic/mode_laning_generic.lua | 33 |
 | `GetFurthestEnemyAttackRange` | enemyList | — | não | bots/FunLib/override_generic/mode_laning_generic.lua | 147 |
 | `GetBestLastHitCreep` | hCreepList | — | não | bots/FunLib/override_generic/mode_laning_generic.lua | 161 |
-| `GetBestDenyCreep` | hCreepList | — | não | bots/FunLib/override_generic/mode_laning_generic.lua | 181 |
-| `GetBestHarassTarget` | nEnemyList, nRange | — | não | bots/FunLib/override_generic/mode_laning_generic.lua | 194 |
+| `GetBestDenyCreep` | hCreepList | — | não | — | 181 |
+| `GetBestHarassTarget` | nEnemyList, nRange | — | não | — | 194 |
 | `Think` | — | — | não | bots/BotLib/hero_muerta.lua<br>bots/Buff/Timers.lua<br>bots/FretBots/Timers.lua<br>bots/FunLib/aba_minion.lua<br>bots/FunLib/aba_special_units.lua | 242 |
 | `submit` | source, priority, intent | — | não | — | 246 |
-| `PickOneAnnouncer` | — | — | não | bots/FunLib/override_generic/mode_laning_generic.lua<br>bots/mode_farm_generic.lua | 386 |
-| `AnnounceMessages` | — | — | não | bots/FunLib/override_generic/mode_laning_generic.lua<br>bots/mode_farm_generic.lua | 397 |
+| `PickOneAnnouncer` | — | — | não | bots/mode_farm_generic.lua | 382 |
+| `AnnounceMessages` | — | — | não | bots/mode_farm_generic.lua | 393 |
 
 ## `bots/mode_outpost_generic.lua`
 

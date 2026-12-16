@@ -1506,7 +1506,6 @@
       "bots/FunLib/minion_lib/familiars.lua",
       "bots/FunLib/minion_lib/minion_with_skill.lua",
       "bots/FunLib/minion_lib/primal_split.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/FunLib/rubick_hero/abaddon.lua",
       "bots/FunLib/rubick_hero/abyssal_underlord.lua",
       "bots/FunLib/rubick_hero/alchemist.lua",
@@ -1775,7 +1774,6 @@
       "bots/FunLib/minion_lib/minion_with_skill.lua",
       "bots/FunLib/minion_lib/primal_split.lua",
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/FunLib/responder_policy.lua",
       "bots/FunLib/rubick_hero/abyssal_underlord.lua",
       "bots/FunLib/rubick_hero/alchemist.lua",
@@ -5442,7 +5440,6 @@
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_laning_generic.lua"
     ]
   },
@@ -5490,7 +5487,6 @@
     "callers": [
       "bots/FunLib/aba_special_units.lua",
       "bots/FunLib/jmz_func.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/FunLib/utils.lua",
       "bots/mode_laning_generic.lua",
       "bots/mode_retreat_generic.lua",
@@ -9102,7 +9098,6 @@
       "bots/BotLib/hero_alchemist.lua",
       "bots/FunLib/aba_site.lua",
       "bots/FunLib/jmz_func.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/FunLib/rubick_hero/alchemist.lua",
       "bots/FunLib/utils.lua",
       "bots/ability_item_usage_generic.lua",
@@ -9198,7 +9193,6 @@
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_laning_generic.lua"
     ]
   },
@@ -10406,7 +10400,6 @@
       "bots/FunLib/aba_push.lua",
       "bots/FunLib/aba_role.lua",
       "bots/FunLib/jmz_func.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/FunLib/utils.lua",
       "bots/mode_farm_generic.lua",
       "bots/mode_laning_generic.lua",
@@ -11224,7 +11217,6 @@
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_farm_generic.lua",
       "bots/mode_laning_generic.lua",
       "bots/mode_roam_generic.lua"
@@ -11240,7 +11232,6 @@
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_farm_generic.lua",
       "bots/mode_laning_generic.lua"
     ]
@@ -11376,7 +11367,6 @@
       "bots/FunLib/minion_lib/minion_with_skill.lua",
       "bots/FunLib/minion_lib/vengeful_spirit.lua",
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/FunLib/utils.lua",
       "bots/hero_selection.lua",
       "bots/mode_assemble_generic.lua",
@@ -11644,7 +11634,6 @@
       "bots/FunLib/minion_lib/minion_with_skill.lua",
       "bots/FunLib/minion_lib/vengeful_spirit.lua",
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/FunLib/utils.lua",
       "bots/hero_selection.lua",
       "bots/mode_assemble_generic.lua",
@@ -11725,7 +11714,6 @@
       "bots/FunLib/minion_lib/minion_with_skill.lua",
       "bots/FunLib/minion_lib/vengeful_spirit.lua",
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/FunLib/utils.lua",
       "bots/hero_selection.lua",
       "bots/mode_assemble_generic.lua",
@@ -11847,7 +11835,6 @@
       "bots/FunLib/minion_lib/minion_with_skill.lua",
       "bots/FunLib/minion_lib/vengeful_spirit.lua",
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/FunLib/utils.lua",
       "bots/hero_selection.lua",
       "bots/mode_assemble_generic.lua",
@@ -11969,7 +11956,6 @@
       "bots/FunLib/minion_lib/minion_with_skill.lua",
       "bots/FunLib/minion_lib/vengeful_spirit.lua",
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/FunLib/utils.lua",
       "bots/hero_selection.lua",
       "bots/mode_assemble_generic.lua",
@@ -12050,7 +12036,6 @@
       "bots/FunLib/minion_lib/minion_with_skill.lua",
       "bots/FunLib/minion_lib/vengeful_spirit.lua",
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/FunLib/utils.lua",
       "bots/hero_selection.lua",
       "bots/mode_assemble_generic.lua",
@@ -12131,7 +12116,6 @@
       "bots/FunLib/minion_lib/minion_with_skill.lua",
       "bots/FunLib/minion_lib/vengeful_spirit.lua",
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/FunLib/utils.lua",
       "bots/hero_selection.lua",
       "bots/mode_assemble_generic.lua",
@@ -12273,7 +12257,6 @@
       "bots/FunLib/minion_lib/minion_with_skill.lua",
       "bots/FunLib/minion_lib/vengeful_spirit.lua",
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/FunLib/utils.lua",
       "bots/hero_selection.lua",
       "bots/mode_assemble_generic.lua",
@@ -12369,7 +12352,6 @@
     "line": 1020,
     "exported": false,
     "callers": [
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_farm_generic.lua",
       "bots/mode_laning_generic.lua"
     ]
@@ -12383,7 +12365,6 @@
     "line": 1032,
     "exported": false,
     "callers": [
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_farm_generic.lua",
       "bots/mode_laning_generic.lua"
     ]
@@ -12485,7 +12466,6 @@
     "line": 181,
     "exported": false,
     "callers": [
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_laning_generic.lua"
     ]
   },
@@ -12498,7 +12478,6 @@
     "line": 194,
     "exported": false,
     "callers": [
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_laning_generic.lua"
     ]
   },
@@ -12522,7 +12501,6 @@
       "bots/FunLib/minion_lib/minion_with_skill.lua",
       "bots/FunLib/minion_lib/vengeful_spirit.lua",
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/FunLib/utils.lua",
       "bots/hero_selection.lua",
       "bots/mode_assemble_generic.lua",
@@ -12564,10 +12542,9 @@
     "name": "PickOneAnnouncer",
     "params": "",
     "returns": "",
-    "line": 386,
+    "line": 382,
     "exported": false,
     "callers": [
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_farm_generic.lua",
       "bots/mode_laning_generic.lua"
     ]
@@ -12578,10 +12555,9 @@
     "name": "AnnounceMessages",
     "params": "",
     "returns": "",
-    "line": 397,
+    "line": 393,
     "exported": false,
     "callers": [
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/mode_farm_generic.lua",
       "bots/mode_laning_generic.lua"
     ]
@@ -12704,7 +12680,6 @@
       "bots/FunLib/minion_lib/minion_with_skill.lua",
       "bots/FunLib/minion_lib/vengeful_spirit.lua",
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/FunLib/utils.lua",
       "bots/hero_selection.lua",
       "bots/mode_assemble_generic.lua",
@@ -12821,7 +12796,6 @@
       "bots/FunLib/minion_lib/minion_with_skill.lua",
       "bots/FunLib/minion_lib/vengeful_spirit.lua",
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/FunLib/utils.lua",
       "bots/hero_selection.lua",
       "bots/mode_assemble_generic.lua",
@@ -12902,7 +12876,6 @@
       "bots/FunLib/minion_lib/minion_with_skill.lua",
       "bots/FunLib/minion_lib/vengeful_spirit.lua",
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/FunLib/utils.lua",
       "bots/hero_selection.lua",
       "bots/mode_assemble_generic.lua",
@@ -12983,7 +12956,6 @@
       "bots/FunLib/minion_lib/minion_with_skill.lua",
       "bots/FunLib/minion_lib/vengeful_spirit.lua",
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/FunLib/utils.lua",
       "bots/hero_selection.lua",
       "bots/mode_assemble_generic.lua",
@@ -13275,7 +13247,6 @@
       "bots/FunLib/minion_lib/minion_with_skill.lua",
       "bots/FunLib/minion_lib/vengeful_spirit.lua",
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/FunLib/utils.lua",
       "bots/hero_selection.lua",
       "bots/mode_assemble_generic.lua",
@@ -14101,7 +14072,6 @@
       "bots/FunLib/minion_lib/minion_with_skill.lua",
       "bots/FunLib/minion_lib/vengeful_spirit.lua",
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/FunLib/utils.lua",
       "bots/hero_selection.lua",
       "bots/mode_assemble_generic.lua",
@@ -14497,7 +14467,6 @@
       "bots/FunLib/minion_lib/minion_with_skill.lua",
       "bots/FunLib/minion_lib/vengeful_spirit.lua",
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/FunLib/utils.lua",
       "bots/hero_selection.lua",
       "bots/mode_assemble_generic.lua",
@@ -14646,7 +14615,6 @@
       "bots/FunLib/minion_lib/minion_with_skill.lua",
       "bots/FunLib/minion_lib/vengeful_spirit.lua",
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/FunLib/utils.lua",
       "bots/hero_selection.lua",
       "bots/mode_assemble_generic.lua",
@@ -14920,7 +14888,6 @@
       "bots/FunLib/minion_lib/minion_with_skill.lua",
       "bots/FunLib/minion_lib/vengeful_spirit.lua",
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/FunLib/utils.lua",
       "bots/hero_selection.lua",
       "bots/mode_assemble_generic.lua",
@@ -15753,7 +15720,6 @@
       "bots/FunLib/minion_lib/minion_with_skill.lua",
       "bots/FunLib/minion_lib/vengeful_spirit.lua",
       "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/FunLib/override_generic/mode_laning_generic.lua",
       "bots/FunLib/utils.lua",
       "bots/hero_selection.lua",
       "bots/mode_assemble_generic.lua",

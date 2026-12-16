@@ -361,10 +361,6 @@ function Think()
     end
 
     if #tick.candidates == 0 then
-        if local_mode_laning_generic then
-            local_mode_laning_generic.Think()
-        end
-
         local fLaneFrontAmount = GetLaneFrontAmount(GetTeam(), botAssignedLane, false)
         local fLaneFrontAmount_enemy = GetLaneFrontAmount(GetOpposingTeam(), botAssignedLane, false)
         local nLongestAttackRange = math.max(botAttackRange, 250, nFurthestEnemyAttackRange)

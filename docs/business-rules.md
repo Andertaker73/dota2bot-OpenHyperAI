@@ -473,10 +473,11 @@ validados na seleção e novamente no despacho.
 Esta é uma integração inicial **somente no Think ativo de Laning**. Não coleta
 intenções de modos inativos, não altera a seleção `GetDesire` do runtime, não
 limpa filas nem substitui `CanNotUseAction`/`MustReactNow`. O submodo local
-carregado para heróis especiais e os demais modos ainda podem emitir ações
-diretamente. Portanto, isto valida o contrato de dispatch, mas ainda não é a
-arbitragem global nem corrige por si só conflitos entre Push, Defend, Farm e
-Retreat.
+carregado para heróis especiais fornece apenas desejo e lane; suas ações passam
+pelo mesmo `Think` e dispatcher do modo principal. Os demais modos ainda podem
+emitir ações diretamente. Portanto, isto valida o contrato de dispatch, mas
+ainda não é a arbitragem global nem corrige por si só conflitos entre Push,
+Defend, Farm e Retreat.
 
 ## 6. Arquivos envolvidos e sequência de migração
 
@@ -487,7 +488,7 @@ Retreat.
 | `typescript/bots/FunLib/aba_push.ts` | Separar cálculo de intenção de `PushThink`; submeter movimento/ataque ao árbitro; remover ações diretas somente após adapter estar conectado. |
 | `typescript/bots/FunLib/aba_defend.ts` | Separar intenção de `DefendThink`; garantir que urgências de Ancient/responder mantenham prioridade sobre push/farm. |
 | `bots/mode_laning_generic.lua` | Fluxo padrão adaptado ao dispatcher-piloto; prioridades preservam kill secure, deny, last hit, harass, neutro e posicionamento. |
-| `bots/FunLib/override_generic/mode_laning_generic.lua` | Ainda usa ações diretas; migrar depois de validar o piloto e os casos especiais. |
+| `bots/FunLib/override_generic/mode_laning_generic.lua` | Corrigido para retornar o contrato de lane/desejo; ações usam o `Think` padrão e o mesmo dispatcher. |
 | `bots/mode_farm_generic.lua`, `bots/mode_roam_generic.lua`, `bots/mode_team_roam_generic.lua`, `bots/mode_retreat_generic.lua`, `bots/mode_attack_generic.lua` e `bots/FunLib/override_generic/mode_attack_generic.lua` | Trocar emissão direta por candidatos; preservar semântica de itens, canais, fila e alvos antes de remover chamadas `Action_*`. |
 | `bots/mode_push_tower_{top,mid,bot}_generic.lua` e `bots/mode_defend_tower_{top,mid,bot}_generic.lua` | Tornar wrappers adaptadores finos; garantir que desejos/intenção sejam coletados no ciclo correto. |
 | `bots/FunLib/action_gates.lua` / `bots/FunLib/jmz_func.lua` | Separar “ocupado” de “fila pendente”; fornecer ao árbitro a política única de preempção. Manter aliases `J.*` enquanto houver consumidores antigos. |
@@ -502,8 +503,8 @@ Retreat.
 3. O primeiro dispatcher por modo ativo está implementado para Laning. Validar
    o comportamento no jogo e continuar migrando outros modos sem alegar
    arbitragem global.
-4. Completar Laning (incluindo o submodo local de heróis especiais), migrar
-   Attack e depois Defend/Push; por fim Farm/Roam/Retreat.
+4. Laning, incluindo o submodo local de heróis especiais, está integrado.
+   Migrar Attack e depois Defend/Push; por fim Farm/Roam/Retreat.
 5. Executar `npm run build` para alterações TypeScript e `luac5.1 -p` nos Lua
    alterados/gerados; testar freeze de fila, defesa do Ancient, cast/canalização,
    TP, last hit/deny e preempção de retreat.
