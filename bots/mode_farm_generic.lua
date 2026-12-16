@@ -6,6 +6,8 @@ local Utils = require( GetScriptDirectory()..'/FunLib/utils' )
 local Version = require(GetScriptDirectory()..'/FunLib/version')
 local Localization = require( GetScriptDirectory()..'/FunLib/localization' )
 local Customize = require( GetScriptDirectory()..'/Customize/general' )
+local ActionArbiterBridge = require( GetScriptDirectory()..'/FunLib/action_arbiter_bridge' )
+local dispatchActionIntent = ActionArbiterBridge.dispatchActionIntent
 
 local bot = GetBot();
 local X = {}
@@ -542,8 +544,12 @@ function Think()
 	-- OHA FIX: Se há um alvo letal, ignore o modo atual e persiga
 	local properTarget = J.GetProperTarget(bot)
 	if J.ShouldChaseForKill(bot, properTarget) then
-					bot:Action_AttackUnit(properTarget, true)
-					return
+		dispatchActionIntent(bot, "farm.chase-for-kill", 100, {
+			kind = "attack_unit",
+			target = properTarget,
+			once = true,
+		})
+		return
 	end
 	if J.CanNotUseAction(bot) then return end
 	if J.Utils.IsBotThinkingMeaningfulAction(bot, Customize.ThinkLess, "farm") then return end
@@ -563,7 +569,11 @@ function Think()
 				and botName ~= "npc_dota_hero_bristleback"
 				and J.GetDistanceFromEnemyFountain(bot) > 2200
 			then
-				bot:Action_AttackUnit(runModeEnemyHeroes[1], true);
+				dispatchActionIntent(bot, "farm.run-mode-defend-hero", 90, {
+					kind = "attack_unit",
+					target = runModeEnemyHeroes[1],
+					once = true,
+				})
 				return;
 			end
 			local runModeBarracks  = bot:GetNearbyBarracks(botAttackRange +150,true);
@@ -575,7 +585,11 @@ function Think()
 				and not runModeBarracks[1]:HasModifier("modifier_invulnerable")
 				and not runModeBarracks[1]:HasModifier("modifier_backdoor_protection_active")
 			then
-				bot:Action_AttackUnit(runModeBarracks[1], true);
+				dispatchActionIntent(bot, "farm.run-mode-attack-barracks", 85, {
+					kind = "attack_unit",
+					target = runModeBarracks[1],
+					once = true,
+				})
 				return;
 			end
 		end
@@ -583,21 +597,33 @@ function Think()
 		then
 			if bot:GetTeam() == TEAM_RADIANT
 			then
-				bot:Action_MoveToLocation(RB);
+				dispatchActionIntent(bot, "farm.run-mode-return-radiant", 80, {
+					kind = "move_to_location",
+					location = RB,
+				})
 				return;
 			else
-				bot:Action_MoveToLocation(DB);
+				dispatchActionIntent(bot, "farm.run-mode-return-dire", 80, {
+					kind = "move_to_location",
+					location = DB,
+				})
 				return;
 			end
 		else
 			if bot:GetTeam() == TEAM_RADIANT
 			then
 			    local mLoc = J.GetLocationTowardDistanceLocation(bot,DB,-700);
-				bot:Action_MoveToLocation(mLoc);
+				dispatchActionIntent(bot, "farm.run-mode-approach-dire", 75, {
+					kind = "move_to_location",
+					location = mLoc,
+				})
 				return;
 			else
 			    local mLoc = J.GetLocationTowardDistanceLocation(bot,RB,-700);
-				bot:Action_MoveToLocation(mLoc);
+				dispatchActionIntent(bot, "farm.run-mode-approach-radiant", 75, {
+					kind = "move_to_location",
+					location = mLoc,
+				})
 				return;
 			end
 		end
@@ -643,8 +669,11 @@ function Think()
 				end
 			end
 			if J.IsValid(denyTarget) then
-				bot:SetTarget(denyTarget)
-				bot:Action_AttackUnit(denyTarget, true)
+				dispatchActionIntent(bot, "farm.deny-creep", 60, {
+					kind = "attack_unit",
+					target = denyTarget,
+					once = true,
+				})
 				return
 			end
 			-- 没有可反补的 → 打野（如果附近有野）
@@ -661,11 +690,18 @@ function Think()
 				end
 			end
 			if #nNeutrals > 0 and not bHumanFarmingHere then
-				bot:Action_AttackUnit(nNeutrals[1], true)
+				dispatchActionIntent(bot, "farm.neutral-near-human-lane", 50, {
+					kind = "attack_unit",
+					target = nNeutrals[1],
+					once = true,
+				})
 				return
 			end
 			-- 实在没活干 → 站到兵线后面等（不抢刀）
-			bot:Action_MoveToLocation(GetLaneFrontLocation(GetTeam(), bot:GetAssignedLane(), -400))
+			dispatchActionIntent(bot, "farm.wait-behind-lane", 30, {
+				kind = "move_to_location",
+				location = GetLaneFrontLocation(GetTeam(), bot:GetAssignedLane(), -400),
+			})
 			return
 		end
 		local farmTarget = J.Site.GetFarmLaneTarget(hLaneCreepList);
@@ -677,17 +713,27 @@ function Think()
 				local nEnemyTowers = bot:GetNearbyTowers(1600, true)
 				if J.IsValidBuilding(nEnemyTowers[1]) then
 					if nEnemyTowers[1]:GetAttackTarget() == bot or bot:WasRecentlyDamagedByTower(5.0) then
-						bot:Action_MoveToLocation(J.VectorAway(bot:GetLocation(), nEnemyTowers[1]:GetLocation(), 1600))
+						dispatchActionIntent(bot, "farm.evade-tower", 95, {
+							kind = "move_to_location",
+							location = J.VectorAway(bot:GetLocation(), nEnemyTowers[1]:GetLocation(), 1600),
+						})
 						return
 					end
 				end
 
 				local nFarmRange = math.max(nEffectiveRange, bot:GetAttackRange())
 				if GetUnitToUnitDistance(bot, farmTarget) > nFarmRange then
-					bot:Action_MoveToLocation(farmTarget:GetLocation());
+					dispatchActionIntent(bot, "farm.approach-lane-creep", 55, {
+						kind = "move_to_location",
+						location = farmTarget:GetLocation(),
+					})
 					return
 				else
-					bot:Action_AttackUnit(farmTarget, true);
+					dispatchActionIntent(bot, "farm.attack-lane-creep", 60, {
+						kind = "attack_unit",
+						target = farmTarget,
+						once = true,
+					})
 					return
 				end
 			end
@@ -791,12 +837,18 @@ function Think()
 			local farmTarget = J.Site.FindFarmNeutralTarget(nNeutrals)
 			if J.IsValid(farmTarget)
 			then
-				bot:SetTarget(farmTarget);
-				bot:Action_AttackUnit(farmTarget, true);
+				dispatchActionIntent(bot, "farm.attack-neutral", 50, {
+					kind = "attack_unit",
+					target = farmTarget,
+					once = true,
+				})
 				return;
 			elseif J.IsValid(nNeutrals[1]) then
-				bot:SetTarget(nNeutrals[1]);
-				bot:Action_AttackUnit(nNeutrals[1], true);
+				dispatchActionIntent(bot, "farm.attack-nearest-neutral", 45, {
+					kind = "attack_unit",
+					target = nNeutrals[1],
+					once = true,
+				})
 				return;
 			end
 
@@ -807,7 +859,10 @@ function Think()
 			then
 				if J.IsValid(hLaneCreepList[1])
 				then
-					bot:Action_MoveToLocation( hLaneCreepList[1]:GetLocation() );
+					dispatchActionIntent(bot, "farm.approach-lane-creeps", 50, {
+						kind = "move_to_location",
+						location = hLaneCreepList[1]:GetLocation(),
+					})
 					return;
 				end
 
@@ -815,7 +870,10 @@ function Think()
 
 				if X.CouldBlade(bot,targetFarmLoc) then return end;
 
-				bot:Action_MoveToLocation(targetFarmLoc);
+				dispatchActionIntent(bot, "farm.approach-neutral-camp", 50, {
+					kind = "move_to_location",
+					location = targetFarmLoc,
+				})
 				return;
 		else
 			local neutralCreeps = bot:GetNearbyCreeps(1000, true);
@@ -827,8 +885,11 @@ function Think()
 				local farmTarget = J.Site.FindFarmNeutralTarget(neutralCreeps)
 				if J.IsValid(farmTarget)
 				then
-					bot:SetTarget(farmTarget);
-					bot:Action_AttackUnit(farmTarget, true);
+					dispatchActionIntent(bot, "farm.attack-camp-neutral", 50, {
+						kind = "attack_unit",
+						target = farmTarget,
+						once = true,
+					})
 					return;
 				end
 
@@ -844,8 +905,11 @@ function Think()
 					local farmTarget = J.Site.FindFarmNeutralTarget(neutralCreeps)
 					if J.IsValid(farmTarget)
 					then
-						bot:SetTarget(farmTarget);
-						bot:Action_AttackUnit(farmTarget, true);
+						dispatchActionIntent(bot, "farm.attack-repicked-neutral", 50, {
+							kind = "attack_unit",
+							target = farmTarget,
+							once = true,
+						})
 						return;
 					end
 			else
@@ -853,17 +917,29 @@ function Think()
 				local farmTarget = J.Site.FindFarmNeutralTarget(neutralCreeps)
 				if J.IsValid(farmTarget)
 				then
-					bot:SetTarget(farmTarget);
-					bot:Action_AttackUnit(farmTarget, true);
+					dispatchActionIntent(bot, "farm.attack-available-neutral", 50, {
+						kind = "attack_unit",
+						target = farmTarget,
+						once = true,
+					})
 					return;
 				end
 
-				if cDist > 200 then bot:Action_MoveToLocation(targetFarmLoc) return end
+				if cDist > 200 then
+					dispatchActionIntent(bot, "farm.return-to-neutral-camp", 45, {
+						kind = "move_to_location",
+						location = targetFarmLoc,
+					})
+					return
+				end
 			end
 		end
 	end
 
-	bot:Action_MoveToLocation( ( RB + DB )/2 );
+	dispatchActionIntent(bot, "farm.fallback-to-map-center", 20, {
+		kind = "move_to_location",
+		location = ( RB + DB )/2,
+	})
 	return;
 end
 

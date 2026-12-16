@@ -420,20 +420,20 @@
 
 | Função | Parâmetros | Retorno | Exportada | Chamada por | Linha |
 |---|---|---|---|---|---|
-| `GetDesire` | — | — | não | bots/--mode_item_generic.lua<br>bots/BotLib/hero_muerta.lua<br>bots/FunLib/aba_special_units.lua<br>bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/FunLib/override_generic/mode_laning_generic.lua | 57 |
-| `GetDesireHelper` | — | — | não | bots/mode_outpost_generic.lua<br>bots/mode_retreat_generic.lua<br>bots/mode_roam_generic.lua<br>bots/mode_roshan_generic.lua<br>bots/mode_secret_shop_generic.lua | 66 |
-| `OnStart` | — | — | não | bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/mode_attack_generic.lua<br>bots/mode_outpost_generic.lua<br>bots/mode_roam_generic.lua<br>bots/mode_rune_generic.lua | 528 |
-| `OnEnd` | — | — | não | bots/FunLib/aba_defend.lua<br>bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/mode_assemble_generic.lua<br>bots/mode_attack_generic.lua<br>bots/mode_outpost_generic.lua | 532 |
-| `Think` | — | — | não | bots/BotLib/hero_muerta.lua<br>bots/Buff/Timers.lua<br>bots/FretBots/Timers.lua<br>bots/FunLib/aba_minion.lua<br>bots/FunLib/aba_special_units.lua | 541 |
-| `X.IsNearLaneFront` | bot | — | não | bots/BotLib/hero_skeleton_king.lua | 870 |
-| `X.IsUnitAroundLocation` | vLoc, nRadius | — | não | bots/mode_rune_generic.lua | 884 |
-| `X.CouldBlade` | bot, nLocation | — | não | — | 899 |
-| `X.CouldBlink` | bot, nLocation | — | não | bots/mode_rune_generic.lua | 932 |
-| `X.IsLocCanBeSeen` | vLoc | — | não | — | 1003 |
-| `PickOneAnnouncer` | — | — | não | bots/mode_laning_generic.lua | 1020 |
-| `AnnounceMessages` | — | — | não | bots/mode_laning_generic.lua | 1032 |
-| `X.ShouldRun` | bot | — | não | bots/mode_retreat_generic.lua | 1076 |
-| `X.IsThereT3Detroyed` | — | — | não | — | 1337 |
+| `GetDesire` | — | — | não | bots/--mode_item_generic.lua<br>bots/BotLib/hero_muerta.lua<br>bots/FunLib/aba_special_units.lua<br>bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/FunLib/override_generic/mode_laning_generic.lua | 59 |
+| `GetDesireHelper` | — | — | não | bots/mode_outpost_generic.lua<br>bots/mode_retreat_generic.lua<br>bots/mode_roam_generic.lua<br>bots/mode_roshan_generic.lua<br>bots/mode_secret_shop_generic.lua | 68 |
+| `OnStart` | — | — | não | bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/mode_attack_generic.lua<br>bots/mode_outpost_generic.lua<br>bots/mode_roam_generic.lua<br>bots/mode_rune_generic.lua | 530 |
+| `OnEnd` | — | — | não | bots/FunLib/aba_defend.lua<br>bots/FunLib/override_generic/mode_attack_generic.lua<br>bots/mode_assemble_generic.lua<br>bots/mode_attack_generic.lua<br>bots/mode_outpost_generic.lua | 534 |
+| `Think` | — | — | não | bots/BotLib/hero_muerta.lua<br>bots/Buff/Timers.lua<br>bots/FretBots/Timers.lua<br>bots/FunLib/aba_minion.lua<br>bots/FunLib/aba_special_units.lua | 543 |
+| `X.IsNearLaneFront` | bot | — | não | bots/BotLib/hero_skeleton_king.lua | 946 |
+| `X.IsUnitAroundLocation` | vLoc, nRadius | — | não | bots/mode_rune_generic.lua | 960 |
+| `X.CouldBlade` | bot, nLocation | — | não | — | 975 |
+| `X.CouldBlink` | bot, nLocation | — | não | bots/mode_rune_generic.lua | 1008 |
+| `X.IsLocCanBeSeen` | vLoc | — | não | — | 1079 |
+| `PickOneAnnouncer` | — | — | não | bots/mode_laning_generic.lua | 1096 |
+| `AnnounceMessages` | — | — | não | bots/mode_laning_generic.lua | 1108 |
+| `X.ShouldRun` | bot | — | não | bots/mode_retreat_generic.lua | 1152 |
+| `X.IsThereT3Detroyed` | — | — | não | — | 1413 |
 
 ## `bots/mode_laning_generic.lua`
 

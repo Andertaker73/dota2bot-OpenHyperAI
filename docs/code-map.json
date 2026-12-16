@@ -12176,7 +12176,7 @@
     "name": "GetDesire",
     "params": "",
     "returns": "",
-    "line": 57,
+    "line": 59,
     "exported": false,
     "callers": [
       "bots/--mode_item_generic.lua",
@@ -12213,7 +12213,7 @@
     "name": "GetDesireHelper",
     "params": "",
     "returns": "",
-    "line": 66,
+    "line": 68,
     "exported": false,
     "callers": [
       "bots/mode_farm_generic.lua",
@@ -12233,7 +12233,7 @@
     "name": "OnStart",
     "params": "",
     "returns": "",
-    "line": 528,
+    "line": 530,
     "exported": false,
     "callers": [
       "bots/FunLib/override_generic/mode_attack_generic.lua",
@@ -12252,7 +12252,7 @@
     "name": "OnEnd",
     "params": "",
     "returns": "",
-    "line": 532,
+    "line": 534,
     "exported": false,
     "callers": [
       "bots/FunLib/aba_defend.lua",
@@ -12274,7 +12274,7 @@
     "name": "Think",
     "params": "",
     "returns": "",
-    "line": 541,
+    "line": 543,
     "exported": false,
     "callers": [
       "bots/BotLib/hero_muerta.lua",
@@ -12317,7 +12317,7 @@
     "name": "X.IsNearLaneFront",
     "params": "bot",
     "returns": "",
-    "line": 870,
+    "line": 946,
     "exported": false,
     "callers": [
       "bots/BotLib/hero_skeleton_king.lua",
@@ -12330,7 +12330,7 @@
     "name": "X.IsUnitAroundLocation",
     "params": "vLoc, nRadius",
     "returns": "",
-    "line": 884,
+    "line": 960,
     "exported": false,
     "callers": [
       "bots/mode_farm_generic.lua",
@@ -12343,7 +12343,7 @@
     "name": "X.CouldBlade",
     "params": "bot, nLocation",
     "returns": "",
-    "line": 899,
+    "line": 975,
     "exported": false,
     "callers": [
       "bots/mode_farm_generic.lua"
@@ -12355,7 +12355,7 @@
     "name": "X.CouldBlink",
     "params": "bot, nLocation",
     "returns": "",
-    "line": 932,
+    "line": 1008,
     "exported": false,
     "callers": [
       "bots/mode_farm_generic.lua",
@@ -12368,7 +12368,7 @@
     "name": "X.IsLocCanBeSeen",
     "params": "vLoc",
     "returns": "",
-    "line": 1003,
+    "line": 1079,
     "exported": false,
     "callers": [
       "bots/mode_farm_generic.lua"
@@ -12380,7 +12380,7 @@
     "name": "PickOneAnnouncer",
     "params": "",
     "returns": "",
-    "line": 1020,
+    "line": 1096,
     "exported": false,
     "callers": [
       "bots/mode_farm_generic.lua",
@@ -12393,7 +12393,7 @@
     "name": "AnnounceMessages",
     "params": "",
     "returns": "",
-    "line": 1032,
+    "line": 1108,
     "exported": false,
     "callers": [
       "bots/mode_farm_generic.lua",
@@ -12406,7 +12406,7 @@
     "name": "X.ShouldRun",
     "params": "bot",
     "returns": "",
-    "line": 1076,
+    "line": 1152,
     "exported": false,
     "callers": [
       "bots/mode_farm_generic.lua",
@@ -12419,7 +12419,7 @@
     "name": "X.IsThereT3Detroyed",
     "params": "",
     "returns": "",
-    "line": 1337,
+    "line": 1413,
     "exported": false,
     "callers": [
       "bots/mode_farm_generic.lua"

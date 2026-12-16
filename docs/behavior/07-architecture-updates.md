@@ -10,6 +10,7 @@ Este documento registra as refatorações e correções estruturais implementada
 - **Dispatch no Attack:** Os modos de Attack genérico e de heróis especiais agora enviam seus movimentos/ataques selecionados ao dispatcher. Permanecem os gates e as regras de escolha existentes; esta etapa não arbitra entre modos nem muda casts, itens ou limpezas de fila.
 - **Dispatch em Defend:** Movimentos, ataques e `Action_AttackMove` de `DefendThink` agora passam pelo árbitro. O cast de TP continua direto até haver suporte tipado e validado a intents de habilidade; a seleção de destino, o compromisso após TP e os gates permanecem inalterados.
 - **Dispatch em Push:** Ataques e movimentos de `PushThink` agora usam a ponte TypeScript compartilhada com Defend. `GetPushDesire` deixou de emitir o ataque ao Ancient durante a avaliação do desejo; a intenção equivalente é executada somente pelo `Think` do Push ativo. Isso continua sendo dispatch por modo, não arbitragem global.
+- **Dispatch em Farm:** Ataques e movimentos de `mode_farm_generic.lua` usam a mesma ponte. O clear de fila ao entrar em `runMode` e casts de itens/habilidades permanecem diretos, pois não são intents suportadas; os gates e a seleção de alvo/localização não mudaram.
 
 ## 2. Comportamentos e Regras de Negócio Adicionadas
 - **Defesa do Ancient:** `aba_defend.ts` agora força a âncora (ponto de encontro) no Ancient se ele estiver sob ataque, ignorando a lane.

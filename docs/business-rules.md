@@ -80,7 +80,7 @@ Fonte: `bots/mode_farm_generic.lua` (`GetDesire`, `GetDesireHelper`,
 | Regra observada | Limiar/resultado |
 |---|---|
 | Bloqueios iniciais | `NONE` na fase de laning, antes de 50 s, morto, durante Roshan/Tormentor (com exceções de clone), e quando certos modos ativos (Retreat, Rune, Ward, Outpost etc.) têm desejo `>0`. Ping de defesa recente nos últimos 5 s também retorna `NONE`. |
-| Corrida/urgência de compra | `ShouldRun()` retorna desejo `BOT_MODE_DESIRE_ABSOLUTE * 1.1`; a ação atual é limpa ao entrar nessa corrida. |
+| Corrida/urgência de compra | `ShouldRun()` retorna desejo `BOT_MODE_DESIRE_ABSOLUTE * 1.1`; `Action_ClearActions(true)` continua limpando a ação atual diretamente ao entrar nessa corrida. |
 | Cap gradual | Desejo de farm cresce de `0.35` para `0.5`, entre 10–20 min (normal) ou 8–14 min (Turbo). |
 | Farm de lane | Desejo remapeia HP `0.2..0.7` para `0.4..HIGH`, limitado pelo cap gradual. Fallback de lane segura: `0.35..HIGH`, também limitado pelo cap. |
 | Farm de acampamento | HP `0.2..0.7` remapeado de `0.4..VERYHIGH`, limitado pelo cap. Se HP absoluto `<=200`, retorna `VERYLOW`. |
@@ -214,7 +214,7 @@ unidade/posição ou desejo, conforme indicado.
 | `bots/mode_laning_generic.lua` | `GetDesire()` / `Think()` | nenhum; estado de bot/mundo | Desejo Laning; `Think` escolhe deny, last hit, harass, neutro ou posição. |
 | `bots/mode_laning_generic.lua` | `GetBestHarassTarget(enemies, range)` | lista de inimigos, alcance | `Unit \| nil`; melhor alvo de harass pelo score local. |
 | `bots/mode_farm_generic.lua` | `GetDesire()` / `GetDesireHelper()` | nenhum | Desejo Farm; helper aplica exclusões, cap e seleção de local/camp. |
-| `bots/mode_farm_generic.lua` | `Think()` / `OnStart()` / `OnEnd()` | nenhum | `Think` emite ações; hooks inicializam/resetam estado do modo. |
+| `bots/mode_farm_generic.lua` | `Think()` / `OnStart()` / `OnEnd()` | nenhum | `Think` envia ataques e movimentos pela ponte do árbitro; clear de fila e casts de itens/habilidades continuam diretos. Hooks inicializam/resetam estado do modo. |
 | `bots/mode_roam_generic.lua` | `GetDesire()` / `GetDesireHelper()` / `Think()` | nenhum | Desejo Roam; helper calcula casos especiais; `Think` executa roam e gank. |
 | `bots/mode_roam_generic.lua` | `ActualGankDesire()` / `CheckLaneToGank(position)` | posição do bot | Desejo; `CheckLaneToGank` guarda lane escolhida em estado do módulo. |
 | `bots/mode_team_roam_generic.lua` | `GetDesire()` / `GetDesireHelper()` / `Think()` | nenhum | Desejo Team Roam; execução de assistência, alvos, itens e ações. |
