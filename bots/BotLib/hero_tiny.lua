@@ -2,6 +2,8 @@ local X = {}
 local bot = GetBot()
 
 local J = require( GetScriptDirectory()..'/FunLib/jmz_func' )
+local ActionArbiterBridge = require( GetScriptDirectory()..'/FunLib/action_arbiter_bridge' )
+local dispatchActionIntent = ActionArbiterBridge.dispatchActionIntent
 local Minion = dofile( GetScriptDirectory()..'/FunLib/aba_minion' )
 local sTalentList = J.Skill.GetTalentList( bot )
 local sAbilityList = J.Skill.GetAbilityList( bot )
@@ -168,7 +170,12 @@ function X.SkillsComplement()
 	BlinkTossDesire, BlinkTossTarget = X.ConsiderBlinkToss()
 	if BlinkTossDesire > 0
 	then
-		bot:Action_ClearActions(false)
+		if not dispatchActionIntent(bot, "tiny.blink-toss-clear-queue", 90, {
+			kind = "clear_actions",
+			stop = false,
+		}) then
+			return
+		end
 		bot:ActionQueue_UseAbilityOnLocation(Blink, BlinkLocation)
 		bot:ActionQueue_Delay(0.1)
 		bot:ActionQueue_UseAbilityOnEntity(Toss, BlinkTossTarget)
