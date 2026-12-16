@@ -200,7 +200,7 @@ unidade/posição ou desejo, conforme indicado.
 | Arquivo | Função/interface | Parâmetros | Retorno / efeito |
 |---|---|---|---|
 | `typescript/bots/FunLib/aba_push.ts` | `GetPushDesire(bot, lane)` / `GetPushDesireHelper(bot, lane)` | `Unit`, `Lane` | `BotModeDesire`; computa e publica desejo de push. |
-| `typescript/bots/FunLib/aba_push.ts` | `PushThink(bot, lane)` | `Unit`, `Lane` | `void`; aplica gates, escolhe alvo e executa movimento/ataque. |
+| `typescript/bots/FunLib/aba_push.ts` | `PushThink(bot, lane)` | `Unit`, `Lane` | `void`; aplica gates, seleciona a ação de Push e envia ataques/movimentos pela ponte do árbitro. |
 | `typescript/bots/FunLib/aba_push.ts` | `WhichLaneToPush(bot, lane)` | `Unit`, `Lane` | `Lane`; escolhe lane. |
 | `typescript/bots/FunLib/aba_push.ts` | `CanBeAttacked(building)`, `FindBestHGTarget(bot, radius, targetLoc?)` | prédio/unidade, bot, raio/local | `boolean` / `Unit \| null`; valida ou seleciona objetivo. |
 | `typescript/bots/FunLib/aba_defend.ts` | `ShouldDefend(bot, building, radius)` | `Unit`, `Unit \| null`, raio | `boolean`; determina se este bot deve responder ao prédio. |
@@ -235,6 +235,8 @@ unidade/posição ou desejo, conforme indicado.
 1. **Desejo do modo não é prioridade de ação.** O engine seleciona um modo pelo
    desejo; dentro de Laning, existe uma ordem separada de ações. Um retorno de
    desejo alto não garante que o `Think` correspondente consiga emitir a ação.
+   `GetPushDesire` é cálculo de desejo: não deve emitir ações; ataques e
+   movimentos do Push são despachados no `PushThink` ativo.
 2. **Laning emite movimento repetidamente; Attack precisa interromper esse
    movimento.** `mode_attack_generic.lua` registra explicitamente que chamar
    `CanNotUseAction` no `GetDesire` ou usar o mesmo gate no `Think` impediria

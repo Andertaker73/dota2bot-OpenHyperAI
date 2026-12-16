@@ -56,7 +56,7 @@ Os bots recuam temporariamente (sem trocar de modo) se:
 |---|---|---|---|
 | `enemyT3OrRaxDown` | `aba_push.ts` | `boolean` | Ativa o Finishing Strike |
 | `nMaxDesire` (finish) | `aba_push.ts` | 0.99 | Desejo quando em Finishing Strike |
-| `StartToPushTime` | `aba_push.ts` | 10 min | Tempo mínimo para considerar pushes agressivos |
+| `StartToPushTime` | `aba_push.ts` | 7 min | Tempo mínimo para considerar pushes agressivos |
 | `forceGroupPushLevel` | `aba_push.ts` | 1 a 3 | Tolerância a desvantagem numérica durante o push |
 
 ---
@@ -74,3 +74,13 @@ Os bots recuam temporariamente (sem trocar de modo) se:
 ### 6.C — Finishing Strike (Base Caindo)
 **Setup**: T3 inimigo caiu, time no rax. 4 inimigos atacam o Ancient aliado (< 30% HP).
 **Esperado**: O time inteiro (todos os 5) recua imediatamente para defender o Ancient.
+
+## 7. Dispatch de ações do Push
+
+`GetPushDesire` calcula apenas o desejo. Ataques, recuos e movimentos são
+emitidos por `PushThink` através de `action_arbiter_bridge.ts`, que submete a
+intenção ao `action_arbiter.lua`. Isso também move o ataque ao Ancient que
+antes era disparado durante o cálculo do desejo para o `Think` do modo Push.
+
+Esse piloto organiza as ações dentro do Push; não arbitra entre Push e modos
+ativos concorrentes, não limpa filas e não substitui os gates existentes.

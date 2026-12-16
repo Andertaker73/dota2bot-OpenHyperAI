@@ -80,6 +80,8 @@ local GetBaseThreatLevel = ____responder_policy.GetBaseThreatLevel
 local ____aba_defend = require(GetScriptDirectory().."/FunLib/aba_defend")
 local GetThreatenedBuilding = ____aba_defend.GetThreatenedBuilding
 local GetThreatenedLane = ____aba_defend.GetThreatenedLane
+local ____action_arbiter_bridge = require(GetScriptDirectory().."/FunLib/action_arbiter_bridge")
+local dispatchActionIntent = ____action_arbiter_bridge.dispatchActionIntent
 function GetHumanLanePressureLane()
     local team = GetTeam()
     local enemyTeam = GetOpposingTeam()
@@ -489,8 +491,6 @@ function ____exports.GetPushDesireHelper(bot, lane)
         return BotModeDesire.High
     end
     if hEnemyAncient and GetUnitToUnitDistance(bot, hEnemyAncient) < nSearchRange * 0.5 and jmz.CanBeAttacked(hEnemyAncient) and not bot:WasRecentlyDamagedByAnyHero(1) and jmz.GetHP(bot) > 0.5 and not ____exports.HasBackdoorProtect(hEnemyAncient) then
-        bot:SetTarget(hEnemyAncient)
-        bot:Action_AttackUnit(hEnemyAncient, true)
         return RemapValClamped(
             jmz.GetHP(bot),
             0,
@@ -1066,7 +1066,7 @@ function ____exports.PushThink(bot, lane)
         if bot:GetActualIncomingDamage(nDamage, DamageType.Physical) / bot:GetHealth() > 0.15 or #nAllyCreeps > 2 then
             local retreat = math.min(fDeltaFromFront - 200, -300)
             local retreatLoc = GetLaneFrontLocation(gameState.team, lane, retreat)
-            bot:Action_MoveToLocation(retreatLoc)
+            dispatchActionIntent(bot, "push.tower-retreat", 95, {kind = "move_to_location", location = retreatLoc})
             return
         end
     end
@@ -1075,8 +1075,14 @@ function ____exports.PushThink(bot, lane)
         hEnemyAncient:GetLocation(),
         1600
     )
-    if hEnemyAncient and botState.distanceToAncient < 1000 and jmz.CanBeAttacked(hEnemyAncient) and not ____exports.HasBackdoorProtect(hEnemyAncient) and (#____exports.GetAllyHeroesAttackingUnit(hEnemyAncient) >= 3 or #____exports.GetAllyCreepsAttackingUnit(hEnemyAncient) >= 4 or hEnemyAncient:GetHealthRegen() < 20 or (alliesNearAncient and #alliesNearAncient or 0) >= 4) then
-        bot:Action_AttackUnit(hEnemyAncient, true)
+    local alliesNearBot = jmz.GetAlliesNearLoc(
+        bot:GetLocation(),
+        1500
+    )
+    local canJoinPushGroup = #alliesNearBot >= 2 or getActivePushGroupSize(bot, lane) >= 2 and jmz.GetHP(bot) >= 0.35 and GetBaseThreatLevel() < BaseThreatLevel.Inner
+    local closeAncientFinishingIntent = botState.distanceToAncient < 1000 and not bot:WasRecentlyDamagedByAnyHero(1) and botHp > 0.5 and canJoinPushGroup
+    if hEnemyAncient and botState.distanceToAncient < 1000 and jmz.CanBeAttacked(hEnemyAncient) and not ____exports.HasBackdoorProtect(hEnemyAncient) and (closeAncientFinishingIntent or #____exports.GetAllyHeroesAttackingUnit(hEnemyAncient) >= 3 or #____exports.GetAllyCreepsAttackingUnit(hEnemyAncient) >= 4 or hEnemyAncient:GetHealthRegen() < 20 or (alliesNearAncient and #alliesNearAncient or 0) >= 4) then
+        dispatchActionIntent(bot, "push.ancient-finishing-strike", 100, {kind = "attack_unit", target = hEnemyAncient, once = true})
         return
     end
     local nRange = math.min(700 + botAttackRange, 1600)
@@ -1109,7 +1115,7 @@ function ____exports.PushThink(bot, lane)
                     __continue167 = true
                     break
                 end
-                bot:Action_AttackUnit(creep, true)
+                dispatchActionIntent(bot, "push.thin-lane-creep", 45, {kind = "attack_unit", target = creep, once = true})
                 return
             until true
             if not __continue167 then
@@ -1120,19 +1126,27 @@ function ____exports.PushThink(bot, lane)
     local hgTarget = SelectOrStickHGTarget(bot, lane, targetLoc)
     if hgTarget then
         if jmz.IsInRange(bot, hgTarget, botAttackRange + 150) then
-            bot:Action_AttackUnit(hgTarget, true)
+            dispatchActionIntent(bot, "push.attack-high-ground-objective", 85, {kind = "attack_unit", target = hgTarget, once = true})
         else
-            bot:Action_MoveToLocation(hgTarget:GetLocation())
+            dispatchActionIntent(
+                bot,
+                "push.approach-high-ground-objective",
+                75,
+                {
+                    kind = "move_to_location",
+                    location = hgTarget:GetLocation()
+                }
+            )
         end
         return
     end
     if botState.distanceToTargetLoc > 500 then
-        bot:Action_MoveToLocation(targetLoc)
+        dispatchActionIntent(bot, "push.approach-lane-front", 60, {kind = "move_to_location", location = targetLoc})
         return
     else
         if DotaTime() >= fNextMovementTime then
             local attackMoveLoc = jmz.GetRandomLocationWithinDist(targetLoc, 0, 400)
-            bot:Action_AttackMove(attackMoveLoc)
+            dispatchActionIntent(bot, "push.hold-lane-space", 40, {kind = "attack_move", location = attackMoveLoc})
             fNextMovementTime = DotaTime() + RandomFloat(0.05, 0.3)
             return
         end

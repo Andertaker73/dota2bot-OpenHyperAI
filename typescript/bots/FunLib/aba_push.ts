@@ -6,6 +6,7 @@ import { IsValidUnit, GetLocationToLocationDistance, RadiantFountainTpPoint, Dir
 import { getGlobalGameState, getGlobalLocationState, getGlobalUnitState, getCachedAlliesNearLoc, getCachedEnemiesNearLoc, autoCleanupCache, getCachedData } from "./global_cache";
 import { BaseThreatLevel, GetDesignatedResponders, GetBaseThreatLevel } from "./responder_policy";
 import { GetThreatenedBuilding, GetThreatenedLane } from "./aba_defend";
+import { dispatchActionIntent } from "./action_arbiter_bridge";
 
 Customize.ThinkLess = Customize.Enable ? Customize.ThinkLess : 1;
 
@@ -524,8 +525,6 @@ export function GetPushDesireHelper(bot: Unit, lane: Lane): BotModeDesire {
         jmz.GetHP(bot) > 0.5 &&
         !HasBackdoorProtect(hEnemyAncient)
     ) {
-        bot.SetTarget(hEnemyAncient);
-        bot.Action_AttackUnit(hEnemyAncient, true);
         return RemapValClamped(jmz.GetHP(bot), 0, 0.5, BotModeDesire.None, 0.98) as BotModeDesire;
     }
 
@@ -947,7 +946,10 @@ export function PushThink(bot: Unit, lane: Lane): void {
         if (bot.GetActualIncomingDamage(nDamage, DamageType.Physical) / bot.GetHealth() > 0.15 || nAllyCreeps.length > 2) {
             const retreat = Math.min(fDeltaFromFront - 200, -300);
             const retreatLoc = GetLaneFrontLocation(gameState.team, lane, retreat);
-            bot.Action_MoveToLocation(retreatLoc);
+            dispatchActionIntent(bot, "push.tower-retreat", 95, {
+                kind: "move_to_location",
+                location: retreatLoc,
+            });
             return;
         }
     }
@@ -955,17 +957,33 @@ export function PushThink(bot: Unit, lane: Lane): void {
     // 7) Ancient-endgame logic: if we're in range and it's hittable, do it
     hEnemyAncient = gameState.enemyAncient;
     const alliesNearAncient = hEnemyAncient && jmz.GetAlliesNearLoc(hEnemyAncient.GetLocation(), 1600);
+    const alliesNearBot = jmz.GetAlliesNearLoc(bot.GetLocation(), 1500);
+    const canJoinPushGroup =
+        alliesNearBot.length >= 2 ||
+        (getActivePushGroupSize(bot, lane) >= 2 &&
+            jmz.GetHP(bot) >= 0.35 &&
+            GetBaseThreatLevel() < BaseThreatLevel.Inner);
+    const closeAncientFinishingIntent =
+        botState.distanceToAncient < 1000 &&
+        !bot.WasRecentlyDamagedByAnyHero(1) &&
+        botHp > 0.5 &&
+        canJoinPushGroup;
     if (
         hEnemyAncient &&
         botState.distanceToAncient < 1000 &&
         jmz.CanBeAttacked(hEnemyAncient) &&
         !HasBackdoorProtect(hEnemyAncient) &&
-        (GetAllyHeroesAttackingUnit(hEnemyAncient).length >= 3 ||
+        (closeAncientFinishingIntent ||
+            GetAllyHeroesAttackingUnit(hEnemyAncient).length >= 3 ||
             GetAllyCreepsAttackingUnit(hEnemyAncient).length >= 4 ||
             hEnemyAncient.GetHealthRegen() < 20 ||
             (alliesNearAncient?.length ?? 0) >= 4)
     ) {
-        bot.Action_AttackUnit(hEnemyAncient, true);
+        dispatchActionIntent(bot, "push.ancient-finishing-strike", 100, {
+            kind: "attack_unit",
+            target: hEnemyAncient,
+            once: true,
+        });
         return;
     }
 
@@ -991,7 +1009,11 @@ export function PushThink(bot: Unit, lane: Lane): void {
 
         if (bTowerNearby && GetUnitToLocationDistance(creep, vTeamFountain) >= towerDistanceToFountain) continue;
 
-        bot.Action_AttackUnit(creep, true);
+        dispatchActionIntent(bot, "push.thin-lane-creep", 45, {
+            kind: "attack_unit",
+            target: creep,
+            once: true,
+        });
         return;
     }
 
@@ -1000,21 +1022,34 @@ export function PushThink(bot: Unit, lane: Lane): void {
     const hgTarget = SelectOrStickHGTarget(bot, lane, targetLoc);
     if (hgTarget) {
         if (jmz.IsInRange(bot, hgTarget, botAttackRange + 150)) {
-            bot.Action_AttackUnit(hgTarget, true);
+            dispatchActionIntent(bot, "push.attack-high-ground-objective", 85, {
+                kind: "attack_unit",
+                target: hgTarget,
+                once: true,
+            });
         } else {
-            bot.Action_MoveToLocation(hgTarget.GetLocation());
+            dispatchActionIntent(bot, "push.approach-high-ground-objective", 75, {
+                kind: "move_to_location",
+                location: hgTarget.GetLocation(),
+            });
         }
         return;
     }
 
     // 10) Movement fallback: path to approach point, then do small attack-move jitter to hold space
     if (botState.distanceToTargetLoc > 500) {
-        bot.Action_MoveToLocation(targetLoc);
+        dispatchActionIntent(bot, "push.approach-lane-front", 60, {
+            kind: "move_to_location",
+            location: targetLoc,
+        });
         return;
     } else {
         if (DotaTime() >= fNextMovementTime) {
             const attackMoveLoc = jmz.GetRandomLocationWithinDist(targetLoc, 0, 400);
-            bot.Action_AttackMove(attackMoveLoc);
+            dispatchActionIntent(bot, "push.hold-lane-space", 40, {
+                kind: "attack_move",
+                location: attackMoveLoc,
+            });
             fNextMovementTime = DotaTime() + RandomFloat(0.05, 0.3);
             return;
         }

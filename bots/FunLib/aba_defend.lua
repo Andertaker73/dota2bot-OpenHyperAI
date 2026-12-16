@@ -308,6 +308,8 @@ local getGlobalGameState = ____global_cache.getGlobalGameState
 local getGlobalLocationState = ____global_cache.getGlobalLocationState
 local getGlobalUnitState = ____global_cache.getGlobalUnitState
 local GetHighGroundEdgeWaitPoint = ____global_cache.GetHighGroundEdgeWaitPoint
+local ____action_arbiter_bridge = require(GetScriptDirectory().."/FunLib/action_arbiter_bridge")
+local dispatchActionIntent = ____action_arbiter_bridge.dispatchActionIntent
 function getDefendState(bot)
     if not bot._defend then
         bot._defend = {
@@ -334,19 +336,19 @@ function _recentHeroCountNear(loc, r, window)
     local cnt = 0
     for ____, id in ipairs(GetTeamPlayers(gameState.enemyTeam)) do
         do
-            local __continue10
+            local __continue9
             repeat
                 if not IsHeroAlive(id) then
-                    __continue10 = true
+                    __continue9 = true
                     break
                 end
                 local info = GetHeroLastSeenInfo(id)
                 if info and info[1] and info[1].time_since_seen <= window and GetLocationToLocationDistance(info[1].location, loc) <= r then
                     cnt = cnt + 1
                 end
-                __continue10 = true
+                __continue9 = true
             until true
-            if not __continue10 then
+            if not __continue9 then
                 break
             end
         end
@@ -404,20 +406,20 @@ function ____exports.GetHumanLanePressureLane()
         local i = 1
         while i <= teamSize do
             do
-                local __continue28
+                local __continue27
                 repeat
                     local member = GetTeamMember(i)
                     if not member or not jmz.IsValidHero(member) then
-                        __continue28 = true
+                        __continue27 = true
                         break
                     end
                     local pid = member:GetPlayerID()
                     if pid < 0 or IsPlayerBot(pid) then
-                        __continue28 = true
+                        __continue27 = true
                         break
                     end
                     if not IsHeroAlive(pid) then
-                        __continue28 = true
+                        __continue27 = true
                         break
                     end
                     local mode = member:GetActiveMode()
@@ -430,9 +432,9 @@ function ____exports.GetHumanLanePressureLane()
                     if mode == BotMode.DefendTowerBot then
                         return Lane.Bot
                     end
-                    __continue28 = true
+                    __continue27 = true
                 until true
-                if not __continue28 then
+                if not __continue27 then
                     break
                 end
             end
@@ -574,10 +576,10 @@ function ____exports.GetThreatenedBuilding(lane)
     local bestEnemyCount = 0
     for ____, building in ipairs(candidates) do
         do
-            local __continue52
+            local __continue51
             repeat
                 if not IsValidBuildingTarget(building) then
-                    __continue52 = true
+                    __continue51 = true
                     break
                 end
                 local enemyCount = #jmz.GetLastSeenEnemiesNearLoc(
@@ -588,9 +590,9 @@ function ____exports.GetThreatenedBuilding(lane)
                     bestBuilding = building
                     bestEnemyCount = enemyCount
                 end
-                __continue52 = true
+                __continue51 = true
             until true
-            if not __continue52 then
+            if not __continue51 then
                 break
             end
         end
@@ -1405,29 +1407,10 @@ if not okLoc then
     Localization = {Get = function(_) return "Defend here!" end}
 end
 Customize = require(GetScriptDirectory().."/Customize/general")
-local ActionArbiter = dofile(GetScriptDirectory() .. "/FunLib/action_arbiter")
 ____exports.BaseThreatLevel = BaseThreatLevel
 ____exports.GetBaseThreatLevel = GetBaseThreatLevel
 ____exports.GetDesignatedResponders = GetDesignatedResponders
 ____exports.IsEnemyThreatNearOurBase = IsEnemyThreatNearOurBase
-local function dispatchDefendIntent(bot, source, priority, intent)
-    local tick = ActionArbiter:NewTick(DotaTime())
-    ActionArbiter:Submit(
-        tick,
-        {
-            source = source,
-            priority = priority,
-            desire = bot:GetActiveModeDesire(),
-            expiresAt = tick.now + 0.25,
-            intent = intent
-        }
-    )
-    local winner = ActionArbiter:Resolve(
-        tick,
-        DotaTime()
-    )
-    ActionArbiter:Execute(bot, winner)
-end
 local ____Customize_1 = Customize
 local ____Customize_Enable_0
 if Customize.Enable then
@@ -1510,7 +1493,7 @@ function ____exports.DefendThink(bot, lane)
                         bot:Action_UseAbilityOnLocation(tp, dest)
                         return
                     end
-                    dispatchDefendIntent(bot, "defend.base-threat-position", 100, {kind = "move_to_location", location = dest})
+                    dispatchActionIntent(bot, "defend.base-threat-position", 100, {kind = "move_to_location", location = dest})
                     return
                 end
             end
@@ -1540,7 +1523,7 @@ function ____exports.DefendThink(bot, lane)
             bot:GetLocation(),
             700
         )
-        dispatchDefendIntent(
+        dispatchActionIntent(
             bot,
             "defend.recent-damage-retreat",
             95,
@@ -1577,10 +1560,10 @@ function ____exports.DefendThink(bot, lane)
             local liveEnemies = bot:GetNearbyHeroes(1600, true, BotMode.None)
             for ____, e in ipairs(liveEnemies) do
                 do
-                    local __continue239
+                    local __continue238
                     repeat
                         if not jmz.IsValidHero(e) or jmz.IsSuspiciousIllusion(e) then
-                            __continue239 = true
+                            __continue238 = true
                             break
                         end
                         bot:SetTarget(e)
@@ -1589,11 +1572,11 @@ function ____exports.DefendThink(bot, lane)
                             e,
                             bot:GetAttackRange() + 250
                         ) then
-                            dispatchDefendIntent(bot, "defend.base-threat-attack", 90, {kind = "attack_unit", target = e, once = true})
+                            dispatchActionIntent(bot, "defend.base-threat-attack", 90, {kind = "attack_unit", target = e, once = true})
                             return
                         end
                         if GetUnitToUnitDistance(bot, e) < 1200 then
-                            dispatchDefendIntent(
+                            dispatchActionIntent(
                                 bot,
                                 "defend.base-threat-approach",
                                 80,
@@ -1604,9 +1587,9 @@ function ____exports.DefendThink(bot, lane)
                             )
                             return
                         end
-                        __continue239 = true
+                        __continue238 = true
                     until true
-                    if not __continue239 then
+                    if not __continue238 then
                         break
                     end
                 end
@@ -1614,7 +1597,7 @@ function ____exports.DefendThink(bot, lane)
         end
         local seenEnemies = jmz.GetLastSeenEnemiesNearLoc(threatAnchor, 1600)
         if #seenEnemies > 0 then
-            dispatchDefendIntent(
+            dispatchActionIntent(
                 bot,
                 "defend.base-threat-anchor",
                 75,
@@ -1630,7 +1613,7 @@ function ____exports.DefendThink(bot, lane)
         end
         local distToAnchor = GetUnitToLocationDistance(bot, threatAnchor)
         if distToAnchor > 400 then
-            dispatchDefendIntent(
+            dispatchActionIntent(
                 bot,
                 "defend.base-threat-hold",
                 70,
@@ -1644,7 +1627,7 @@ function ____exports.DefendThink(bot, lane)
             )
             return
         end
-        dispatchDefendIntent(
+        dispatchActionIntent(
             bot,
             "defend.base-threat-attack-move",
             70,
@@ -1688,7 +1671,7 @@ function ____exports.DefendThink(bot, lane)
             600
         )
         if retreatLoc ~= nil and not __TS__NumberIsNaN(__TS__Number(retreatLoc.x)) then
-            dispatchDefendIntent(
+            dispatchActionIntent(
                 bot,
                 "defend.outnumbered-retreat",
                 95,
@@ -1709,7 +1692,7 @@ function ____exports.DefendThink(bot, lane)
         local nearEdgeEnemies = jmz.GetLastSeenEnemiesNearLoc(edgeInside, 1200)
         local nearEdgeAllies = jmz.GetAlliesNearLoc(edgeInside, 1400)
         if enemyAtHG == 0 and #nearEdgeEnemies > 0 and #nearEdgeAllies >= #nearEdgeEnemies + 1 then
-            dispatchDefendIntent(
+            dispatchActionIntent(
                 bot,
                 "defend.high-ground-attack-move",
                 75,
@@ -1723,7 +1706,7 @@ function ____exports.DefendThink(bot, lane)
             )
         else
             local deeper = jmz.AdjustLocationWithOffsetTowardsFountain(edgeInside, 200)
-            dispatchDefendIntent(
+            dispatchActionIntent(
                 bot,
                 "defend.high-ground-hold",
                 70,
@@ -1740,18 +1723,18 @@ function ____exports.DefendThink(bot, lane)
     end
     local enemiesAtHub = jmz.GetEnemiesNearLoc(hub, SEARCH_RANGE_DEFAULT)
     if jmz.IsValidHero(enemiesAtHub[1]) and jmz.IsInRange(bot, enemiesAtHub[1], nSearchRange) then
-        dispatchDefendIntent(bot, "defend.attack-enemy-at-hub", 90, {kind = "attack_unit", target = enemiesAtHub[1], once = true})
+        dispatchActionIntent(bot, "defend.attack-enemy-at-hub", 90, {kind = "attack_unit", target = enemiesAtHub[1], once = true})
         return
     end
     local nEnemyHeroes = bot:GetNearbyHeroes(SEARCH_RANGE_DEFAULT, true, BotMode.None)
     if jmz.IsValidHero(nEnemyHeroes[1]) and jmz.IsInRange(bot, nEnemyHeroes[1], nSearchRange) then
-        dispatchDefendIntent(bot, "defend.attack-nearby-enemy", 90, {kind = "attack_unit", target = nEnemyHeroes[1], once = true})
+        dispatchActionIntent(bot, "defend.attack-nearby-enemy", 90, {kind = "attack_unit", target = nEnemyHeroes[1], once = true})
         return
     end
     if jmz.IsValidHero(nEnemyHeroes[1]) then
         local heroDist = GetUnitToUnitDistance(bot, nEnemyHeroes[1])
         if heroDist > nSearchRange and (ds.weAreStronger or #ds.nInRangeAlly >= #ds.nInRangeEnemy) then
-            dispatchDefendIntent(
+            dispatchActionIntent(
                 bot,
                 "defend.approach-enemy",
                 65,
@@ -1777,12 +1760,12 @@ function ____exports.DefendThink(bot, lane)
             end
         end
         if best then
-            dispatchDefendIntent(bot, "defend.attack-creep", 60, {kind = "attack_unit", target = best, once = true})
+            dispatchActionIntent(bot, "defend.attack-creep", 60, {kind = "attack_unit", target = best, once = true})
             return
         end
     end
     if bld and ____exports.ShouldDefend(bot, bld, 1600) then
-        dispatchDefendIntent(
+        dispatchActionIntent(
             bot,
             "defend.attack-move-threatened-building",
             55,
@@ -1798,7 +1781,7 @@ function ____exports.DefendThink(bot, lane)
     end
     local dist = ds.distanceToLane[lane] or GetUnitToLocationDistance(bot, hub)
     if (ds.weAreStronger or #ds.nInRangeAlly >= #ds.nInRangeEnemy) and dist < SEARCH_RANGE_DEFAULT then
-        dispatchDefendIntent(
+        dispatchActionIntent(
             bot,
             "defend.attack-move-hub",
             50,
@@ -1811,7 +1794,7 @@ function ____exports.DefendThink(bot, lane)
             }
         )
     elseif dist > SEARCH_RANGE_DEFAULT * 1.7 then
-        dispatchDefendIntent(
+        dispatchActionIntent(
             bot,
             "defend.move-to-hub",
             45,
@@ -1824,7 +1807,7 @@ function ____exports.DefendThink(bot, lane)
             }
         )
     else
-        dispatchDefendIntent(
+        dispatchActionIntent(
             bot,
             "defend.position-near-hub",
             40,
