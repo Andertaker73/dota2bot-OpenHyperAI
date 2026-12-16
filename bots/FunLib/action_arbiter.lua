@@ -11,13 +11,14 @@ local supportedIntents = {
     use_ability_on_tree = true,
     use_ability = true,
     queue_sequence = true,
+    push_sequence = true,
     pick_up_rune = true,
     pick_up_item = true,
     clear_actions = true,
 }
 
-local function copyQueueSequenceSteps(steps)
-    assert(type(steps) == "table" and #steps > 0, "queue_sequence intent requires non-empty steps")
+local function copyQueueSequenceSteps(steps, isPushSequence)
+    assert(type(steps) == "table" and #steps > 0, "action sequence intent requires non-empty steps")
 
     local copied = {}
     for index, step in ipairs(steps) do
@@ -25,7 +26,11 @@ local function copyQueueSequenceSteps(steps)
         local kind = step.kind
         local accepted = { kind = kind }
 
-        if kind == "delay" then
+        if isPushSequence then
+            assert(kind == "use_ability" and step.ability ~= nil,
+                "push_sequence only supports use_ability steps")
+            accepted.ability = step.ability
+        elseif kind == "delay" then
             assert(type(step.duration) == "number" and step.duration >= 0 and step.duration < math.huge,
                 "queue_sequence delay requires a finite non-negative duration")
             accepted.duration = step.duration
@@ -56,6 +61,18 @@ local function copyQueueSequenceSteps(steps)
 
     assert(#copied == #steps, "queue_sequence steps must be a contiguous array")
     return copied
+end
+
+local function isPushSequenceActionable(steps)
+    if type(steps) ~= "table" or #steps == 0 then return false end
+
+    for _, step in ipairs(steps) do
+        if step.kind ~= "use_ability" or step.ability == nil then
+            return false
+        end
+    end
+
+    return true
 end
 
 local function isQueueSequenceActionable(steps)
@@ -111,8 +128,8 @@ function ActionArbiter:Submit(tick, candidate)
         assert(type(intent.rune) == "number", "pick_up_rune intent requires a numeric rune")
     elseif intent.kind == "pick_up_item" then
         assert(intent.target ~= nil, "pick_up_item intent requires an item")
-    elseif intent.kind == "queue_sequence" then
-        copiedSequenceSteps = copyQueueSequenceSteps(intent.steps)
+    elseif intent.kind == "queue_sequence" or intent.kind == "push_sequence" then
+        copiedSequenceSteps = copyQueueSequenceSteps(intent.steps, intent.kind == "push_sequence")
     elseif intent.kind == "clear_actions" then
         assert(type(intent.stop) == "boolean", "clear_actions intent requires a stop flag")
     elseif intent.kind == "move_to_location" or intent.kind == "move_directly"
@@ -202,7 +219,7 @@ function ActionArbiter:RecordDispatch(bot, candidate, now)
         return
     end
 
-    if candidate.intent.kind == "queue_sequence" then
+    if candidate.intent.kind == "queue_sequence" or candidate.intent.kind == "push_sequence" then
         bot._actionSequenceDispatchState = {
             priority = candidate.priority,
             desire = candidate.desire,
@@ -245,6 +262,8 @@ function ActionArbiter:Resolve(tick, now)
             intentIsActionable = intent.ability ~= nil and type(intent.tree) == "number"
         elseif intent.kind == "queue_sequence" then
             intentIsActionable = isQueueSequenceActionable(intent.steps)
+        elseif intent.kind == "push_sequence" then
+            intentIsActionable = isPushSequenceActionable(intent.steps)
         elseif intent.kind == "use_ability_on_entity" then
             intentIsActionable = intent.ability ~= nil
                 and intent.target ~= nil
@@ -365,6 +384,17 @@ function ActionArbiter:Execute(bot, candidate)
             return false
         end
         bot:Action_UseAbilityOnTree(intent.ability, intent.tree)
+        return true
+    end
+
+    if intent.kind == "push_sequence" then
+        if not isPushSequenceActionable(intent.steps) then
+            return false
+        end
+
+        for _, step in ipairs(intent.steps) do
+            bot:ActionPush_UseAbility(step.ability)
+        end
         return true
     end
 

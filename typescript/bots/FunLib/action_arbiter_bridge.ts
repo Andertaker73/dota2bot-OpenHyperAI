@@ -9,6 +9,8 @@ type ActionSequenceStep =
     | { kind: "attack_unit"; target: Unit; once: boolean }
     | { kind: "delay"; duration: number };
 
+type ActionPushSequenceStep = { kind: "use_ability"; ability: Ability | Item };
+
 type ActionIntent =
     | { kind: "attack_unit"; target: Unit; once: boolean }
     | { kind: "attack_move"; location: Vector }
@@ -20,6 +22,7 @@ type ActionIntent =
     | { kind: "use_ability_on_entity"; ability: Ability | Item; target: Unit }
     | { kind: "use_ability_on_tree"; ability: Ability | Item; tree: number }
     | { kind: "queue_sequence"; steps: ActionSequenceStep[] }
+    | { kind: "push_sequence"; steps: ActionPushSequenceStep[] }
     | { kind: "pick_up_rune"; rune: Rune }
     | { kind: "pick_up_item"; target: Item }
     | { kind: "clear_actions"; stop: boolean };

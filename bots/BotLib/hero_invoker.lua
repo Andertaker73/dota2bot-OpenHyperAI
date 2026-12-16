@@ -2,6 +2,8 @@ local X = {}
 local bot = GetBot()
 
 local J = require( GetScriptDirectory()..'/FunLib/jmz_func' )
+local ActionArbiterBridge = require( GetScriptDirectory()..'/FunLib/action_arbiter_bridge' )
+local dispatchActionIntent = ActionArbiterBridge.dispatchActionIntent
 local Utils = require( GetScriptDirectory()..'/FunLib/utils' )
 local Minion = dofile( GetScriptDirectory()..'/FunLib/aba_minion' )
 local sTalentList = J.Skill.GetTalentList( bot )
@@ -507,7 +509,16 @@ function X.SkillsComplement()
             or enemyHero:HasModifier(modifier_invoker_cold_snap_freeze)
             or enemyHero:HasModifier(modifier_invoker_chaos_meteor_burn))
             then
-                bot:ActionQueue_AttackUnit(enemyHero, true)
+                dispatchActionIntent(bot, "invoker.attack-marked-enemy", 70, {
+                    kind = "queue_sequence",
+                    steps = {
+                        {
+                            kind = "attack_unit",
+                            target = enemyHero,
+                            once = true,
+                        },
+                    },
+                })
                 return
             end
             
@@ -628,15 +639,25 @@ function X.ConsiderPreInvoke()
 end
 
 function X.InvokeElements(Orb1, Orb2, Orb3)
-    bot:ActionPush_UseAbility(Orb1)
-    bot:ActionPush_UseAbility(Orb2)
-    bot:ActionPush_UseAbility(Orb3)
+    return dispatchActionIntent(bot, "invoker.push-orb-sequence", 70, {
+        kind = "push_sequence",
+        steps = {
+            { kind = "use_ability", ability = Orb1 },
+            { kind = "use_ability", ability = Orb2 },
+            { kind = "use_ability", ability = Orb3 },
+        },
+    })
 end
 
 function X.QueueElements(Orb1, Orb2, Orb3)
-    bot:ActionQueue_UseAbility(Orb1)
-    bot:ActionQueue_UseAbility(Orb2)
-    bot:ActionQueue_UseAbility(Orb3)
+    return dispatchActionIntent(bot, "invoker.queue-orb-sequence", 70, {
+        kind = "queue_sequence",
+        steps = {
+            { kind = "use_ability", ability = Orb1 },
+            { kind = "use_ability", ability = Orb2 },
+            { kind = "use_ability", ability = Orb3 },
+        },
+    })
 end
 
 -- 卡尔特殊判断，因为卡尔不太需要关注大招cd而主要关注某一些特殊技能（在或不在当前可见技能栏中）的cd
@@ -677,8 +698,12 @@ function X.ConsiderClearActions()
 
     if nActions > 0 then
         if nActions >= 6 then
-            print("Clear Invokers queued actions")
-            bot:Action_ClearActions(false)
+            if dispatchActionIntent(bot, "invoker.clear-overflow-queue", 100, {
+                kind = "clear_actions",
+                stop = false,
+            }) then
+                print("Clear Invokers queued actions")
+            end
             return
         end
 
@@ -686,8 +711,12 @@ function X.ConsiderClearActions()
             local aType = bot:GetQueuedActionType(i)
             print("Enqueued actions i="..i..", type="..tostring(aType))
             if aType == -1 then
-                print("Invokers has queued invalid action (-1). Clear action queue.")
-                bot:Action_ClearActions(false)
+                if dispatchActionIntent(bot, "invoker.clear-invalid-queue", 100, {
+                    kind = "clear_actions",
+                    stop = false,
+                }) then
+                    print("Invokers has queued invalid action (-1). Clear action queue.")
+                end
                 return
             end
         end
@@ -712,38 +741,68 @@ function X.CastInvokerSpell(ability, target)
     
     print(DotaTime()..' - Invoker checking to cast '..sAbility) -- can be annoying since this line gets printed a lot if e.g. no enough mana or before invoker trains all elements
 
-    if X.IsAbilityReadyForInvoke(ability) then
-        X.InvokeActualSpell(ability)
+    if X.IsAbilityReadyForInvoke(ability) and not X.InvokeActualSpell(ability) then
+        return false
     end
     if X.IsAbilityReadyForCast(ability)
     then
         print(DotaTime()..' - Invoker has it on slot, going to cast '..sAbility)
-        bot:Action_ClearActions(false)
-
-        -- bot:ActionQueue_Delay(ability:GetCastPoint())
+        local castStep
         if sAbility == Cataclysm then
-            bot:ActionQueue_UseAbilityOnEntity(ability, bot)
+            castStep = {
+                kind = "use_ability_on_entity",
+                ability = ability,
+                target = bot,
+            }
         elseif ability == ForgeSpirit
             or ability == IceWall
             or ability == GhostWalk then
-                bot:ActionQueue_UseAbility(ability)
+                castStep = {
+                    kind = "use_ability",
+                    ability = ability,
+                }
         elseif ability == DeafeningBlast
             or ability == Sunstrike
             or ability == ChaosMeteor
             or ability == EMP
             or ability == Tornado then
-                bot:ActionQueue_UseAbilityOnLocation(ability, target)
+                castStep = {
+                    kind = "use_ability_on_location",
+                    ability = ability,
+                    location = target,
+                }
         elseif ability == Alacrity
             or ability == ColdSnap then
-                bot:ActionQueue_UseAbilityOnEntity(ability, target)
+                castStep = {
+                    kind = "use_ability_on_entity",
+                    ability = ability,
+                    target = target,
+                }
         else
             print(DotaTime()..' - [ERROR] Tried to cast unsupported spell: '..sAbility)
             print("Stack Trace:", debug.traceback())
+            return false
         end
-        print(DotaTime()..' - Invoker tried to cast '..sAbility)
+
+        if not dispatchActionIntent(bot, "invoker.cast-clear-queue", 100, {
+            kind = "clear_actions",
+            stop = false,
+        }) then
+            return false
+        end
+
+        local dispatched = dispatchActionIntent(bot, "invoker.cast-spell", 100, {
+            kind = "queue_sequence",
+            steps = { castStep },
+        })
+        if dispatched then
+            print(DotaTime()..' - Invoker tried to cast '..sAbility)
+        end
+        return dispatched
     else
         -- print(DotaTime()..' - Invoker trying to cast a spell that is not ready: '..abilityName..', '.. tostring(X.IsAbilityAvailableOnSlots(ability)) ..', '..tostring(ability:IsFullyCastable()))
     end
+    return false
 end
 
 function X.ConsiderColdSnap()
@@ -1807,38 +1866,47 @@ function X.InvokeActualSpell(ability)
 
     print(DotaTime()..' - Invoker going to invoke '..abilityName)
 
+    local dispatched = false
     if abilityName == Cataclysm or ability == Sunstrike then
-        X.InvokeSpell(Exort, Exort, Exort)
+        dispatched = X.InvokeSpell(Exort, Exort, Exort)
     elseif ability == DeafeningBlast then
-        X.InvokeSpell(Quas, Wex, Exort)
+        dispatched = X.InvokeSpell(Quas, Wex, Exort)
     elseif ability == ChaosMeteor then
-        X.InvokeSpell(Exort, Exort, Wex)
+        dispatched = X.InvokeSpell(Exort, Exort, Wex)
     elseif ability == ForgeSpirit then
-        X.InvokeSpell(Exort, Exort, Quas)
+        dispatched = X.InvokeSpell(Exort, Exort, Quas)
     elseif ability == Alacrity then
-        X.InvokeSpell(Wex, Wex, Exort)
+        dispatched = X.InvokeSpell(Wex, Wex, Exort)
     elseif ability == EMP then
-        X.InvokeSpell(Wex, Wex, Wex)
+        dispatched = X.InvokeSpell(Wex, Wex, Wex)
     elseif ability == IceWall then
-        X.InvokeSpell(Quas, Quas, Exort)
+        dispatched = X.InvokeSpell(Quas, Quas, Exort)
     elseif ability == GhostWalk then
-        X.InvokeSpell(Quas, Quas, Wex)
+        dispatched = X.InvokeSpell(Quas, Quas, Wex)
     elseif ability == Tornado then
-        X.InvokeSpell(Wex, Wex, Quas)
+        dispatched = X.InvokeSpell(Wex, Wex, Quas)
     elseif ability == ColdSnap then
-        X.InvokeSpell(Quas, Quas, Quas)
+        dispatched = X.InvokeSpell(Quas, Quas, Quas)
     else
         print('[ERROR] Tried to invoke unsupported ability: '..abilityName)
 		print("Stack Trace:", debug.traceback())
     end
-    print(DotaTime()..' - Invoker tried to invoke '..abilityName)
+    if dispatched then
+        print(DotaTime()..' - Invoker tried to invoke '..abilityName)
+    end
+    return dispatched
 end
 
 function X.InvokeSpell(Orb1, Orb2, Orb3)
-    bot:ActionPush_UseAbility(Invoke)
-    bot:ActionPush_UseAbility(Orb1)
-    bot:ActionPush_UseAbility(Orb2)
-    bot:ActionPush_UseAbility(Orb3)
+    return dispatchActionIntent(bot, "invoker.invoke-spell-sequence", 90, {
+        kind = "push_sequence",
+        steps = {
+            { kind = "use_ability", ability = Invoke },
+            { kind = "use_ability", ability = Orb1 },
+            { kind = "use_ability", ability = Orb2 },
+            { kind = "use_ability", ability = Orb3 },
+        },
+    })
 end
 
 -- Check if the ability is ready to be invoked+casted, including those that are not displayed on the ability panel list.

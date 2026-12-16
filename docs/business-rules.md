@@ -244,6 +244,7 @@ unidade/posição ou desejo, conforme indicado.
 | `bots/FunLib/action_gates.lua` | `CanNotUseAbility(bot)` | `bot` | `boolean`; gate de habilidade, também considera fila, silêncio, stun, hex e modificadores. |
 | `bots/FunLib/action_gates.lua` | `IsBotBusyChannelingOrStunned(bot)` / `IsTryingtoUseAbility(bot)` | `bot` | `boolean`; estados impeditivos. |
 | `bots/FunLib/jmz_func.lua` | Aliases `J.*` | — | Reexporta gates e funções auxiliares; não arbitra ações. |
+| `bots/BotLib/hero_invoker.lua` | `X.SkillsComplement()` / `X.CastInvokerSpell(ability, target)` / `X.InvokeSpell(Orb1, Orb2, Orb3)` | contexto do herói; habilidade e alvo/local opcionais | Avalia e executa habilidades de Invoker; invocação, cast, ajustes de orbes, ataques enfileirados e limpeza passam pelo dispatcher como sequências preservando a semântica de `ActionPush_*`, `ActionQueue_*` e `stop=false`. |
 
 ## 4. Conflitos e risco de bloqueio observados
 
@@ -494,9 +495,9 @@ habilidades/itens sem alvo, por localização, entidade ou árvore, coleta de
 runa/item e sequências de ações enfileiradas. Cada chamada do bridge envia um
 candidato; a ponte compara sequencialmente com o despacho anterior do bot no
 mesmo `DotaTime`, e prioridade/desejo iguais mantêm o primeiro despacho.
-Sequências atômicas mantêm um bloqueio contra ações inferiores enquanto a fila,
-o cast ou a canalização estiver ativa; uma ação mais urgente ainda pode
-preemptar.
+Sequências atômicas de fila (`queue_sequence`) e de inserção (`push_sequence`)
+mantêm um bloqueio contra ações inferiores enquanto a fila, o cast ou a
+canalização estiver ativa; uma ação mais urgente ainda pode preemptar.
 Laning submete kill secure, deny, last hit, harass, neutros e reposicionamento.
 Attack, tanto no modo genérico quanto no override especial, submete escape de
 torre, ataque ao alvo, aproximação, reposicionamento, assistência e perseguição
@@ -520,6 +521,8 @@ limpezas `stop=true` de `runMode` e do Blink do Anti-Mage em seu `Think` ativo.
 Os combos Blink + Primal Roar/Flaming Lasso de Beastmaster/Batrider (nativos e
 roubados por Rubick), Blink + Toss de Tiny e Blink + Overgrowth de Treant agora
 submetem a sequência completa como uma intent, preservando ordem e delays.
+Invoker envia Invoke + orbes por `push_sequence`, e casts/limpezas pelo
+dispatcher, preservando a ordem original.
 Outros modos e ações sem intent correspondente ainda podem emitir comandos
 diretamente. `J.SetQueuePtToINT` ainda submete a limpeza `stop=false` pelo
 dispatcher, mas Soul Ring e troca de atributo continuam enfileirados

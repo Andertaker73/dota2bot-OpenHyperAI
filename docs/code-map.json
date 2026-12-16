@@ -11309,9 +11309,21 @@
     "file": "bots/FunLib/action_arbiter.lua",
     "lang": "lua",
     "name": "copyQueueSequenceSteps",
+    "params": "steps, isPushSequence",
+    "returns": "",
+    "line": 20,
+    "exported": false,
+    "callers": [
+      "bots/FunLib/action_arbiter.lua"
+    ]
+  },
+  {
+    "file": "bots/FunLib/action_arbiter.lua",
+    "lang": "lua",
+    "name": "isPushSequenceActionable",
     "params": "steps",
     "returns": "",
-    "line": 19,
+    "line": 66,
     "exported": false,
     "callers": [
       "bots/FunLib/action_arbiter.lua"
@@ -11323,7 +11335,7 @@
     "name": "isQueueSequenceActionable",
     "params": "steps",
     "returns": "",
-    "line": 61,
+    "line": 78,
     "exported": false,
     "callers": [
       "bots/FunLib/action_arbiter.lua"
@@ -11335,7 +11347,7 @@
     "name": "ActionArbiter.NewTick",
     "params": "now",
     "returns": "",
-    "line": 84,
+    "line": 101,
     "exported": false,
     "callers": [
       "bots/FunLib/action_arbiter.lua",
@@ -11350,7 +11362,7 @@
     "name": "ActionArbiter.Submit",
     "params": "tick, candidate",
     "returns": "",
-    "line": 94,
+    "line": 111,
     "exported": false,
     "callers": [
       "bots/FunLib/action_arbiter.lua",
@@ -11365,7 +11377,7 @@
     "name": "ActionArbiter.CanDispatch",
     "params": "bot, candidate, now",
     "returns": "",
-    "line": 159,
+    "line": 176,
     "exported": false,
     "callers": [
       "bots/FunLib/action_arbiter.lua",
@@ -11379,7 +11391,7 @@
     "name": "ActionArbiter.RecordDispatch",
     "params": "bot, candidate, now",
     "returns": "",
-    "line": 192,
+    "line": 209,
     "exported": false,
     "callers": [
       "bots/FunLib/action_arbiter.lua",
@@ -11393,7 +11405,7 @@
     "name": "ActionArbiter.Resolve",
     "params": "tick, now",
     "returns": "",
-    "line": 220,
+    "line": 237,
     "exported": false,
     "callers": [
       "bots/FunLib/action_arbiter.lua",
@@ -11408,7 +11420,7 @@
     "name": "ActionArbiter.Execute",
     "params": "bot, candidate",
     "returns": "",
-    "line": 268,
+    "line": 287,
     "exported": false,
     "callers": [
       "bots/FunLib/action_arbiter.lua",
