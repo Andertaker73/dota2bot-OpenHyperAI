@@ -1,6 +1,8 @@
 local Utils = require( GetScriptDirectory()..'/FunLib/utils')
 local J = require( GetScriptDirectory()..'/FunLib/jmz_func')
 local ActionArbiter = require( GetScriptDirectory()..'/FunLib/action_arbiter')
+local actionArbiterBridge = dofile(GetScriptDirectory()..'/FunLib/action_arbiter_bridge')
+local dispatchActionIntent = actionArbiterBridge.dispatchActionIntent
 
 local Version      = require(GetScriptDirectory()..'/FunLib/version')
 local Localization = require(GetScriptDirectory()..'/FunLib/localization')
@@ -375,7 +377,9 @@ function Think()
     end
 
     local winner = ActionArbiter:Resolve(tick, DotaTime())
-    ActionArbiter:Execute(bot, winner)
+    if winner ~= nil then
+        dispatchActionIntent(bot, winner.source, winner.priority, winner.intent)
+    end
 end
 
 

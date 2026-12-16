@@ -372,10 +372,36 @@
   {
     "file": "typescript/bots/FunLib/aba_defend.ts",
     "lang": "ts",
+    "name": "IsLaneUnderActiveThreat",
+    "params": "lane: Lane",
+    "returns": "boolean",
+    "line": 283,
+    "exported": false,
+    "callers": [
+      "bots/FunLib/aba_defend.lua",
+      "typescript/bots/FunLib/aba_defend.ts"
+    ]
+  },
+  {
+    "file": "typescript/bots/FunLib/aba_defend.ts",
+    "lang": "ts",
+    "name": "GetActiveDefendCommitLane",
+    "params": "bot: Unit",
+    "returns": "Lane | null",
+    "line": 292,
+    "exported": false,
+    "callers": [
+      "bots/FunLib/aba_defend.lua",
+      "typescript/bots/FunLib/aba_defend.ts"
+    ]
+  },
+  {
+    "file": "typescript/bots/FunLib/aba_defend.ts",
+    "lang": "ts",
     "name": "GetClosestAllyPos",
     "params": "tPosList: number[], vLocation: Vector",
     "returns": "number",
-    "line": 284,
+    "line": 313,
     "exported": false,
     "callers": [
       "bots/FunLib/aba_defend.lua",
@@ -388,7 +414,7 @@
     "name": "GetFurthestBuildingOnLane",
     "params": "lane: Lane",
     "returns": "[Unit | any, number, number]",
-    "line": 307,
+    "line": 336,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_defend.lua",
@@ -401,7 +427,7 @@
     "name": "GetFurthestBuildingOnLaneHelper",
     "params": "lane: Lane",
     "returns": "[Unit | any, number, number]",
-    "line": 320,
+    "line": 349,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_defend.lua",
@@ -414,7 +440,7 @@
     "name": "IsThereNoTeammateTravelBootsDefender",
     "params": "bot: Unit",
     "returns": "boolean",
-    "line": 386,
+    "line": 415,
     "exported": false,
     "callers": [
       "bots/FunLib/aba_defend.lua",
@@ -427,7 +453,7 @@
     "name": "ShouldDefend",
     "params": "bot: Unit, hBuilding: Unit | null, nRadius: number",
     "returns": "boolean",
-    "line": 397,
+    "line": 426,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_defend.lua",
@@ -441,7 +467,7 @@
     "name": "ConsiderPingedDefend",
     "params": "bot: Unit, lane: Lane, desire: number, building: Unit | null, tier: number, nEffAllies: number, nEnemies: number",
     "returns": "void",
-    "line": 530,
+    "line": 559,
     "exported": false,
     "callers": [
       "bots/FunLib/aba_defend.lua",
@@ -454,7 +480,7 @@
     "name": "GetDefendDesire",
     "params": "bot: Unit, lane: Lane",
     "returns": "BotModeDesire",
-    "line": 566,
+    "line": 595,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_defend.lua",
@@ -470,7 +496,7 @@
     "name": "GetDefendDesireHelper",
     "params": "bot: Unit, lane: Lane",
     "returns": "BotModeDesire",
-    "line": 593,
+    "line": 622,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_defend.lua",
@@ -483,7 +509,7 @@
     "name": "DefendThink",
     "params": "bot: Unit, lane: Lane",
     "returns": "void",
-    "line": 896,
+    "line": 913,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_defend.lua",
@@ -499,7 +525,7 @@
     "name": "OnEnd",
     "params": "",
     "returns": "void",
-    "line": 1195,
+    "line": 1212,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_defend.lua",
@@ -3731,6 +3757,7 @@
       "bots/FunLib/rubick_hero/crystal_maiden.lua",
       "bots/FunLib/rubick_hero/rattletrap.lua",
       "bots/ability_item_usage_generic.lua",
+      "bots/item_purchase_generic.lua",
       "bots/mode_farm_generic.lua",
       "bots/mode_outpost_generic.lua",
       "bots/mode_retreat_generic.lua",
@@ -11284,13 +11311,11 @@
     "name": "ActionArbiter.NewTick",
     "params": "now",
     "returns": "",
-    "line": 16,
+    "line": 17,
     "exported": false,
     "callers": [
       "bots/FunLib/action_arbiter.lua",
       "bots/FunLib/action_arbiter_bridge.lua",
-      "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/mode_attack_generic.lua",
       "bots/mode_laning_generic.lua",
       "typescript/bots/FunLib/action_arbiter_bridge.ts"
     ]
@@ -11301,14 +11326,40 @@
     "name": "ActionArbiter.Submit",
     "params": "tick, candidate",
     "returns": "",
-    "line": 26,
+    "line": 27,
     "exported": false,
     "callers": [
       "bots/FunLib/action_arbiter.lua",
       "bots/FunLib/action_arbiter_bridge.lua",
-      "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/mode_attack_generic.lua",
       "bots/mode_laning_generic.lua",
+      "typescript/bots/FunLib/action_arbiter_bridge.ts"
+    ]
+  },
+  {
+    "file": "bots/FunLib/action_arbiter.lua",
+    "lang": "lua",
+    "name": "ActionArbiter.CanDispatch",
+    "params": "bot, candidate, now",
+    "returns": "",
+    "line": 85,
+    "exported": false,
+    "callers": [
+      "bots/FunLib/action_arbiter.lua",
+      "bots/FunLib/action_arbiter_bridge.lua",
+      "typescript/bots/FunLib/action_arbiter_bridge.ts"
+    ]
+  },
+  {
+    "file": "bots/FunLib/action_arbiter.lua",
+    "lang": "lua",
+    "name": "ActionArbiter.RecordDispatch",
+    "params": "bot, candidate, now",
+    "returns": "",
+    "line": 102,
+    "exported": false,
+    "callers": [
+      "bots/FunLib/action_arbiter.lua",
+      "bots/FunLib/action_arbiter_bridge.lua",
       "typescript/bots/FunLib/action_arbiter_bridge.ts"
     ]
   },
@@ -11318,13 +11369,11 @@
     "name": "ActionArbiter.Resolve",
     "params": "tick, now",
     "returns": "",
-    "line": 82,
+    "line": 120,
     "exported": false,
     "callers": [
       "bots/FunLib/action_arbiter.lua",
       "bots/FunLib/action_arbiter_bridge.lua",
-      "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/mode_attack_generic.lua",
       "bots/mode_laning_generic.lua",
       "typescript/bots/FunLib/action_arbiter_bridge.ts"
     ]
@@ -11335,14 +11384,11 @@
     "name": "ActionArbiter.Execute",
     "params": "bot, candidate",
     "returns": "",
-    "line": 124,
+    "line": 164,
     "exported": false,
     "callers": [
       "bots/FunLib/action_arbiter.lua",
       "bots/FunLib/action_arbiter_bridge.lua",
-      "bots/FunLib/override_generic/mode_attack_generic.lua",
-      "bots/mode_attack_generic.lua",
-      "bots/mode_laning_generic.lua",
       "typescript/bots/FunLib/action_arbiter_bridge.ts"
     ]
   },
@@ -11491,7 +11537,7 @@
     "name": "IsValidUnit",
     "params": "hUnit",
     "returns": "",
-    "line": 33,
+    "line": 34,
     "exported": false,
     "callers": [
       "bots/BotLib/hero_abaddon.lua",
@@ -11587,7 +11633,7 @@
     "name": "Generic.OnStart",
     "params": "",
     "returns": "",
-    "line": 37,
+    "line": 38,
     "exported": false,
     "callers": [
       "bots/FunLib/override_generic/mode_attack_generic.lua",
@@ -11606,7 +11652,7 @@
     "name": "Generic.OnEnd",
     "params": "",
     "returns": "",
-    "line": 38,
+    "line": 39,
     "exported": false,
     "callers": [
       "bots/FunLib/aba_defend.lua",
@@ -11628,7 +11674,7 @@
     "name": "GetActualDesire",
     "params": "nDesire",
     "returns": "",
-    "line": 43,
+    "line": 44,
     "exported": false,
     "callers": [
       "bots/FunLib/override_generic/mode_attack_generic.lua",
@@ -11641,7 +11687,7 @@
     "name": "Generic.GetDesire",
     "params": "",
     "returns": "",
-    "line": 50,
+    "line": 51,
     "exported": false,
     "callers": [
       "bots/--mode_item_generic.lua",
@@ -11678,7 +11724,7 @@
     "name": "Generic.Think",
     "params": "",
     "returns": "",
-    "line": 172,
+    "line": 173,
     "exported": false,
     "callers": [
       "bots/BotLib/hero_muerta.lua",
@@ -11721,7 +11767,7 @@
     "name": "dispatch",
     "params": "source, priority, intent",
     "returns": "",
-    "line": 193,
+    "line": 192,
     "exported": false,
     "callers": [
       "bots/FunLib/override_generic/mode_attack_generic.lua",
@@ -11734,7 +11780,7 @@
     "name": "GetDesire",
     "params": "",
     "returns": "",
-    "line": 287,
+    "line": 278,
     "exported": false,
     "callers": [
       "bots/--mode_item_generic.lua",
@@ -11771,7 +11817,7 @@
     "name": "Think",
     "params": "",
     "returns": "",
-    "line": 288,
+    "line": 279,
     "exported": false,
     "callers": [
       "bots/BotLib/hero_muerta.lua",
@@ -11814,7 +11860,7 @@
     "name": "OnStart",
     "params": "",
     "returns": "",
-    "line": 289,
+    "line": 280,
     "exported": false,
     "callers": [
       "bots/FunLib/override_generic/mode_attack_generic.lua",
@@ -11833,7 +11879,7 @@
     "name": "OnEnd",
     "params": "",
     "returns": "",
-    "line": 290,
+    "line": 281,
     "exported": false,
     "callers": [
       "bots/FunLib/aba_defend.lua",
@@ -11855,7 +11901,7 @@
     "name": "GetDesire",
     "params": "",
     "returns": "",
-    "line": 292,
+    "line": 283,
     "exported": false,
     "callers": [
       "bots/--mode_item_generic.lua",
@@ -11892,7 +11938,7 @@
     "name": "Think",
     "params": "",
     "returns": "",
-    "line": 293,
+    "line": 284,
     "exported": false,
     "callers": [
       "bots/BotLib/hero_muerta.lua",
@@ -11935,7 +11981,7 @@
     "name": "OnStart",
     "params": "",
     "returns": "",
-    "line": 294,
+    "line": 285,
     "exported": false,
     "callers": [
       "bots/FunLib/override_generic/mode_attack_generic.lua",
@@ -11954,7 +12000,7 @@
     "name": "OnEnd",
     "params": "",
     "returns": "",
-    "line": 295,
+    "line": 286,
     "exported": false,
     "callers": [
       "bots/FunLib/aba_defend.lua",
@@ -12471,7 +12517,7 @@
     "name": "GetDesire",
     "params": "",
     "returns": "",
-    "line": 33,
+    "line": 35,
     "exported": false,
     "callers": [
       "bots/--mode_item_generic.lua",
@@ -12508,7 +12554,7 @@
     "name": "GetFurthestEnemyAttackRange",
     "params": "enemyList",
     "returns": "",
-    "line": 147,
+    "line": 149,
     "exported": false,
     "callers": [
       "bots/FunLib/override_generic/mode_laning_generic.lua",
@@ -12521,7 +12567,7 @@
     "name": "GetBestLastHitCreep",
     "params": "hCreepList",
     "returns": "",
-    "line": 161,
+    "line": 163,
     "exported": false,
     "callers": [
       "bots/FunLib/override_generic/mode_laning_generic.lua",
@@ -12534,7 +12580,7 @@
     "name": "GetBestDenyCreep",
     "params": "hCreepList",
     "returns": "",
-    "line": 181,
+    "line": 183,
     "exported": false,
     "callers": [
       "bots/mode_laning_generic.lua"
@@ -12546,7 +12592,7 @@
     "name": "GetBestHarassTarget",
     "params": "nEnemyList, nRange",
     "returns": "",
-    "line": 194,
+    "line": 196,
     "exported": false,
     "callers": [
       "bots/mode_laning_generic.lua"
@@ -12558,7 +12604,7 @@
     "name": "Think",
     "params": "",
     "returns": "",
-    "line": 242,
+    "line": 244,
     "exported": false,
     "callers": [
       "bots/BotLib/hero_muerta.lua",
@@ -12601,7 +12647,7 @@
     "name": "submit",
     "params": "source, priority, intent",
     "returns": "",
-    "line": 246,
+    "line": 248,
     "exported": false,
     "callers": [
       "bots/mode_laning_generic.lua"
@@ -12613,7 +12659,7 @@
     "name": "PickOneAnnouncer",
     "params": "",
     "returns": "",
-    "line": 382,
+    "line": 386,
     "exported": false,
     "callers": [
       "bots/mode_farm_generic.lua",
@@ -12626,7 +12672,7 @@
     "name": "AnnounceMessages",
     "params": "",
     "returns": "",
-    "line": 393,
+    "line": 397,
     "exported": false,
     "callers": [
       "bots/mode_farm_generic.lua",
@@ -15660,7 +15706,7 @@
     "name": "GoPickUpItem",
     "params": "goPickItem",
     "returns": "",
-    "line": 1698,
+    "line": 1700,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -15672,7 +15718,7 @@
     "name": "SwapSmokeSupport",
     "params": "",
     "returns": "",
-    "line": 1710,
+    "line": 1719,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -15684,7 +15730,7 @@
     "name": "TrySwapInvItemForClarity",
     "params": "",
     "returns": "",
-    "line": 1733,
+    "line": 1742,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -15696,7 +15742,7 @@
     "name": "TrySwapInvItemForFlask",
     "params": "",
     "returns": "",
-    "line": 1751,
+    "line": 1760,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -15708,7 +15754,7 @@
     "name": "TrySwapInvItemForSmoke",
     "params": "",
     "returns": "",
-    "line": 1770,
+    "line": 1779,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -15720,7 +15766,7 @@
     "name": "TrySwapInvItemForMoonshard",
     "params": "",
     "returns": "",
-    "line": 1789,
+    "line": 1798,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -15732,7 +15778,7 @@
     "name": "TrySwapInvItemForCheese",
     "params": "",
     "returns": "",
-    "line": 1808,
+    "line": 1817,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -15744,7 +15790,7 @@
     "name": "TrySwapInvItemForRefresherShard",
     "params": "",
     "returns": "",
-    "line": 1829,
+    "line": 1838,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -15756,7 +15802,7 @@
     "name": "TrySellOrDropItem",
     "params": "",
     "returns": "",
-    "line": 1849,
+    "line": 1858,
     "exported": false,
     "callers": [
       "bots/mode_team_roam_generic.lua"
@@ -15768,7 +15814,7 @@
     "name": "J.FindLeastExpensiveItemSlot",
     "params": "",
     "returns": "",
-    "line": 1876,
+    "line": 1885,
     "exported": true,
     "callers": [
       "bots/mode_team_roam_generic.lua"

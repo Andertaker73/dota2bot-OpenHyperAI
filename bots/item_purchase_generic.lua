@@ -7,8 +7,18 @@ local Item = require( GetScriptDirectory()..'/FunLib/aba_item' )
 local Role = require( GetScriptDirectory()..'/FunLib/aba_role' )
 local J = require( GetScriptDirectory()..'/FunLib/jmz_func')
 local Utils = require( GetScriptDirectory()..'/FunLib/utils')
+local actionArbiterBridge = dofile(GetScriptDirectory()..'/FunLib/action_arbiter_bridge')
+local dispatchActionIntent = actionArbiterBridge.dispatchActionIntent
 
 local X = {}
+
+local function dispatchLowPriorityItemIntent(source, intent)
+	if J.IsRetreating(bot) or bot:GetActiveModeDesire() >= BOT_MODE_DESIRE_HIGH then
+		return false
+	end
+
+	return dispatchActionIntent(bot, source, 5, intent)
+end
 
 if bot:IsInvulnerable()
 	or not bot:IsHero()
@@ -345,8 +355,12 @@ local function GeneralPurchase()
 										-- Ação 2: Fallback para o bot
 										if not courierSafe then
 														if bot:GetGold() > 3000 and bot:DistanceFromFountain() < 3000 and bot:IsAlive() then
-																		bot:Action_MoveToLocation(secretShopLoc)
-																		bot.SecretShop = false
+																		if dispatchLowPriorityItemIntent("item-purchase.secret-shop", {
+																			kind = "move_to_location",
+																			location = secretShopLoc,
+																		}) then
+																			bot.SecretShop = false
+																		end
 																		return
 														end
 										end
@@ -401,7 +415,10 @@ local function GeneralPurchase()
 																	local enemiesNearby = bot:GetNearbyHeroes(1200, true, BOT_MODE_NONE)
 																	-- Só vai se estiver seguro (sem inimigos por perto)
 																	if enemiesNearby == nil or #enemiesNearby == 0 then
-																					bot:Action_MoveToLocation(secretShopLoc)
+																					dispatchLowPriorityItemIntent("item-purchase.secret-shop", {
+																						kind = "move_to_location",
+																						location = secretShopLoc,
+																					})
 																	end
 													end
 									end
@@ -491,7 +508,10 @@ local function TurboModeGeneralPurchase()
 															local enemiesNearby = bot:GetNearbyHeroes(1200, true, BOT_MODE_NONE)
 															-- Só vai se estiver seguro (sem inimigos por perto)
 															if enemiesNearby == nil or #enemiesNearby == 0 then
-																			bot:Action_MoveToLocation(secretShopLoc)
+																			dispatchLowPriorityItemIntent("item-purchase.secret-shop", {
+																				kind = "move_to_location",
+																				location = secretShopLoc,
+																			})
 															end
 											end
 							end
@@ -730,9 +750,16 @@ function ItemPurchaseThink()
 		and not Utils.HasValue(Item['tEarlyConsumableItem'], d.item:GetName()) then
 			local dist = GetUnitToLocationDistance(bot, d.location)
 			if dist > 200 and dist < 1000 then
-				bot:Action_MoveToLocation(d.location)
+				dispatchLowPriorityItemIntent("item-purchase.recover-drop", {
+					kind = "move_to_location",
+					location = d.location,
+				})
+				break
 			elseif dist <= 100 then
-				bot:Action_PickUpItem(d.item)
+				dispatchLowPriorityItemIntent("item-purchase.recover-drop", {
+					kind = "pick_up_item",
+					target = d.item,
+				})
 				return
 			end
 		end
@@ -778,9 +805,16 @@ function ItemPurchaseThink()
 				local distance = GetUnitToLocationDistance(bot, tDropItem.location)
 				if distance > 200 and distance < 1000 and tDropItem.owner == bot
 				then
-					bot:Action_MoveToLocation(tDropItem.location)
+					dispatchLowPriorityItemIntent("item-purchase.bear-recover-drop", {
+						kind = "move_to_location",
+						location = tDropItem.location,
+					})
+					break
 				elseif distance <= 100 then
-					bot:Action_PickUpItem(tDropItem.item)
+					dispatchLowPriorityItemIntent("item-purchase.bear-recover-drop", {
+						kind = "pick_up_item",
+						target = tDropItem.item,
+					})
 					return
 				end
 			end

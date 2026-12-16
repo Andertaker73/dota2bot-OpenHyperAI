@@ -217,8 +217,8 @@ unidade/posição ou desejo, conforme indicado.
 | `typescript/bots/FunLib/responder_policy.ts` | `GetDesignatedResponders(threatLevel, building)` / `GetBaseThreatLevel()` | nível e prédio opcional | Lista de IDs designados / nível de ameaça; limita quantos bots respondem. |
 | `typescript/bots/FunLib/global_cache.ts` | `getGlobalGameState()`, `getGlobalLocationState()`, `getGlobalUnitState()` e funções `getCached*` | contexto opcional conforme função | Snapshots/cache compartilhados usados por Push e Defend; não executam ações. |
 | `bots/mode_push_tower_{top,mid,bot}_generic.lua` | `GetDesire()` / `Think()` | nenhum; usa `GetBot()` e lane fixa | Desejo de `Push.GetPushDesire`; `Think` delega para `Push.PushThink`. |
-| `bots/mode_defend_tower_{top,mid,bot}_generic.lua` | `GetDesire()` / `Think()` | nenhum; usa `GetBot()` e lane fixa | Desejo de `Defend.GetDefendDesire`; `Think` delega para `Defend.DefendThink`. |
-| `bots/mode_laning_generic.lua` | `GetDesire()` / `Think()` | nenhum; estado de bot/mundo | Desejo Laning; `Think` escolhe deny, last hit, harass, neutro ou posição. |
+| `bots/mode_defend_tower_{top,mid,bot}_generic.lua` | `GetDesire()` / `Think()` | nenhum; usa `GetBot()` e lane fixa | Desejo de `Defend.GetDefendDesire`; `Think` delega para `Defend.DefendThink`, que mantém a lane de TP enquanto a ameaça local continuar ativa. |
+| `bots/mode_laning_generic.lua` | `GetDesire()` / `Think()` | nenhum; estado de bot/mundo | Desejo Laning; `Think` ordena candidatos de deny, last hit, harass, neutro ou posição e envia somente o vencedor à ponte compartilhada. |
 | `bots/mode_laning_generic.lua` | `GetBestHarassTarget(enemies, range)` | lista de inimigos, alcance | `Unit \| nil`; melhor alvo de harass pelo score local. |
 | `bots/mode_farm_generic.lua` | `GetDesire()` / `GetDesireHelper()` | nenhum | Desejo Farm; helper aplica exclusões, cap e seleção de local/camp. |
 | `bots/mode_farm_generic.lua` | `Think()` / `OnStart()` / `OnEnd()` | nenhum | `Think` envia ataques, movimentos e limpezas de fila de `runMode`/preparação do Blink do Anti-Mage pela ponte. O pedido de `runMode` é marcado em `GetDesire` e consumido apenas no modo ativo; troca de atributo, Blink enfileirado e casts de itens/habilidades continuam diretos. Hooks inicializam/resetam estado do modo. |
@@ -229,7 +229,7 @@ unidade/posição ou desejo, conforme indicado.
 | `bots/mode_assemble_generic.lua` | `GetDesire()` / `Think()` / `OnEnd()` | nenhum | Responde a ping normal recente; `Think` envia movimento ao local de encontro pela ponte. Critérios de desejo, expiração e gates permanecem no modo. |
 | `bots/mode_secret_shop_generic.lua` | `GetDesire()` / `GetDesireHelper()` / `Think()` | nenhum | Seleciona loja e valida condições de compra; aproximação/reposicionamento usam a ponte. Mantém critérios, escolha de loja e gates. |
 | `bots/mode_side_shop_generic.lua` | `GetDesire()` / `GetDesireHelper()` / `Think()` | nenhum | Coordena ida/espera/ataque ao Tormentor; movimentos comuns/diretos e ataques compatíveis usam a ponte. Chat e ping continuam diretos. |
-| `bots/mode_team_roam_generic.lua` | `GetDesire()` / `GetDesireHelper()` / `Think()` | nenhum | Desejo Team Roam; atualiza a flag de ataque a unidades especiais a cada avaliação para não executar uma intenção obsoleta no `Think`; a recuperação ociosa é registrada durante a avaliação e executada apenas no `Think` ativo com fallback `LOW`; ataques e evasão usam a ponte. Gestão de itens e casts continuam diretos. |
+| `bots/mode_team_roam_generic.lua` | `GetDesire()` / `GetDesireHelper()` / `Think()` | nenhum | Desejo Team Roam; atualiza a flag de ataque a unidades especiais a cada avaliação; recuperação ociosa, ataques, evasão, ataque a unidades especiais e coleta de itens usam a ponte. A coleta de itens ocorre como fallback de baixa prioridade após as ações prioritárias. Casts continuam diretos. |
 | `bots/mode_team_roam_generic.lua` | `X.SupportFindTarget()`, `X.CarryFindTarget()` | nenhum | Selecionam alvo para suporte/carry; atualizam estado/alvo. |
 | `bots/mode_retreat_generic.lua` | `GetDesire()` / `GetDesireHelper()` | nenhum | Desejo Retreat; não contém `Think()` nem chamadas `Action_*`, então o movimento de recuo permanece sob o comportamento do runtime. `GetDesire` também pode forçar recuo por inventário cheio/ouro. |
 | `bots/mode_retreat_generic.lua` | `X.LowChanceToRun()` | nenhum | `boolean`; avalia se recuar perde uma oportunidade de kill. |
@@ -293,10 +293,11 @@ unidade/posição ou desejo, conforme indicado.
 
 Não existe no repositório um árbitro global nem um hook global que receba
 intenções de todos os modos. Há um dispatcher por modo ativo em
-`bots/FunLib/action_arbiter.lua`, usado por Laning, Attack, Defend, Push, Farm,
-Team Roam, Roam solo, Outpost, Ward, Assemble, Secret Shop, Side Shop e pelas
-ações compatíveis de Rune. Em Side Shop, só movimentos e ataques compatíveis
-usam atualmente a ponte.
+`bots/FunLib/action_arbiter.lua` e pela ponte compartilhada, usados por Laning,
+Attack, Defend, Push, Farm, Team Roam, Roam solo, Outpost, Ward, Assemble,
+Secret Shop, Side Shop, compras/recuperação de itens e pelas ações compatíveis
+de Rune. Intents compatíveis do mesmo bot são comparadas por prioridade quando
+emitidas no mesmo `DotaTime`; chamadas `Action_*` diretas ainda não participam.
 Os arquivos `mode_*.lua` expõem `GetDesire` e `Think` ao runtime; em
 particular, só o modo selecionado executa seu `Think`. Além disso, as rotinas
 de ação atuais estão misturadas com os `Think`, enquanto os `GetDesire`
@@ -338,8 +339,9 @@ Este é o contrato pretendido para um árbitro global em
 `typescript/bots/FunLib/action_arbiter.ts` (compilado para
 `bots/FunLib/action_arbiter.lua`). É um **esqueleto de arquitetura**, não um
 drop-in. O módulo Lua existente é um dispatcher por modo ativo e ainda não
-implementa o coletor global descrito aqui; seus modos integrados enviam intents
-e as executam imediatamente, sem comparar ações de modos inativos.
+implementa o coletor global descrito aqui; a ponte atual compara ações
+compatíveis emitidas no mesmo `DotaTime`, mas não coleta desejos de modos
+inativos antes da seleção feita pelo runtime.
 
 ```ts
 import { Unit, Vector } from "bots/ts_libs/dota";
@@ -485,9 +487,10 @@ exemplificativa: a tabela final deve ser definida e testada antes da migração.
 
 `bots/FunLib/action_arbiter.lua` implementa contexto efêmero por tick,
 submissão de candidatos, expiração, desempate por prioridade semântica e
-desejo do modo, e despacho de ataque, movimento comum/em linha reta, limpeza
-explícita de ações, habilidades sem alvo, por localização ou entidade, e coleta
-de runa.
+desejo do modo, despacho de ataque, movimento comum/em linha reta, limpeza
+explícita de ações, habilidades sem alvo, por localização ou entidade, coleta
+de runa e coleta de item. A ponte mantém a maior prioridade executada por bot
+no mesmo `DotaTime`; prioridades iguais mantêm a primeira intent.
 Laning submete kill secure, deny, last hit, harass, neutros e reposicionamento.
 Attack, tanto no modo genérico quanto no override especial, submete escape de
 torre, ataque ao alvo, aproximação, reposicionamento, assistência e perseguição
@@ -496,13 +499,14 @@ defensiva; o TP de defesa usa a intent tipada `use_ability_on_location` após a
 validação de `jmz.CanCastAbility`. Os candidatos expiram após `0.25s`, e alvos
 são validados na seleção e novamente no despacho.
 
-Esta integração existe **somente no Think do modo ativo**, para Laning, Attack,
-Defend, Push, Farm, Team Roam, Roam solo, Outpost, Ward, Assemble, Secret Shop,
-movimentos/ataques compatíveis de Side Shop e ações compatíveis de Rune. Não
-coleta intenções de modos inativos, não altera o contrato de seleção `GetDesire`
-do runtime nem substitui `CanNotUseAction`/`MustReactNow`. A intent
-`clear_actions` só é executada quando um modo a submete; ela não estabelece uma
-política global de preempção. Roam usa `stop=true` para a espera de cura do
+Esta integração existe **somente para ações enviadas à ponte**. Não coleta
+desejos de modos inativos, não altera o contrato `GetDesire` do runtime nem
+substitui `CanNotUseAction`/`MustReactNow`; ações `Action_*` diretas ainda
+podem substituir intents. `clear_actions` é preemptada pela mesma prioridade,
+mas não ocupa o slot de ação subsequente; `stop=true` limpa o estado de
+arbitragem do tick. Team Roam e compras/recuperação usam intents de baixa
+prioridade e não iniciam deslocamentos durante Retreat ou desejo ativo `HIGH`.
+Roam usa `stop=true` para a espera de cura do
 Tinker e `stop=false` durante a carga do Spirit Breaker; Farm submete as
 limpezas `stop=true` de `runMode` e do Blink do Anti-Mage em seu `Think` ativo.
 As sequências Blink + Primal Roar e Blink + Flaming Lasso dos scripts de Rubick
@@ -511,14 +515,14 @@ ultimate continuam como ações enfileiradas diretas após a limpeza. Outros mod
 e ações sem intent correspondente ainda podem emitir comandos diretamente.
 `J.SetQueuePtToINT` também submete sua limpeza `stop=false` pelo dispatcher;
 Soul Ring e troca de atributo continuam enfileirados diretamente pelo helper.
-Portanto, isto não é a arbitragem global nem resolve por si só conflitos entre
-modos.
+Portanto, isto ainda não arbitra os desejos de modo do runtime nem resolve
+chamadas diretas fora da ponte.
 
 ## 6. Arquivos envolvidos e sequência de migração
 
 | Arquivo | Alteração proposta |
 |---|---|
-| `bots/FunLib/action_arbiter.lua` (dispatcher por modo ativo) | Contexto por tick, seleção de candidato e dispatch de ataque, movimento comum/em linha reta, limpeza explícita de ações, attack-move, habilidade sem alvo/em localização/em entidade e coleta de runa; sem política global de preempção. |
+| `bots/FunLib/action_arbiter.lua` (dispatcher de intents) | Contexto por tick, seleção de candidato, prioridade compartilhada para intents da ponte no mesmo `DotaTime`, e dispatch de ataque, movimento, limpeza, habilidades compatíveis, coleta de runa e coleta de item; sem coleta global de desejos de modo ou captura de ações diretas. |
 | `typescript/bots/FunLib/action_arbiter.ts` (futuro) | Possível implementação tipada do coletor global, somente após validar ponto de integração e contrato de preempção. |
 | `typescript/bots/FunLib/aba_push.ts` | Separar cálculo de intenção de `PushThink`; submeter movimento/ataque ao árbitro; remover ações diretas somente após adapter estar conectado. |
 | `typescript/bots/FunLib/aba_defend.ts` | Ataques, movimentos, attack-move e TP de defesa passam pelo árbitro. Preservar urgências de Ancient/respondedor sobre push/farm. |
@@ -545,11 +549,13 @@ modos.
    progressivamente para outros modos. Validar o comportamento no jogo sem
    alegar arbitragem global.
 4. Laning, Attack, Defend, Push, Farm, Team Roam, Roam solo, Outpost, Ward,
-   Assemble, Secret Shop e ações compatíveis de Side Shop estão integrados
-   parcialmente; Rune usa intents disponíveis para movimento/ataque/Blink e
-   novas intents de habilidade sem alvo e coleta de runa. Retreat não tem
-   ações explícitas no Lua auditado. Muitas chamadas de limpeza de fila e
-   outros tipos ainda pendentes não passam pelo árbitro.
+   Assemble, Secret Shop, compras/recuperação de itens e ações compatíveis de
+   Side Shop usam a ponte para ações compatíveis. Ela compara prioridade entre
+   intents do mesmo bot no mesmo `DotaTime`; não coleta desejos dos modos antes
+   da escolha do runtime nem intercepta ações diretas. Rune também usa intents
+   para movimento/ataque/Blink e coleta de runa. Retreat não tem ações
+   explícitas no Lua auditado. Casts, inventário e algumas filas de heróis
+   ainda não passam pelo árbitro.
 5. Executar `npm run build` para alterações TypeScript e `luac5.1 -p` nos Lua
    alterados/gerados; testar freeze de fila, defesa do Ancient, cast/canalização,
    TP, last hit/deny e preempção de retreat.

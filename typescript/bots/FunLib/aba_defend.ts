@@ -280,6 +280,35 @@ export function GetThreatenedBuilding(lane: Lane): Unit | null {
     return IsValidBuildingTarget(furthestBuilding) ? furthestBuilding : null;
 }
 
+function IsLaneUnderActiveThreat(lane: Lane): boolean {
+    const building = GetThreatenedBuilding(lane);
+    if (!IsValidBuildingTarget(building)) return false;
+
+    const location = building.GetLocation();
+    return jmz.GetEnemiesNearLoc(location, 1800).length > 0
+        || jmz.GetLastSeenEnemiesNearLoc(location, 1800).length > 0;
+}
+
+function GetActiveDefendCommitLane(bot: Unit): Lane | null {
+    const committedLane = (bot as any)._defendCommitLane as Lane | undefined;
+    const commitUntil = (bot as any)._defendCommitUntil as number | undefined;
+    if (committedLane === undefined) return null;
+
+    const humanPressureLane = GetHumanLanePressureLane();
+    if (
+        commitUntil === undefined ||
+        DotaTime() >= commitUntil ||
+        (humanPressureLane !== null && humanPressureLane !== committedLane) ||
+        !IsLaneUnderActiveThreat(committedLane)
+    ) {
+        (bot as any)._defendCommitLane = undefined;
+        (bot as any)._defendCommitUntil = undefined;
+        return null;
+    }
+
+    return committedLane;
+}
+
 // Closest ally role among a list to given location
 function GetClosestAllyPos(tPosList: number[], vLocation: Vector): number {
     let bestPos: number | null = null;
@@ -591,21 +620,9 @@ export function GetDefendDesire(bot: Unit, lane: Lane): BotModeDesire {
 }
 
 export function GetDefendDesireHelper(bot: Unit, lane: Lane): BotModeDesire {
-    const committedLane = (bot as any)._defendCommitLane as Lane | undefined;
-    const commitUntil = (bot as any)._defendCommitUntil as number | undefined;
-    if (committedLane !== undefined && commitUntil !== undefined && DotaTime() < commitUntil) {
-        const currentThreatLevel = GetBaseThreatLevel();
-        const currentThreatLane = currentThreatLevel >= BaseThreatLevel.Inner ? GetThreatenedLane() : committedLane;
-        const humanPressureLane = GetHumanLanePressureLane();
-        if (currentThreatLane !== committedLane || (humanPressureLane !== null && humanPressureLane !== committedLane)) {
-            (bot as any)._defendCommitLane = undefined;
-            (bot as any)._defendCommitUntil = undefined;
-        } else {
-            return lane === committedLane ? BotModeDesire.High : BotModeDesire.VeryLow;
-        }
-    } else if (committedLane !== undefined) {
-        (bot as any)._defendCommitLane = undefined;
-        (bot as any)._defendCommitUntil = undefined;
+    const committedLane = GetActiveDefendCommitLane(bot);
+    if (committedLane !== null) {
+        return lane === committedLane ? BotModeDesire.High : BotModeDesire.VeryLow;
     }
 
     if ((bot as any).laneToDefend == null) (bot as any).laneToDefend = lane;
@@ -925,7 +942,7 @@ export function DefendThink(bot: Unit, lane: Lane) {
             // OHA FIX: Verifica se o Ancient está sob ataque
             const ancUnderAttack = anc && anc.GetHealth() < anc.GetMaxHealth();
 
-            const targetLane = GetThreatenedLane();
+            const targetLane = GetActiveDefendCommitLane(bot) ?? GetThreatenedLane();
             const threatenedBuilding = GetThreatenedBuilding(targetLane);
             let targetLoc = null;
             // OHA FIX: Se o Ancient está atacado, o TP deve ir para o Ancient, não para a T3/Rax
@@ -993,7 +1010,7 @@ export function DefendThink(bot: Unit, lane: Lane) {
         const anc = GetAncient(nTeam);
         const ancUnderAttack = anc && anc.GetHealth() < anc.GetMaxHealth();
 
-        const targetLane = GetThreatenedLane();
+        const targetLane = GetActiveDefendCommitLane(bot) ?? GetThreatenedLane();
         const threatenedBuilding = GetThreatenedBuilding(targetLane);
         let threatAnchor;
         if (ancUnderAttack && anc) {

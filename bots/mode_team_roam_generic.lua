@@ -443,8 +443,6 @@ function Think()
 	-- diabled think less to avoid failing to last hit
     -- if J.Utils.IsBotThinkingMeaningfulAction(bot, Customize.ThinkLess, "team_roam") then return end
 
-    ItemOpsThink()
-
 	if J.IsValid(hTargetCreep) then
 		dispatchActionIntent(bot, "team-roam.last-hit-creep", 80, {
 			kind = "attack_unit",
@@ -503,6 +501,8 @@ function Think()
         })
         return
     end
+
+    ItemOpsThink()
 end
 
 -- ==============================
@@ -1675,6 +1675,8 @@ function ItemOpsDesire()
 end
 
 function ItemOpsThink()
+    if bot:GetActiveModeDesire() >= BOT_MODE_DESIRE_HIGH then return end
+
     if PickedItem ~= nil then
         if J.Item.GetEmptyInventoryAmount(bot) > 0 and not PickedItem.item:IsNull() then
             local itemName = PickedItem.item:GetName()
@@ -1698,10 +1700,17 @@ end
 function GoPickUpItem(goPickItem)
     local distance = GetUnitToLocationDistance(bot, goPickItem.location)
     if distance > 200 and distance < 2000 then
-        bot:Action_MoveToLocation(goPickItem.location)
+        dispatchActionIntent(bot, "team-roam.pickup-item-approach", 5, {
+            kind = "move_to_location",
+            location = goPickItem.location,
+        })
     elseif distance <= 100 then
-        tryPickCount = tryPickCount + 1
-        bot:Action_PickUpItem(goPickItem.item)
+        if dispatchActionIntent(bot, "team-roam.pickup-item", 5, {
+            kind = "pick_up_item",
+            target = goPickItem.item,
+        }) then
+            tryPickCount = tryPickCount + 1
+        end
         return
     end
 end

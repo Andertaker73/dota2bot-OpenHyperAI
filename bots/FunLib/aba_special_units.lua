@@ -2,6 +2,8 @@ local X = {}
 
 local bot
 local J = require(GetScriptDirectory()..'/FunLib/jmz_func')
+local actionArbiterBridge = dofile(GetScriptDirectory()..'/FunLib/action_arbiter_bridge')
+local dispatchActionIntent = actionArbiterBridge.dispatchActionIntent
 
 -- handle attacking special units
 
@@ -376,7 +378,11 @@ function X.Think()
     if J.CanNotUseAction(bot) then return end
 
     if J.IsValid(targetUnit) and not bot:IsDisarmed() then
-        bot:Action_AttackUnit(targetUnit, true)
+        dispatchActionIntent(bot, "team-roam.attack-special-unit", 85, {
+            kind = "attack_unit",
+            target = targetUnit,
+            once = true,
+        })
         return
     end
 end

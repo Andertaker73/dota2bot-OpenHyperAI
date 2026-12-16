@@ -2,7 +2,8 @@
 -- mode_attack_generic.lua (override for weak/buggy heroes)
 --------------------------------------------------------------------
 local J = require(GetScriptDirectory()..'/FunLib/jmz_func')
-local ActionArbiter = require(GetScriptDirectory()..'/FunLib/action_arbiter')
+local actionArbiterBridge = dofile(GetScriptDirectory()..'/FunLib/action_arbiter_bridge')
+local dispatchActionIntent = actionArbiterBridge.dispatchActionIntent
 local X = {}
 
 local bot = GetBot()
@@ -245,18 +246,8 @@ end
 function Generic.Think()
 	if J.CanNotUseAction(bot) then return end
 
-	local tick = ActionArbiter:NewTick(DotaTime())
-	local activeModeDesire = bot:GetActiveModeDesire()
 	local function dispatch(source, priority, intent)
-		ActionArbiter:Submit(tick, {
-			source = source,
-			priority = priority,
-			desire = activeModeDesire,
-			expiresAt = tick.now + 0.25,
-			intent = intent,
-		})
-		local winner = ActionArbiter:Resolve(tick, DotaTime())
-		ActionArbiter:Execute(bot, winner)
+		dispatchActionIntent(bot, source, priority, intent)
 	end
 	local function dispatchMove(source, priority, location)
 		dispatch(source, priority, {

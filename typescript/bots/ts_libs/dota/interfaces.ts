@@ -23,6 +23,7 @@ export interface Ping {
 }
 
 export interface Item {
+    IsNull(): boolean;
     GetName(): string;
     GetCooldownTimeRemaining(): number;
 }
@@ -117,6 +118,7 @@ export interface Unit {
     Action_UseAbility(ability: Ability): void;
     Action_MoveToLocation(location: Vector): void;
     Action_AttackUnit(unit: Unit, once: boolean): void;
+    Action_PickUpItem(item: Item): void;
 
     GetAttackTarget(): Unit | null;
     GetTarget(): Unit | null;

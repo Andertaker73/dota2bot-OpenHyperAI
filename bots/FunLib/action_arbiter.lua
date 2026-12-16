@@ -10,6 +10,7 @@ local supportedIntents = {
     use_ability_on_entity = true,
     use_ability = true,
     pick_up_rune = true,
+    pick_up_item = true,
     clear_actions = true,
 }
 
@@ -40,6 +41,8 @@ function ActionArbiter:Submit(tick, candidate)
 
     if intent.kind == "pick_up_rune" then
         assert(type(intent.rune) == "number", "pick_up_rune intent requires a numeric rune")
+    elseif intent.kind == "pick_up_item" then
+        assert(intent.target ~= nil, "pick_up_item intent requires an item")
     elseif intent.kind == "clear_actions" then
         assert(type(intent.stop) == "boolean", "clear_actions intent requires a stop flag")
     elseif intent.kind == "move_to_location" or intent.kind == "move_directly"
@@ -79,6 +82,41 @@ function ActionArbiter:Submit(tick, candidate)
     return accepted
 end
 
+function ActionArbiter:CanDispatch(bot, candidate, now)
+    assert(bot ~= nil, "ActionArbiter.CanDispatch requires a bot")
+    assert(type(candidate) == "table", "ActionArbiter.CanDispatch requires a candidate")
+    assert(type(now) == "number", "ActionArbiter.CanDispatch requires a numeric time")
+
+    local state = bot._actionDispatchState
+    if state == nil or state.now ~= now then
+        return true
+    end
+
+    local previous = state.candidate
+    if previous == nil then return true end
+
+    return candidate.priority > previous.priority
+        or (candidate.priority == previous.priority and candidate.desire > previous.desire)
+end
+
+function ActionArbiter:RecordDispatch(bot, candidate, now)
+    assert(bot ~= nil, "ActionArbiter.RecordDispatch requires a bot")
+    assert(type(candidate) == "table", "ActionArbiter.RecordDispatch requires a candidate")
+    assert(type(now) == "number", "ActionArbiter.RecordDispatch requires a numeric time")
+
+    if candidate.intent.kind == "clear_actions" then
+        if candidate.intent.stop then
+            bot._actionDispatchState = nil
+        end
+        return
+    end
+
+    bot._actionDispatchState = {
+        now = now,
+        candidate = candidate,
+    }
+end
+
 function ActionArbiter:Resolve(tick, now)
     assert(type(tick) == "table" and type(tick.candidates) == "table",
         "ActionArbiter.Resolve requires a tick context")
@@ -95,6 +133,8 @@ function ActionArbiter:Resolve(tick, now)
             intentIsActionable = true
         elseif intent.kind == "pick_up_rune" then
             intentIsActionable = type(intent.rune) == "number"
+        elseif intent.kind == "pick_up_item" then
+            intentIsActionable = intent.target ~= nil and not intent.target:IsNull()
         elseif intent.kind == "clear_actions" then
             intentIsActionable = type(intent.stop) == "boolean"
         elseif intent.kind == "use_ability" then
@@ -181,6 +221,14 @@ function ActionArbiter:Execute(bot, candidate)
             return false
         end
         bot:Action_PickUpRune(intent.rune)
+        return true
+    end
+
+    if intent.kind == "pick_up_item" then
+        if intent.target == nil or intent.target:IsNull() then
+            return false
+        end
+        bot:Action_PickUpItem(intent.target)
         return true
     end
 

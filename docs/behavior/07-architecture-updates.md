@@ -6,9 +6,9 @@ Este documento registra as refatorações e correções estruturais implementada
 - **Desacoplamento Push/Defend:** A lógica de quem deve defender a base foi isolada no `responder_policy.ts`. Tanto `aba_push.ts` quanto `aba_defend.ts` importam desse módulo neutro, quebrando a dependência circular.
 - **Cache Unificado:** Todos os caches locais de Push e Defend foram movidos para `global_cache.ts`. O estado do jogo (networth, torres, localizações) é calculado uma vez por tick e compartilhado.
 - **Desmembramento do jmz_func.lua:** O arquivo deixou de ser um "God Object". As lógicas de "Action Gates" (pode agir?) e "Hero Init" foram movidas para `action_gates.lua` e `hero_init.lua`. O `jmz_func.lua` agora apenas agrega e expõe as funções.
-- **Dispatch único no Laning:** O override de heróis especiais agora fornece desejo e lane ao modo padrão; não executa um `Think` próprio. Assim, ações de Laning dos heróis especiais usam o mesmo dispatcher piloto em `action_arbiter.lua`. Isso ainda não arbitra intenções de outros modos.
-- **Dispatch no Attack:** Os modos de Attack genérico e de heróis especiais agora enviam seus movimentos/ataques selecionados ao dispatcher. Permanecem os gates e as regras de escolha existentes; esta etapa não arbitra entre modos nem muda casts, itens ou limpezas de fila.
-- **Dispatch em Defend:** Movimentos, ataques, `Action_AttackMove` e TP para localização de `DefendThink` passam pelo árbitro. O TP ainda é validado por `jmz.CanCastAbility` antes do dispatch; seleção de destino, compromisso pós-TP e gates permanecem inalterados. Outros tipos de cast continuam diretos.
+- **Dispatch único no Laning:** O override de heróis especiais fornece desejo e lane ao modo padrão; não executa um `Think` próprio. O modo ainda ordena seus candidatos localmente, mas envia o vencedor pela ponte compartilhada para comparar com outras intents emitidas pelo mesmo bot no mesmo `DotaTime`.
+- **Dispatch no Attack:** Os modos de Attack genérico e de heróis especiais enviam seus movimentos/ataques selecionados pela ponte compartilhada. Os gates e as regras de escolha permanecem; casts e ações diretas ainda não são candidatos da ponte.
+- **Dispatch em Defend:** Movimentos, ataques, `Action_AttackMove` e TP para localização de `DefendThink` passam pelo árbitro. O TP continua validado por `jmz.CanCastAbility`; o compromisso de lane dura enquanto a ameaça local continuar ativa, mesmo se outra lane passar a ter maior score, e `DefendThink` usa a lane comprometida durante esse período. Outros casts continuam diretos.
 - **Dispatch em Push:** Ataques e movimentos de `PushThink` agora usam a ponte TypeScript compartilhada com Defend. `GetPushDesire` deixou de emitir o ataque ao Ancient durante a avaliação do desejo; a intenção equivalente é executada somente pelo `Think` do Push ativo. Isso continua sendo dispatch por modo, não arbitragem global.
 - **Dispatch em Farm:** Ataques, movimentos e as limpezas explícitas de fila de `runMode` e antes do Blink enfileirado do Anti-Mage usam a ponte. O pedido de `runMode` é registrado durante `GetDesire` e executado apenas pelo `Think` ativo; a configuração do atributo e o cast enfileirado de Blink permanecem diretos.
 - **Dispatch em combos roubados de Rubick:** As limpezas `stop=false` antes das sequências Blink + Primal Roar de Beastmaster e Blink + Flaming Lasso de Batrider passam pela ponte. BKB/Firefly, Blink e ultimate continuam enfileirados diretamente e na ordem original; se o dispatch da limpeza falhar, a sequência não é enfileirada.
@@ -16,10 +16,12 @@ Este documento registra as refatorações e correções estruturais implementada
 - **Dispatch em Tiny:** A limpeza `stop=false` antes do combo Blink + Toss passa pela ponte. Blink, delay de `0.1 s` e Toss continuam enfileirados diretamente na ordem original; se o dispatch falhar, a sequência não é iniciada.
 - **Dispatch em Treant:** A limpeza `stop=false` antes do combo Blink + Overgrowth passa pela ponte. Blink, delay de `0.1 s` e Overgrowth continuam enfileirados diretamente na ordem original; se o dispatch falhar, a sequência não é iniciada.
 - **Dispatch da limpeza compartilhada de Power Treads:** `J.SetQueuePtToINT` envia a limpeza `stop=false` pelo dispatcher antes de manter a sequência existente de Soul Ring e troca de atributo; os chamadores dos scripts de herói não precisam mudar.
+- **Prioridade compartilhada no mesmo tick:** Intents enviadas pela ponte para o mesmo bot e `DotaTime` são comparadas por prioridade e, em empate, por desejo. Uma intent inferior não substitui a vencedora; uma intent superior pode preemptá-la. Limpezas de fila continuam preparatórias e não ocupam o slot da ação seguinte. Isso arbitra ações já enviadas, não os desejos de todos os modos do runtime nem chamadas `Action_*` diretas.
 - **Dispatch da recuperação de fila travada:** `ActionGates.HasQueuedAction` rastreia posição (avanço de mais de 60 unidades), tipo de ação e tamanho da fila. Só considera limpeza `stop=true` depois de mais de 1 s sem progresso e para movimento ou ataque com alvo inválido; cast, canalização e ações estacionárias como ataque a alvo vivo/delay não são limpos por imobilidade isolada. Se o dispatch falhar, a fila continua bloqueando a ação.
-- **Dispatch em Team Roam:** Ataques e evasão de zona de habilidade no `Think()` de `mode_team_roam_generic.lua` usam a ponte. A flag para atacar unidades especiais é renovada em cada `GetDesire`, evitando que uma decisão anterior persista em um `Think` posterior. A recuperação ociosa também é apenas registrada durante `GetDesire`; se o desejo normal for menor que `LOW`, o modo recebe `LOW` para poder executá-la quando selecionado. Assim, desejos maiores de Retreat/Defend prevalecem. O movimento final de recuperação permanece enfileirado no `Think` ativo. Coleta de itens, `Action_PickUpItem`, helpers externos de unidades especiais e casts permanecem inalterados; isso não é arbitragem global.
+- **Dispatch em Team Roam:** Ataques, evasão, ataque a unidades especiais e coleta de itens usam a ponte. A coleta ocorre como fallback, só quando o desejo ativo está abaixo de `HIGH`, e não substitui combate/posicionamento. A flag para atacar unidades especiais é renovada em cada `GetDesire`. A recuperação ociosa só é executada no `Think` ativo, com fallback `LOW` quando necessário. Casts continuam diretos; isso não arbitra desejos entre modos.
+- **Dispatch de compras e recuperação de itens:** Movimentos para Secret Shop e recuperação de itens do herói e do urso do Lone Druid passam pela ponte com prioridade baixa; são suspensos durante Retreat ou quando o desejo do modo ativo é `HIGH` ou maior. O courier mantém suas próprias ordens; nenhum comando do courier participa da arbitragem do herói.
 - **Dispatch em Roam solo:** Movimentos, ataques, `Action_AttackMove`, uso do Twin Gate, retaliação após dano de torre e as limpezas explícitas de fila de Tinker/Spirit Breaker usam a ponte. Os valores de `stop` são preservados. A avaliação de desejo apenas registra temporariamente o alvo da retaliação; o `Think()` ativo o consome depois dos gates. O primeiro dispatch válido no `Think()` impede que rotinas posteriores sobrescrevam a ação no mesmo tick. Outros casts e ações enfileiradas permanecem fora desta migração. Não há arbitragem global entre modos.
-- **Intents de habilidade:** O árbitro suporta `use_ability_on_location` e `use_ability_on_entity`; TP de resposta à ameaça de base em Defend e uso do Twin Gate em Roam usam essas intents. A integração continua por modo ativo, sem alterar gates nem mover outros casts para o árbitro.
+- **Intents de habilidade e itens:** O árbitro suporta `use_ability_on_location`, `use_ability_on_entity`, coleta de runa e coleta de item; TP de resposta à ameaça de base, Twin Gate e recuperações de item usam essas intents. A seleção de modo continua com o runtime.
 - **Dispatch em Outpost:** Aproximação, captura e ataque de `mode_outpost_generic.lua` usam a ponte compartilhada; o gate, a seleção do posto e a escolha entre habilidade de captura e ataque permanecem inalterados.
 - **Dispatch em Ward:** Aproximação, plantio de Observer/Sentry e alternância de `item_ward_dispenser` usam intents existentes do árbitro. Seleção de spots, segurança de localização, gates e timestamps de plantio permanecem no modo.
 - **Dispatch em Rune:** Movimento por localização e em linha reta, ataques, Bottle sem alvo, coleta de runa, Blink e limpeza da fila sem parar a ação atual (`stop=false`) usam intents do árbitro.
@@ -57,11 +59,10 @@ concorrentes ou de interrupção de ações válidas.
    `MustReactNow` não indicar urgência. Isso evita que o watchdog emita comandos
    enquanto o runtime ainda está avaliando modos. Ainda não é arbitragem global,
    e o fallback e a recuperação precisam de validação em partida.
-2. **Sem arbitragem global entre modos.** A ponte cria, resolve e executa
-   imediatamente um tick para o modo que já está ativo; ela não compara os
-   desejos de Laning, Defend, Push, Farm, Roam e outros antes da escolha do
-   runtime. Intents despachadas e comandos diretos de outros fluxos não são
-   candidatos concorrentes no mesmo resolvedor.
+2. **Sem arbitragem global dos desejos de modo.** O runtime continua escolhendo
+   Laning, Defend, Push, Farm, Roam e outros. A ponte agora compara intents
+   compatíveis do mesmo bot no mesmo `DotaTime`, mas não coleta desejos de todos
+   os modos antes da decisão e não intercepta chamadas `Action_*` diretas.
 3. **Recuperação após 1 s — filtro de progresso adicionado; validação pendente.**
    `HasQueuedAction` agora reinicia o relógio se a posição avançar mais de 60
    unidades, se o tipo de ação mudar ou se o tamanho da fila mudar; não limpa
@@ -79,11 +80,12 @@ concorrentes ou de interrupção de ações válidas.
    `stop`, atrasos e ordem de execução. `mode_retreat_generic_wip.lua` também
    contém chamadas diretas, mas seu nome indica que não é um modo genérico
    ativo.
-5. **Intents ainda incompletas e preempção local.** O dispatcher cobre
-   limpeza, movimento, ataque, habilidade sem alvo/em localização/em entidade
-   e coleta de runa; faltam formas explícitas para `Action_UseAbilityOnTree` e
-   ações de inventário. Side Shop mantém chat/ping diretos; os casts e filas de
-   algumas sequências continuam diretos.
+5. **Intents ainda incompletas.** O dispatcher cobre limpeza, movimento,
+   ataque, habilidades sem alvo/em localização/em entidade, coleta de runa e
+   coleta de item. Ainda faltam formas explícitas para
+   `Action_UseAbilityOnTree` e ações de inventário. Side Shop mantém chat/ping
+   diretos; casts e filas de algumas sequências continuam diretos e podem
+   substituir intents da ponte.
 6. **Retreat não tem executor próprio neste fork.** `mode_retreat_generic.lua`
    calcula desejo, mas não define `Think()` nem emite `Action_*`; o recuo
    explícito depende do comportamento padrão do runtime.

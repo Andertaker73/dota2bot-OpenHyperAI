@@ -11,7 +11,8 @@ if bot == nil or bot:IsInvulnerable() or not bot:IsHero() or not bot:IsAlive() o
 
 local Utils = require( GetScriptDirectory()..'/FunLib/utils')
 local J = require(GetScriptDirectory()..'/FunLib/jmz_func')
-local ActionArbiter = require(GetScriptDirectory()..'/FunLib/action_arbiter')
+local actionArbiterBridge = dofile(GetScriptDirectory()..'/FunLib/action_arbiter_bridge')
+local dispatchActionIntent = actionArbiterBridge.dispatchActionIntent
 
 local local_mode_attack_generic
 if bot:IsInvulnerable() or not bot:IsHero() or not string.find(botName, "hero") or bot:IsIllusion() then
@@ -188,18 +189,8 @@ function Generic.Think()
 		return
 	end
 
-	local tick = ActionArbiter:NewTick(DotaTime())
-	local activeModeDesire = bot:GetActiveModeDesire()
 	local function dispatch(source, priority, intent)
-		ActionArbiter:Submit(tick, {
-			source = source,
-			priority = priority,
-			desire = activeModeDesire,
-			expiresAt = tick.now + 0.25,
-			intent = intent,
-		})
-		local winner = ActionArbiter:Resolve(tick, DotaTime())
-		ActionArbiter:Execute(bot, winner)
+		dispatchActionIntent(bot, source, priority, intent)
 	end
 
 	botAttackRange = bot:GetAttackRange() + bot:GetBoundingRadius()

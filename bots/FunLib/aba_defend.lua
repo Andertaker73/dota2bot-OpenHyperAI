@@ -285,7 +285,7 @@ local function __TS__NumberIsNaN(value)
 end
 -- End of Lua Library inline imports
 local ____exports = {}
-local getDefendState, _q, _keyLoc, _recentHeroCountNear, IsValidBuildingTarget, IsBaseThreatActive, WeightedEnemiesAroundLocation, GetClosestAllyPos, IsThereNoTeammateTravelBootsDefender, ConsiderPingedDefend, okLoc, Localization, Customize, PING_DELTA, MAX_DESIRE_CAP, BASE_THREAT_RADIUS, BASE_THREAT_HOLD, CACHE_ENEMY_AROUND_LOC_HZ, CACHE_LASTSEEN_WINDOW, nTeam, _threatLaneSticky, baseThreatUntil, fTraveBootsDefendTime, _cacheEnemyAroundLoc
+local getDefendState, _q, _keyLoc, _recentHeroCountNear, IsValidBuildingTarget, IsBaseThreatActive, WeightedEnemiesAroundLocation, IsLaneUnderActiveThreat, GetActiveDefendCommitLane, GetClosestAllyPos, IsThereNoTeammateTravelBootsDefender, ConsiderPingedDefend, okLoc, Localization, Customize, PING_DELTA, MAX_DESIRE_CAP, BASE_THREAT_RADIUS, BASE_THREAT_HOLD, CACHE_ENEMY_AROUND_LOC_HZ, CACHE_LASTSEEN_WINDOW, nTeam, _threatLaneSticky, baseThreatUntil, fTraveBootsDefendTime, _cacheEnemyAroundLoc
 local jmz = require(GetScriptDirectory().."/FunLib/jmz_func")
 local ____dota = require(GetScriptDirectory().."/ts_libs/dota/index")
 local Barracks = ____dota.Barracks
@@ -610,6 +610,28 @@ function ____exports.GetThreatenedBuilding(lane)
     end
     local furthestBuilding = unpack(____exports.GetFurthestBuildingOnLane(lane))
     return IsValidBuildingTarget(furthestBuilding) and furthestBuilding or nil
+end
+function IsLaneUnderActiveThreat(lane)
+    local building = ____exports.GetThreatenedBuilding(lane)
+    if not IsValidBuildingTarget(building) then
+        return false
+    end
+    local location = building:GetLocation()
+    return #jmz.GetEnemiesNearLoc(location, 1800) > 0 or #jmz.GetLastSeenEnemiesNearLoc(location, 1800) > 0
+end
+function GetActiveDefendCommitLane(bot)
+    local committedLane = bot._defendCommitLane
+    local commitUntil = bot._defendCommitUntil
+    if committedLane == nil then
+        return nil
+    end
+    local humanPressureLane = ____exports.GetHumanLanePressureLane()
+    if commitUntil == nil or DotaTime() >= commitUntil or humanPressureLane ~= nil and humanPressureLane ~= committedLane or not IsLaneUnderActiveThreat(committedLane) then
+        bot._defendCommitLane = nil
+        bot._defendCommitUntil = nil
+        return nil
+    end
+    return committedLane
 end
 function GetClosestAllyPos(tPosList, vLocation)
     local bestPos = nil
@@ -1042,21 +1064,9 @@ function ConsiderPingedDefend(bot, lane, desire, building, tier, nEffAllies, nEn
     end
 end
 function ____exports.GetDefendDesireHelper(bot, lane)
-    local committedLane = bot._defendCommitLane
-    local commitUntil = bot._defendCommitUntil
-    if committedLane ~= nil and commitUntil ~= nil and DotaTime() < commitUntil then
-        local currentThreatLevel = GetBaseThreatLevel()
-        local currentThreatLane = currentThreatLevel >= BaseThreatLevel.Inner and ____exports.GetThreatenedLane() or committedLane
-        local humanPressureLane = ____exports.GetHumanLanePressureLane()
-        if currentThreatLane ~= committedLane or humanPressureLane ~= nil and humanPressureLane ~= committedLane then
-            bot._defendCommitLane = nil
-            bot._defendCommitUntil = nil
-        else
-            return lane == committedLane and BotModeDesire.High or BotModeDesire.VeryLow
-        end
-    elseif committedLane ~= nil then
-        bot._defendCommitLane = nil
-        bot._defendCommitUntil = nil
+    local committedLane = GetActiveDefendCommitLane(bot)
+    if committedLane ~= nil then
+        return lane == committedLane and BotModeDesire.High or BotModeDesire.VeryLow
     end
     if bot.laneToDefend == nil then
         bot.laneToDefend = lane
@@ -1470,7 +1480,7 @@ function ____exports.DefendThink(bot, lane)
         if baseThreat >= 2 then
             local anc = GetAncient(nTeam)
             local ancUnderAttack = anc and anc:GetHealth() < anc:GetMaxHealth()
-            local targetLane = ____exports.GetThreatenedLane()
+            local targetLane = GetActiveDefendCommitLane(bot) or ____exports.GetThreatenedLane()
             local threatenedBuilding = ____exports.GetThreatenedBuilding(targetLane)
             local targetLoc = nil
             if ancUnderAttack and anc then
@@ -1540,7 +1550,7 @@ function ____exports.DefendThink(bot, lane)
     if inBaseThreatNow then
         local anc = GetAncient(nTeam)
         local ancUnderAttack = anc and anc:GetHealth() < anc:GetMaxHealth()
-        local targetLane = ____exports.GetThreatenedLane()
+        local targetLane = GetActiveDefendCommitLane(bot) or ____exports.GetThreatenedLane()
         local threatenedBuilding = ____exports.GetThreatenedBuilding(targetLane)
         local threatAnchor
         if ancUnderAttack and anc then
@@ -1560,10 +1570,10 @@ function ____exports.DefendThink(bot, lane)
             local liveEnemies = bot:GetNearbyHeroes(1600, true, BotMode.None)
             for ____, e in ipairs(liveEnemies) do
                 do
-                    local __continue238
+                    local __continue240
                     repeat
                         if not jmz.IsValidHero(e) or jmz.IsSuspiciousIllusion(e) then
-                            __continue238 = true
+                            __continue240 = true
                             break
                         end
                         bot:SetTarget(e)
@@ -1587,9 +1597,9 @@ function ____exports.DefendThink(bot, lane)
                             )
                             return
                         end
-                        __continue238 = true
+                        __continue240 = true
                     until true
-                    if not __continue238 then
+                    if not __continue240 then
                         break
                     end
                 end

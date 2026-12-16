@@ -12,6 +12,7 @@ type ActionIntent =
     | { kind: "use_ability_on_location"; ability: Ability | Item; location: Vector }
     | { kind: "use_ability_on_entity"; ability: Ability | Item; target: Unit }
     | { kind: "pick_up_rune"; rune: Rune }
+    | { kind: "pick_up_item"; target: Item }
     | { kind: "clear_actions"; stop: boolean };
 
 interface ActionCandidate {
@@ -31,6 +32,8 @@ interface ActionTick {
 interface ActionArbiterApi {
     NewTick(now: number): ActionTick;
     Submit(tick: ActionTick, candidate: ActionCandidate): ActionCandidate;
+    CanDispatch(bot: Unit, candidate: ActionCandidate, now: number): boolean;
+    RecordDispatch(bot: Unit, candidate: ActionCandidate, now: number): void;
     Resolve(tick: ActionTick, now: number): ActionCandidate | undefined;
     Execute(bot: Unit, candidate: ActionCandidate | undefined): boolean;
 }
@@ -44,17 +47,31 @@ interface ActionDiagnosticsApi {
 const ActionDiagnostics = dofile(GetScriptDirectory() + "/FunLib/action_diagnostics") as ActionDiagnosticsApi;
 
 export function dispatchActionIntent(bot: Unit, source: string, priority: number, intent: ActionIntent): boolean {
-    const tick = ActionArbiter.NewTick(DotaTime());
+    const now = DotaTime();
+    const tick = ActionArbiter.NewTick(now);
     const desire = bot.GetActiveModeDesire();
-    ActionArbiter.Submit(tick, {
+    const candidate = ActionArbiter.Submit(tick, {
         source,
         priority,
         desire,
         expiresAt: tick.now + 0.25,
         intent,
     });
-    const winner = ActionArbiter.Resolve(tick, DotaTime());
+
+    if (!ActionArbiter.CanDispatch(bot, candidate, now)) {
+        ActionDiagnostics.Log(
+            bot,
+            `dispatch:${source}:${intent.kind}:superseded`,
+            `dispatch source=${source} intent=${intent.kind} priority=${priority} desire=${desire} result=superseded_by_higher_priority_same_tick`,
+        );
+        return false;
+    }
+
+    const winner = ActionArbiter.Resolve(tick, now);
     const executed = ActionArbiter.Execute(bot, winner);
+    if (executed && winner !== undefined) {
+        ActionArbiter.RecordDispatch(bot, winner, now);
+    }
     const outcome = winner === undefined ? "no_winner" : executed ? "executed" : "execution_failed";
     const selectedSource = winner?.source ?? source;
     const selectedPriority = winner?.priority ?? priority;
