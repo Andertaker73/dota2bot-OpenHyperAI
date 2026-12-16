@@ -499,6 +499,8 @@ As sequências Blink + Primal Roar e Blink + Flaming Lasso dos scripts de Rubick
 também submetem a limpeza preparatória com `stop=false`; BKB/Firefly, Blink e
 ultimate continuam como ações enfileiradas diretas após a limpeza. Outros modos
 e ações sem intent correspondente ainda podem emitir comandos diretamente.
+`J.SetQueuePtToINT` também submete sua limpeza `stop=false` pelo dispatcher;
+Soul Ring e troca de atributo continuam enfileirados diretamente pelo helper.
 Portanto, isto não é a arbitragem global nem resolve por si só conflitos entre
 modos.
 

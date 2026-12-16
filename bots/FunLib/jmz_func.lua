@@ -2,6 +2,8 @@ local J = {}
 
 local ActionGates = require(GetScriptDirectory().."/FunLib/action_gates")
 local HeroInit = require(GetScriptDirectory().."/FunLib/hero_init")
+local ActionArbiterBridge = require(GetScriptDirectory().."/FunLib/action_arbiter_bridge")
+local dispatchActionIntent = ActionArbiterBridge.dispatchActionIntent
 
 -- Aliases para manter compatibilidade com os modos em Lua e arquivos TS
 J.HasQueuedAction = ActionGates.HasQueuedAction
@@ -2758,7 +2760,10 @@ end
 
 function J.SetQueuePtToINT( bot, bSoulRingUsed )
 
-	bot:Action_ClearActions(false)
+	dispatchActionIntent(bot, "jmz.set-queue-pt-to-int-clear", 90, {
+		kind = "clear_actions",
+		stop = false,
+	})
 
 	if bSoulRingUsed then J.SetQueueUseSoulRing( bot ) end
 
