@@ -14,7 +14,7 @@ Este documento registra as refatorações e correções estruturais implementada
 - **Dispatch em combos roubados de Rubick:** As limpezas `stop=false` antes das sequências Blink + Primal Roar de Beastmaster e Blink + Flaming Lasso de Batrider passam pela ponte. BKB/Firefly, Blink e ultimate continuam enfileirados diretamente e na ordem original; se o dispatch da limpeza falhar, a sequência não é enfileirada.
 - **Dispatch dos combos nativos Batrider/Beastmaster:** Os scripts `BotLib/hero_batrider.lua` e `BotLib/hero_beastmaster.lua` agora despacham suas limpezas `stop=false` antes dos combos Blink + Flaming Lasso e Blink + Primal Roar. A sequência enfileirada permanece direta e na ordem existente.
 - **Dispatch da limpeza compartilhada de Power Treads:** `J.SetQueuePtToINT` envia a limpeza `stop=false` pelo dispatcher antes de manter a sequência existente de Soul Ring e troca de atributo; os chamadores dos scripts de herói não precisam mudar.
-- **Dispatch da recuperação de fila travada:** `ActionGates.HasQueuedAction` envia a limpeza `stop=true` pelo dispatcher após mais de 1 s sem movimento, desde que o bot não esteja conjurando, usando uma habilidade ou canalizando. Se a limpeza não for executada, a fila continua bloqueando a ação.
+- **Dispatch da recuperação de fila travada:** `ActionGates.HasQueuedAction` rastreia posição (avanço de mais de 60 unidades), tipo de ação e tamanho da fila. Só considera limpeza `stop=true` depois de mais de 1 s sem progresso e para movimento ou ataque com alvo inválido; cast, canalização e ações estacionárias como ataque a alvo vivo/delay não são limpos por imobilidade isolada. Se o dispatch falhar, a fila continua bloqueando a ação.
 - **Dispatch em Team Roam:** Ataques, evasão de zona de habilidade e a limpeza da recuperação ociosa no `Think()` de `mode_team_roam_generic.lua` usam a ponte. A recuperação é apenas registrada durante `GetDesire`; se o desejo normal for menor que `LOW`, o modo recebe `LOW` para poder executar a recuperação quando selecionado. Assim, desejos maiores de Retreat/Defend prevalecem. O movimento final de recuperação permanece enfileirado no `Think` ativo. Coleta de itens, `Action_PickUpItem`, helpers externos de unidades especiais, casts e seleção de alvo permanecem inalterados; isso não é arbitragem global.
 - **Dispatch em Roam solo:** Movimentos, ataques, `Action_AttackMove`, uso do Twin Gate, retaliação após dano de torre e as limpezas explícitas de fila de Tinker/Spirit Breaker usam a ponte. Os valores de `stop` são preservados. A avaliação de desejo apenas registra temporariamente o alvo da retaliação; o `Think()` ativo o consome depois dos gates. O primeiro dispatch válido no `Think()` impede que rotinas posteriores sobrescrevam a ação no mesmo tick. Outros casts e ações enfileiradas permanecem fora desta migração. Não há arbitragem global entre modos.
 - **Intents de habilidade:** O árbitro suporta `use_ability_on_location` e `use_ability_on_entity`; TP de resposta à ameaça de base em Defend e uso do Twin Gate em Roam usam essas intents. A integração continua por modo ativo, sem alterar gates nem mover outros casts para o árbitro.
@@ -60,12 +60,13 @@ concorrentes ou de interrupção de ações válidas.
    desejos de Laning, Defend, Push, Farm, Roam e outros antes da escolha do
    runtime. Intents despachadas e comandos diretos de outros fluxos não são
    candidatos concorrentes no mesmo resolvedor.
-3. **Recuperação após 1 s pode confundir fila válida com fila travada.**
-   `HasQueuedAction` limpa uma fila se o bot não se deslocou mais de 60 unidades
-   e não está conjurando, usando habilidade ou canalizando. Uma sequência válida
-   que aguarde parada por mais de 1 s também pode satisfazer essas condições.
-   O limite foi reduzido a pedido; precisa de validação em partida, sobretudo
-   em ataques estacionários e sequências enfileiradas.
+3. **Recuperação após 1 s — filtro de progresso adicionado; validação pendente.**
+   `HasQueuedAction` agora reinicia o relógio se a posição avançar mais de 60
+   unidades, se o tipo de ação mudar ou se o tamanho da fila mudar; não limpa
+   ataques com alvo vivo nem ações estacionárias
+   não classificadas como movimento. Uma ordem de movimento válida porém parada
+   por mais de 1 s ainda pode ser confundida com travamento; o limite de 1 s foi
+   mantido conforme solicitado e precisa de validação em partida.
 4. **Sequências de heróis ainda limpam/enfileiram ações diretamente.** Há
    chamadas fora do dispatcher em `bots/BotLib/hero_*.lua` e outros helpers.
    Os combos nativos de Batrider/Beastmaster e suas variantes roubadas de Rubick

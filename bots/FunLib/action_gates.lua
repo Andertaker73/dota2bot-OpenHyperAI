@@ -12,40 +12,76 @@ local function logBlockedAction(bot, gate, reason)
     )
 end
 
+local function resetStuckQueueProgress(bot, pos, now, queuedActions, actionType)
+    bot._stuckLastPos = pos
+    bot._stuckLastCheckTime = now
+    bot._stuckLastQueuedActions = queuedActions
+    bot._stuckLastActionType = actionType
+end
+
+local function hasLiveAttackTarget(bot)
+    local attackTarget = bot:GetAttackTarget()
+    return attackTarget ~= nil and attackTarget:IsAlive()
+end
+
+local function canRecoverStuckQueue(bot, actionType, queuedActionType)
+    if actionType == BOT_ACTION_TYPE_MOVE_TO or actionType == BOT_ACTION_TYPE_MOVE_TO_DIRECTLY then
+        return true
+    end
+
+    if actionType == BOT_ACTION_TYPE_ATTACK or actionType == BOT_ACTION_TYPE_ATTACKMOVE then
+        return not hasLiveAttackTarget(bot)
+    end
+
+    if actionType == BOT_ACTION_TYPE_IDLE or actionType == BOT_ACTION_TYPE_NONE then
+        if queuedActionType == BOT_ACTION_TYPE_MOVE_TO
+            or queuedActionType == BOT_ACTION_TYPE_MOVE_TO_DIRECTLY
+        then
+            return true
+        end
+        return queuedActionType == BOT_ACTION_TYPE_ATTACKMOVE and not hasLiveAttackTarget(bot)
+    end
+
+    return false
+end
+
 function ActionGates.HasQueuedAction( bot )
     if bot ~= nil and bot == GetBot() then
-        -- OHA MOD: detecção de travamento SEGURA.
-        if bot:NumQueuedActions() > 0 then
+        local queuedActions = bot:NumQueuedActions()
+        if queuedActions > 0 then
             local now = DotaTime()
             local pos = bot:GetLocation()
+            local actionType = bot:GetCurrentActionType()
             if bot._stuckLastPos == nil then
-                bot._stuckLastPos = pos
-                bot._stuckLastCheckTime = now
+                resetStuckQueueProgress(bot, pos, now, queuedActions, actionType)
             end
 
             local moved = (pos - bot._stuckLastPos):Length()
-            if moved > 60 then
-                bot._stuckLastPos = pos
-                bot._stuckLastCheckTime = now
+            local queueProgress = queuedActions ~= bot._stuckLastQueuedActions
+            local actionProgress = actionType ~= bot._stuckLastActionType
+            if moved > 60 or queueProgress or actionProgress then
+                resetStuckQueueProgress(bot, pos, now, queuedActions, actionType)
             elseif now - bot._stuckLastCheckTime > 1.0 then
-                -- Travado: evita limpar durante cast, uso de habilidade ou canalização.
-                if not bot:IsCastingAbility() and not bot:IsUsingAbility() and not bot:IsChanneling() then
+                local queuedActionType = bot:GetQueuedActionType(1)
+                if canRecoverStuckQueue(bot, actionType, queuedActionType)
+                    and not bot:IsCastingAbility()
+                    and not bot:IsUsingAbility()
+                    and not bot:IsChanneling()
+                then
                     if dispatchActionIntent(bot, "action-gates.stuck-queue-clear", 100, {
                         kind = "clear_actions",
                         stop = true,
                     }) then
-                        bot._stuckLastPos = pos
-                        bot._stuckLastCheckTime = now
+                        resetStuckQueueProgress(bot, pos, now, 0, BOT_ACTION_TYPE_IDLE)
                         return false
                     end
                 end
             end
         else
-            bot._stuckLastPos = bot:GetLocation()
-            bot._stuckLastCheckTime = DotaTime()
+            resetStuckQueueProgress(bot, bot:GetLocation(), DotaTime(), 0, bot:GetCurrentActionType())
         end
 
-        return bot:NumQueuedActions() > 0
+        return queuedActions > 0
     end
     return false
 end

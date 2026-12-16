@@ -236,7 +236,7 @@ unidade/posição ou desejo, conforme indicado.
 | `bots/mode_retreat_generic.lua` | `X.GetUnitDesire(radius)` | raio | Número; desejo adicional por unidade/inimigo próximo. |
 | `bots/mode_outpost_generic.lua` | `GetDesire()` / `GetDesireHelper()` / `Think()` | nenhum | Desejo para captura; `Think` mantém gate, posto selecionado e alternância de captura/ataque, despachando movimento, ability-on-entity ou ataque pelo árbitro. |
 | `bots/mode_attack_generic.lua` | `Generic.GetDesire()` / `Generic.Think()` | nenhum | Desejo Attack e execução do ataque; teste de fila é diferente do gate comum. |
-| `bots/FunLib/action_gates.lua` | `HasQueuedAction(bot)` | `bot` | `boolean`; checa fila e despacha limpeza `stop=true` da fila estacionada após 1 s sem movimento, se não estiver conjurando, usando habilidade ou canalizando. Se dispatch falhar, continua bloqueando. |
+| `bots/FunLib/action_gates.lua` | `HasQueuedAction(bot)` | `bot` | `boolean`; monitora posição (avanço `>60`), tipo da ação atual e tamanho da fila; após mais de 1 s sem progresso despacha limpeza `stop=true` só para movimento/ataque com alvo inválido, não para ataques em alvos vivos ou outras ações estacionárias. Cast/canalização também impedem limpeza; se dispatch falhar, continua bloqueando. |
 | `bots/FunLib/jmz_func.lua` | `J.CheckBotIdleState()` / `J.IsBotIdleRecoveryPending()` | nenhum | Retornam booleanos de detecção/pending; registram recuperação sem emitir ação durante `GetDesire`. |
 | `bots/FunLib/jmz_func.lua` | `J.ExecuteBotIdleRecovery()` | nenhum | `boolean`; no Think ativo de Team Roam valida gates, despacha a limpeza `stop=true` e enfileira ataque-movimento para a lane escolhida. |
 | `bots/FunLib/action_gates.lua` | `MustReactNow(bot)` | `bot` | `boolean`; bypass para reação urgente. Não interrompe cast/canalização deliberada. |
@@ -267,11 +267,11 @@ unidade/posição ou desejo, conforme indicado.
    entrar em corrida (`ShouldRun`), enquanto a maioria dos modos não limpa a
    fila nesse ponto.
 5. **`HasQueuedAction` considera qualquer item na fila.** Um único comando
-   pendente bloqueia; só uma fila sem movimento por mais de 1 s tem a limpeza
-   solicitada pelo dispatcher, e isso não ocorre durante cast/canalização.
-   Se dispatch falhar, a fila continua bloqueando. Uma ordem válida porém
-   longa pode, portanto, competir com uma nova ação de defesa/retreat até o
-   bypass atuar.
+   pendente bloqueia. A limpeza de 1 s só atua quando posição, tipo de ação e
+   tamanho da fila permanecem estáveis e a ação é movimento ou ataque com alvo
+   inválido; filas estacionárias não classificadas continuam podendo bloquear
+   novas ações até progredirem ou o bypass atuar. Uma ordem de movimento válida
+   porém parada ainda pode ser confundida com travamento.
 6. **Bypass de emergência é deliberadamente limitado.** `MustReactNow` abre o
    gate para dano recente de herói (1.5 s), HP `<0.30` com inimigo a 900,
    certos DoTs/zonas de dano e janela de 0.5 s após TP; primeiro rejeita
