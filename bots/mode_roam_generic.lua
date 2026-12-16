@@ -288,7 +288,10 @@ function ThinkIndividualRoaming()
 	then
 		if J.GetHP(bot) < 0.8 or J.GetMP(bot) < 0.8
 		then
-			bot:Action_ClearActions(true)
+			dispatchActionIntent(bot, "roam.tinker-healing-clear-queue", 90, {
+				kind = "clear_actions",
+				stop = true,
+			})
 			return
 		end
 	end
@@ -296,7 +299,10 @@ function ThinkIndividualRoaming()
 	-- Spirit Breaker
 	if bot:HasModifier('modifier_spirit_breaker_charge_of_darkness')
 	then
-		bot:Action_ClearActions(false)
+		dispatchActionIntent(bot, "roam.spirit-breaker-clear-queue", 90, {
+			kind = "clear_actions",
+			stop = false,
+		})
 		if bot.chargeRetreat and #nInRangeEnemy == 0 then
 			if IsLocationPassable(bot:GetLocation()) then
 				bot.chargeRetreat = false
