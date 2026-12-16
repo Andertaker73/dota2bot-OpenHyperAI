@@ -7,6 +7,8 @@ local X = {}
 local bot = GetBot()
 local J = require(GetScriptDirectory()..'/FunLib/jmz_func')
 local W = require(GetScriptDirectory() ..'/FunLib/aba_ward_utility')
+local ActionArbiterBridge = require(GetScriptDirectory()..'/FunLib/action_arbiter_bridge')
+local dispatchActionIntent = ActionArbiterBridge.dispatchActionIntent
 local Customize = require(GetScriptDirectory()..'/Customize/general')
 Customize.ThinkLess = Customize.Enable and Customize.ThinkLess or 1
 
@@ -103,21 +105,39 @@ function Think()
 	if hTargetSpot then
 		if ObserverWard and J.CanCastAbility(ObserverWard) then
 			if GetUnitToLocationDistance(bot, hTargetSpot.location) <= nObserverWardCastRange then
+				local dispatched = false
 				if ObserverWard:GetName() == 'item_ward_observer' then
-					bot:Action_UseAbilityOnLocation(ObserverWard, hTargetSpot.location)
+					dispatched = dispatchActionIntent(bot, "ward.observer.cast", 60, {
+						kind = "use_ability_on_location",
+						ability = ObserverWard,
+						location = hTargetSpot.location,
+					})
 				else
 					if ObserverWard:GetToggleState() == false then
-						bot:Action_UseAbilityOnEntity(ObserverWard, bot)
+						dispatchActionIntent(bot, "ward.observer.dispenser-enable", 60, {
+							kind = "use_ability_on_entity",
+							ability = ObserverWard,
+							target = bot,
+						})
 						return
 					else
-						bot:Action_UseAbilityOnLocation(ObserverWard, hTargetSpot.location)
+						dispatched = dispatchActionIntent(bot, "ward.observer.dispenser-cast", 60, {
+							kind = "use_ability_on_location",
+							ability = ObserverWard,
+							location = hTargetSpot.location,
+						})
 					end
 				end
 
-				hTargetSpot.plant_time_obs = DotaTime()
+				if dispatched then
+					hTargetSpot.plant_time_obs = DotaTime()
+				end
 				return
 			else
-				bot:Action_MoveToLocation(hTargetSpot.location)
+				dispatchActionIntent(bot, "ward.observer.approach", 50, {
+					kind = "move_to_location",
+					location = hTargetSpot.location,
+				})
 				return
 			end
 		end
@@ -129,21 +149,39 @@ function Think()
 					fLength = 30
 				end
 
+				local dispatched = false
 				if SentryWard:GetName() == 'item_ward_sentry' then
-					bot:Action_UseAbilityOnLocation(SentryWard, hTargetSpot.location + RandomVector(fLength))
+					dispatched = dispatchActionIntent(bot, "ward.sentry.cast", 60, {
+						kind = "use_ability_on_location",
+						ability = SentryWard,
+						location = hTargetSpot.location + RandomVector(fLength),
+					})
 				else
 					if SentryWard:GetToggleState() == true then
-						bot:Action_UseAbilityOnEntity(SentryWard, bot)
+						dispatchActionIntent(bot, "ward.sentry.dispenser-enable", 60, {
+							kind = "use_ability_on_entity",
+							ability = SentryWard,
+							target = bot,
+						})
 						return
 					else
-						bot:Action_UseAbilityOnLocation(SentryWard, hTargetSpot.location + RandomVector(fLength))
+						dispatched = dispatchActionIntent(bot, "ward.sentry.dispenser-cast", 60, {
+							kind = "use_ability_on_location",
+							ability = SentryWard,
+							location = hTargetSpot.location + RandomVector(fLength),
+						})
 					end
 				end
 
-				hTargetSpot.plant_time_sentry = DotaTime()
+				if dispatched then
+					hTargetSpot.plant_time_sentry = DotaTime()
+				end
 				return
 			else
-				bot:Action_MoveToLocation(hTargetSpot.location)
+				dispatchActionIntent(bot, "ward.sentry.approach", 50, {
+					kind = "move_to_location",
+					location = hTargetSpot.location,
+				})
 				return
 			end
 		end

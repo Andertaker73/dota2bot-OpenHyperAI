@@ -12,9 +12,10 @@ Este documento registra as refatorações e correções estruturais implementada
 - **Dispatch em Push:** Ataques e movimentos de `PushThink` agora usam a ponte TypeScript compartilhada com Defend. `GetPushDesire` deixou de emitir o ataque ao Ancient durante a avaliação do desejo; a intenção equivalente é executada somente pelo `Think` do Push ativo. Isso continua sendo dispatch por modo, não arbitragem global.
 - **Dispatch em Farm:** Ataques e movimentos de `mode_farm_generic.lua` usam a mesma ponte. O clear de fila ao entrar em `runMode` e casts de itens/habilidades permanecem diretos, pois não são intents suportadas; os gates e a seleção de alvo/localização não mudaram.
 - **Dispatch em Team Roam:** Ataques e evasão de zona de habilidade no `Think()` de `mode_team_roam_generic.lua` usam a ponte. A coleta de itens, `Action_PickUpItem`, helpers externos de unidades especiais, casts e seleção de alvo permanecem inalterados; isso não é arbitragem global.
-- **Dispatch em Roam solo:** Movimentos, ataques, `Action_AttackMove` e uso do Twin Gate do fluxo ativo de `mode_roam_generic.lua` usam a ponte. O primeiro dispatch válido no `Think()` impede que rotinas posteriores sobrescrevam a ação no mesmo tick. Outros casts, fila e os ataques que ainda ocorrem durante `GetDesireHelper()` permanecem fora desta migração. Não há arbitragem global entre modos.
+- **Dispatch em Roam solo:** Movimentos, ataques, `Action_AttackMove`, uso do Twin Gate e retaliação após dano de torre usam a ponte. A avaliação de desejo apenas registra temporariamente o alvo da retaliação; o `Think()` ativo o consome depois dos gates. O primeiro dispatch válido no `Think()` impede que rotinas posteriores sobrescrevam a ação no mesmo tick. Outros casts e ações de fila permanecem fora desta migração. Não há arbitragem global entre modos.
 - **Intents de habilidade:** O árbitro suporta `use_ability_on_location` e `use_ability_on_entity`; TP de resposta à ameaça de base em Defend e uso do Twin Gate em Roam usam essas intents. A integração continua por modo ativo, sem alterar gates nem mover outros casts para o árbitro.
 - **Dispatch em Outpost:** Aproximação, captura e ataque de `mode_outpost_generic.lua` usam a ponte compartilhada; o gate, a seleção do posto e a escolha entre habilidade de captura e ataque permanecem inalterados.
+- **Dispatch em Ward:** Aproximação, plantio de Observer/Sentry e alternância de `item_ward_dispenser` usam intents existentes do árbitro. Seleção de spots, segurança de localização, gates e timestamps de plantio permanecem no modo.
 - **Auditoria de Retreat:** `mode_retreat_generic.lua` só expõe cálculo de desejo; não implementa `Think()` nem chamadas `Action_*`. Não há ação explícita para migrar sem criar um executor paralelo ao comportamento do runtime.
 
 ## 2. Comportamentos e Regras de Negócio Adicionadas
@@ -43,9 +44,9 @@ cada cenário foi reproduzido em jogo:
   desejos de Laning, Defend, Push, Farm, Roam e outros modos antes da escolha
   do runtime. Ações laterais executadas durante cálculo de desejo também ficam
   fora desse ciclo.
-- **Há modos com ações diretas ainda não integradas:** Rune, Ward, Secret Shop,
-  Side Shop e Assemble. Outpost foi migrado nesta etapa. Essas rotinas ainda
-  podem emitir movimento, ataque ou uso de habilidade sem passar pela ponte.
+- **Há modos com ações diretas ainda não integradas:** Rune, Secret Shop, Side
+  Shop e Assemble. Outpost e Ward já foram migrados. Essas rotinas ainda podem
+  emitir movimento, ataque ou uso de habilidade sem passar pela ponte.
 - **O conjunto de intents continua incompleto.** Já há movimento/ataque,
   habilidade em localização e habilidade em entidade; ainda faltam formas
   explícitas para `Action_UseAbility` (sem alvo), `Action_UseAbilityOnTree`,
