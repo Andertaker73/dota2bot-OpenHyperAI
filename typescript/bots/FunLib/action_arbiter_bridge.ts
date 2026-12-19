@@ -4,6 +4,7 @@ import { Ability, Item, Rune, Unit, Vector } from "bots/ts_libs/dota";
 
 type ActionSequenceStep =
     | { kind: "use_ability"; ability: Ability | Item }
+    | { kind: "use_ability_immediate"; ability: Ability | Item }
     | { kind: "use_ability_on_location"; ability: Ability | Item; location: Vector }
     | { kind: "use_ability_on_entity"; ability: Ability | Item; target: Unit }
     | { kind: "attack_unit"; target: Unit; once: boolean }

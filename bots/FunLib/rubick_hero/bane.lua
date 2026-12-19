@@ -34,7 +34,16 @@ function X.ConsiderStolenSpell(ability)
         EnfeebleDesire, EnfeebleTarget = X.ConsiderEnfeeble()
         if EnfeebleDesire > 0
         then
-            bot:ActionQueue_UseAbilityOnEntity(Enfeeble, EnfeebleTarget)
+            dispatchActionIntent(bot, "rubick-bane.enfeeble-sequence", 100, {
+                kind = "queue_sequence",
+                steps = {
+                    {
+                        kind = "use_ability_on_entity",
+                        ability = Enfeeble,
+                        target = EnfeebleTarget,
+                    },
+                },
+            })
             return
         end
     end
@@ -53,13 +62,26 @@ function X.ConsiderStolenSpell(ability)
                 abilityWFirstType = BrainSap:GetTargetType()
             end
 
+            local spellStep
             if abilityWFirstType ~= nil
                 and abilityWFirstType ~= BrainSap:GetTargetType()
             then
-                bot:ActionQueue_UseAbilityOnEntity(BrainSap, BrainSap:GetLocation())
+                spellStep = {
+                    kind = "use_ability_on_location",
+                    ability = BrainSap,
+                    location = BrainSap:GetLocation(),
+                }
             else
-                bot:ActionQueue_UseAbilityOnEntity(BrainSap, BrainSapTarget)
+                spellStep = {
+                    kind = "use_ability_on_entity",
+                    ability = BrainSap,
+                    target = BrainSapTarget,
+                }
             end
+            dispatchActionIntent(bot, "rubick-bane.brain-sap-sequence", 100, {
+                kind = "queue_sequence",
+                steps = { spellStep },
+            })
             return
         end
     end
@@ -91,7 +113,16 @@ function X.ConsiderStolenSpell(ability)
         NightmareDesire, NightmareTarget = X.ConsiderNightmare()
         if NightmareDesire > 0
         then
-            bot:ActionQueue_UseAbilityOnEntity(Nightmare, NightmareTarget)
+            dispatchActionIntent(bot, "rubick-bane.nightmare-sequence", 100, {
+                kind = "queue_sequence",
+                steps = {
+                    {
+                        kind = "use_ability_on_entity",
+                        ability = Nightmare,
+                        target = NightmareTarget,
+                    },
+                },
+            })
             return
         end
     end

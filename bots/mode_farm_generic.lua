@@ -1063,7 +1063,18 @@ function X.CouldBlink(bot,nLocation)
 						J.SetQueueSwitchPtToINT(bot);
 					end
 
-					bot:ActionQueue_UseAbilityOnLocation(blink, nLocation);
+					if not dispatchActionIntent(bot, "farm.antimage-blink-sequence", 100, {
+						kind = "queue_sequence",
+						steps = {
+							{
+								kind = "use_ability_on_location",
+								ability = blink,
+								location = nLocation,
+							},
+						},
+					}) then
+						return false
+					end
 
 					return true;
 				end
@@ -1085,7 +1096,18 @@ function X.CouldBlink(bot,nLocation)
 						J.SetQueueSwitchPtToINT(bot);
 					end
 
-					bot:ActionQueue_UseAbilityOnLocation(blink, maxBlinkLoc);
+					if not dispatchActionIntent(bot, "farm.antimage-blink-sequence", 100, {
+						kind = "queue_sequence",
+						steps = {
+							{
+								kind = "use_ability_on_location",
+								ability = blink,
+								location = maxBlinkLoc,
+							},
+						},
+					}) then
+						return false
+					end
 
 					return true;
 				end

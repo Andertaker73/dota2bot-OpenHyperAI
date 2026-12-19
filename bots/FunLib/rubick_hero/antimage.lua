@@ -1,6 +1,8 @@
 local bot = GetBot()
 local X = {}
 local J = require(GetScriptDirectory()..'/FunLib/jmz_func')
+local ActionArbiterBridge = require(GetScriptDirectory()..'/FunLib/action_arbiter_bridge')
+local dispatchActionIntent = ActionArbiterBridge.dispatchActionIntent
 
 local Blink
 local CounterSpell
@@ -24,8 +26,13 @@ function X.ConsiderStolenSpell(ability)
         CounterSpellDesire = X.ConsiderCounterSpell()
         if CounterSpellDesire > 0
         then
-            J.SetQueuePtToINT(bot, false)
-            bot:ActionQueue_UseAbility(CounterSpell)
+            if not J.SetQueuePtToINT(bot, false) then return end
+            dispatchActionIntent(bot, "rubick-antimage.counterspell-sequence", 100, {
+                kind = "queue_sequence",
+                steps = {
+                    { kind = "use_ability", ability = CounterSpell },
+                },
+            })
             return
         end
     end
@@ -47,8 +54,17 @@ function X.ConsiderStolenSpell(ability)
         BlinkDesire, BlinkLocation = X.ConsiderBlink()
         if BlinkDesire > 0
         then
-            J.SetQueuePtToINT(bot, false)
-            bot:ActionQueue_UseAbilityOnLocation(Blink, BlinkLocation)
+            if not J.SetQueuePtToINT(bot, false) then return end
+            dispatchActionIntent(bot, "rubick-antimage.blink-sequence", 100, {
+                kind = "queue_sequence",
+                steps = {
+                    {
+                        kind = "use_ability_on_location",
+                        ability = Blink,
+                        location = BlinkLocation,
+                    },
+                },
+            })
             return
         end
     end
@@ -59,8 +75,17 @@ function X.ConsiderStolenSpell(ability)
         ManaVoidDesire, ManaVoidTarget = X.ConsiderManaVoid()
         if ManaVoidDesire > 0
         then
-            J.SetQueuePtToINT(bot, false)
-            bot:ActionQueue_UseAbilityOnEntity(ManaVoid, ManaVoidTarget)
+            if not J.SetQueuePtToINT(bot, false) then return end
+            dispatchActionIntent(bot, "rubick-antimage.mana-void-sequence", 100, {
+                kind = "queue_sequence",
+                steps = {
+                    {
+                        kind = "use_ability_on_entity",
+                        ability = ManaVoid,
+                        target = ManaVoidTarget,
+                    },
+                },
+            })
             return
         end
     end
@@ -71,8 +96,17 @@ function X.ConsiderStolenSpell(ability)
         CounterSpellAllyDesire, CounterSpellAllyTarget = X.ConsiderCounterSpellAlly()
         if CounterSpellAllyDesire > 0
         then
-            J.SetQueuePtToINT(bot, false)
-            bot:ActionQueue_UseAbilityOnEntity(CounterSpellAlly, CounterSpellAllyTarget)
+            if not J.SetQueuePtToINT(bot, false) then return end
+            dispatchActionIntent(bot, "rubick-antimage.counterspell-ally-sequence", 100, {
+                kind = "queue_sequence",
+                steps = {
+                    {
+                        kind = "use_ability_on_entity",
+                        ability = CounterSpellAlly,
+                        target = CounterSpellAllyTarget,
+                    },
+                },
+            })
             return
         end
     end

@@ -221,8 +221,8 @@ unidade/posição ou desejo, conforme indicado.
 | `bots/mode_laning_generic.lua` | `GetDesire()` / `Think()` | nenhum; estado de bot/mundo | Desejo Laning; `Think` ordena candidatos de deny, last hit, harass, neutro ou posição e envia somente o vencedor à ponte compartilhada. |
 | `bots/mode_laning_generic.lua` | `GetBestHarassTarget(enemies, range)` | lista de inimigos, alcance | `Unit \| nil`; melhor alvo de harass pelo score local. |
 | `bots/mode_farm_generic.lua` | `GetDesire()` / `GetDesireHelper()` | nenhum | Desejo Farm; helper aplica exclusões, cap e seleção de local/camp. |
-| `bots/mode_farm_generic.lua` | `Think()` / `OnStart()` / `OnEnd()` | nenhum | `Think` envia ataques, movimentos e limpezas de fila de `runMode`/preparação do Blink do Anti-Mage pela ponte. O pedido de `runMode` é marcado em `GetDesire` e consumido apenas no modo ativo; troca de atributo, Blink enfileirado e casts de itens/habilidades continuam diretos. Hooks inicializam/resetam estado do modo. |
-| `bots/mode_roam_generic.lua` | `GetDesire()` / `GetDesireHelper()` / `Think()` | nenhum | Desejo Roam; `Think` despacha ações compatíveis e limpezas explícitas de fila do Tinker/Spirit Breaker pelo árbitro, preservando `stop`. A retaliação após dano de torre só registra alvo durante a avaliação do desejo e é consumida pelo `Think` ativo; outros casts e ações enfileiradas continuam diretos. |
+| `bots/mode_farm_generic.lua` | `Think()` / `OnStart()` / `OnEnd()` | nenhum | `Think` envia ataques, movimentos, limpezas de `runMode` e a sequência de Blink do Anti-Mage pela ponte. O pedido de `runMode` é marcado em `GetDesire` e consumido apenas no modo ativo; a troca de atributo usa os helpers enfileirados do árbitro, enquanto outros casts de itens/habilidades continuam diretos. Hooks inicializam/resetam estado do modo. |
+| `bots/mode_roam_generic.lua` | `GetDesire()` / `GetDesireHelper()` / `Think()` | nenhum | Desejo Roam; `Think` despacha ações compatíveis, incluindo ataques enfileirados de heróis, e limpezas explícitas do Tinker/Spirit Breaker pelo árbitro, preservando `stop`. A retaliação após dano de torre só registra alvo durante a avaliação do desejo e é consumida pelo `Think` ativo; outros casts continuam diretos. |
 | `bots/mode_roam_generic.lua` | `ActualGankDesire()` / `CheckLaneToGank(position)` | posição do bot | Desejo; `CheckLaneToGank` guarda lane escolhida em estado do módulo. |
 | `bots/mode_rune_generic.lua` | `GetDesire()` / `Think()` | nenhum | Desejo para runas/Wisdom; despacha pelo árbitro movimento comum/direto, ataques, Bottle sem alvo, coleta de runa, Blink e limpeza de fila com `stop=false`. |
 | `bots/mode_ward_generic.lua` | `GetDesire()` / `GetDesireHelper()` / `Think()` | nenhum | Seleciona Observer/Sentry e spot seguro; despacha aproximação, plantio e alternância de dispenser pelo árbitro. Mantém gates e timestamps. |
@@ -240,11 +240,14 @@ unidade/posição ou desejo, conforme indicado.
 | `bots/FunLib/jmz_func.lua` | `J.CheckBotIdleState()` / `J.IsBotIdleRecoveryPending()` | nenhum | Retornam booleanos de detecção/pending; registram recuperação sem emitir ação durante `GetDesire`. |
 | `bots/FunLib/jmz_func.lua` | `J.ExecuteBotIdleRecovery()` | nenhum | `boolean`; no Think ativo de Team Roam valida gates, despacha a limpeza `stop=true` e a sequência de ataque-movimento para a lane escolhida. |
 | `bots/FunLib/jmz_func.lua` | `J.SetQueueToInvisible(bot)` / `J.SetQueueSwitchPtToINT(bot)` / `J.SetQueueUseSoulRing(bot)` / `J.SetQueuePtToINT(bot, bSoulRingUsed)` | bot; flag opcional | Submetem itens e alternância de Power Treads ao árbitro como sequências enfileiradas; `SetQueuePtToINT` preserva a limpeza anterior com `stop=false`. |
+| `bots/FunLib/rubick_utility.lua` | `X.ConsiderStolenSpell(ability)` | habilidade roubada | Avalia caminho genérico do Rubick e submete casts enfileirados por unidade, localização ou sem alvo pelo dispatcher, após a preparação opcional de Power Treads. |
+| `bots/FunLib/rubick_hero/{antimage,bounty_hunter,chaos_knight}.lua` | `X.ConsiderStolenSpell(ability)` | habilidade roubada | Submete sequências de Counterspell, Blink, Mana Void, Counterspell Ally, Shuriken Toss e Phantasm pelo dispatcher; Shuriken Toss usa o alvo retornado pelo avaliador. |
 | `bots/FunLib/action_gates.lua` | `MustReactNow(bot)` | `bot` | `boolean`; bypass para reação urgente. Não interrompe cast/canalização deliberada. |
 | `bots/FunLib/action_gates.lua` | `CanNotUseAction(bot)` | `bot` | `boolean`; `true` bloqueia por morte, fila, invulnerabilidade ou cast, exceto quando `MustReactNow` é verdadeiro. |
 | `bots/FunLib/action_gates.lua` | `CanNotUseAbility(bot)` | `bot` | `boolean`; gate de habilidade, também considera fila, silêncio, stun, hex e modificadores. |
 | `bots/FunLib/action_gates.lua` | `IsBotBusyChannelingOrStunned(bot)` / `IsTryingtoUseAbility(bot)` | `bot` | `boolean`; estados impeditivos. |
 | `bots/FunLib/jmz_func.lua` | Aliases `J.*` | — | Reexporta gates e funções auxiliares; não arbitra ações. |
+| `bots/BotLib/hero_bane.lua` / `bots/FunLib/rubick_hero/bane.lua` | avaliação dos casts Q/W/E/R | alvo unitário ou localização conforme a habilidade | Casta os feitiços enfileirados do Bane nativo e roubado pelo dispatcher; a preparação de invisibilidade e Fiends Grip mantém a ordem. |
 | `bots/BotLib/hero_invoker.lua` | `X.SkillsComplement()` / `X.CastInvokerSpell(ability, target)` / `X.InvokeSpell(Orb1, Orb2, Orb3)` | contexto do herói; habilidade e alvo/local opcionais | Avalia e executa habilidades de Invoker; invocação, cast, ajustes de orbes, ataques enfileirados e limpeza passam pelo dispatcher como sequências preservando a semântica de `ActionPush_*`, `ActionQueue_*` e `stop=false`. |
 
 ## 4. Conflitos e risco de bloqueio observados
@@ -507,8 +510,9 @@ em fog. Defend submete ataques, movimentos e attack-move com prioridade
 defensiva; o TP de defesa usa a intent tipada `use_ability_on_location` após a
 validação de `jmz.CanCastAbility`. Os candidatos expiram após `0.25s`, e alvos
 são validados na seleção e novamente no despacho. Os usos imediatos genéricos
-de itens sem sequência (`sCastType ~= 'twice'`) e todos os usos ativos de
-habilidades em árvores também passam pela ponte.
+de itens (`sCastType ~= 'twice'`) e todos os usos ativos de habilidades em
+árvores passam pela ponte. `sCastType == 'twice'` usa uma sequência que preserva
+o primeiro uso imediato seguido pelo uso enfileirado.
 
 Esta integração existe **somente para ações enviadas à ponte**. Não coleta
 desejos de modos inativos, não altera o contrato `GetDesire` do runtime nem
@@ -526,10 +530,10 @@ submetem a sequência completa como uma intent, preservando ordem e delays.
 Invoker envia Invoke + orbes por `push_sequence`, e casts/limpezas pelo
 dispatcher, preservando a ordem original. Os helpers compartilhados de
 Power Treads, Soul Ring e invisibilidade, a recuperação ociosa de Team Roam e
-Fiends Grip do Bane (nativo e roubado) também enviam suas filas ao dispatcher.
+os casts enfileirados do Bane (nativo e roubado) também enviam suas filas ao
+dispatcher.
 Outros modos e ações sem intent correspondente ainda podem emitir comandos
-diretamente; em particular, vários scripts de heróis e usos `sCastType ==
-'twice'` ainda têm chamadas de fila direta.
+diretamente; vários scripts de heróis ainda contêm chamadas de fila direta.
 Portanto, isto ainda não arbitra os desejos de modo do runtime nem resolve
 chamadas diretas fora da ponte.
 

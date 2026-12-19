@@ -24,6 +24,8 @@ local CrystalMaiden = require(GetScriptDirectory()..'/FunLib/rubick_hero/crystal
 local Clockwerk = require(GetScriptDirectory()..'/FunLib/rubick_hero/rattletrap')
 
 local J = require( GetScriptDirectory()..'/FunLib/jmz_func' )
+local ActionArbiterBridge = require( GetScriptDirectory()..'/FunLib/action_arbiter_bridge' )
+local dispatchActionIntent = ActionArbiterBridge.dispatchActionIntent
 local botTarget = nil
 local lastCheck = -90
 local abilityProps = nil
@@ -77,15 +79,37 @@ function X.ConsiderStolenSpell(ability)
     if ( castRDesire > 0 )
     then
         J.SetReportMotive( bDebugMode, sMotive )
-        J.SetQueuePtToINT( bot, true )
+        if not J.SetQueuePtToINT( bot, true ) then return end
+        local spellStep
         if type(castTarget) == "table" then
-            bot:ActionQueue_UseAbilityOnEntity(ability, castTarget)
+            spellStep = {
+                kind = "use_ability_on_entity",
+                ability = ability,
+                target = castTarget,
+            }
         elseif not abilityProps.isForUnitTarget and (abilityProps.isForSinglePoint or abilityProps.isForAOE) then
-            bot:ActionQueue_UseAbilityOnLocation(ability, castTarget)
+            spellStep = {
+                kind = "use_ability_on_location",
+                ability = ability,
+                location = castTarget,
+            }
         elseif abilityProps.isForUnitTarget then
-            bot:ActionQueue_UseAbilityOnEntity(ability, castTarget)
+            spellStep = {
+                kind = "use_ability_on_entity",
+                ability = ability,
+                target = castTarget,
+            }
         elseif abilityProps.isForNoTarget then
-            bot:ActionQueue_UseAbility(ability)
+            spellStep = {
+                kind = "use_ability",
+                ability = ability,
+            }
+        end
+        if spellStep ~= nil then
+            dispatchActionIntent(bot, "rubick.default-stolen-spell", 100, {
+                kind = "queue_sequence",
+                steps = { spellStep },
+            })
         end
         return
     end

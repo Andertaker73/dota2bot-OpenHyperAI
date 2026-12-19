@@ -180,6 +180,20 @@ local function RoamAttackUnit(target, once)
 	})
 end
 
+local function RoamQueueAttackUnit(target, once)
+	if target == nil then return false end
+	return RoamDispatchIntent({
+		kind = "queue_sequence",
+		steps = {
+			{
+				kind = "attack_unit",
+				target = target,
+				once = once,
+			},
+		},
+	})
+end
+
 local function RoamAttackMove(location)
 	return RoamDispatchIntent({
 		kind = "attack_move",
@@ -711,7 +725,7 @@ function ThinkIndividualRoaming()
 			RoamMoveToLocation(botTarget:GetLocation())
 			return
 		else
-			bot:ActionQueue_AttackUnit(botTarget, false)
+			RoamQueueAttackUnit(botTarget, false)
 			return
 		end
 	end
@@ -724,7 +738,7 @@ function ThinkIndividualRoaming()
 		else
 			local botTarget = J.GetProperTarget(bot)
 			if J.IsValidTarget(botTarget) then
-				bot:ActionQueue_AttackUnit(botTarget, false)
+				RoamQueueAttackUnit(botTarget, false)
 			end
 			return
 		end
@@ -779,7 +793,7 @@ function ThinkIndividualRoaming()
 				return
 			end
 		end
-		bot:ActionQueue_AttackUnit(botTarget, false)
+		RoamQueueAttackUnit(botTarget, false)
 	end
 
 	if botName == 'npc_dota_hero_nevermore' then
@@ -991,7 +1005,7 @@ function GeneralReactToStackedDebuff(enemyHeroName)
 	if enemy ~= nil then -- nil check is enough here
 		if J.GetHP(bot) > 0.6 and not J.Utils.NumActionTypeInQueue(BOT_ACTION_TYPE_ATTACK) <= 2 then
 			bot:ActionImmediate_Ping(enemy:GetLocation().x, enemy:GetLocation().y, true)
-			bot:ActionQueue_AttackUnit(enemy, false)
+			RoamQueueAttackUnit(enemy, false)
 		else
 			local fountainLoc = J.GetTeamFountain()
 			bot:Action_MoveToLocation(fountainLoc)

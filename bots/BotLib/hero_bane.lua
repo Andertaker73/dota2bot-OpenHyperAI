@@ -228,9 +228,17 @@ function X.SkillsComplement()
 	then
 		J.SetReportMotive( bDebugMode, sMotive )
 
-		J.SetQueuePtToINT( bot, true )
-
-		bot:ActionQueue_UseAbilityOnEntity( abilityQ, castQTarget )
+		if not J.SetQueuePtToINT( bot, true ) then return end
+		dispatchActionIntent(bot, "bane.enfeeble-sequence", 100, {
+			kind = "queue_sequence",
+			steps = {
+				{
+					kind = "use_ability_on_entity",
+					ability = abilityQ,
+					target = castQTarget,
+				},
+			},
+		})
 		return
 	end
 
@@ -241,15 +249,28 @@ function X.SkillsComplement()
 	then
 		J.SetReportMotive( bDebugMode, sMotive )
 
-		J.SetQueuePtToINT( bot, true )
+		if not J.SetQueuePtToINT( bot, true ) then return end
 
+		local spellStep
 		if abilityWFirstType ~= nil
 			and abilityWFirstType ~= abilityW:GetTargetType()
 		then
-			bot:ActionQueue_UseAbilityOnEntity( abilityW, castWTarget:GetLocation() )
+			spellStep = {
+				kind = "use_ability_on_location",
+				ability = abilityW,
+				location = castWTarget:GetLocation(),
+			}
 		else
-			bot:ActionQueue_UseAbilityOnEntity( abilityW, castWTarget )
+			spellStep = {
+				kind = "use_ability_on_entity",
+				ability = abilityW,
+				target = castWTarget,
+			}
 		end
+		dispatchActionIntent(bot, "bane.brain-sap-sequence", 100, {
+			kind = "queue_sequence",
+			steps = { spellStep },
+		})
 		return
 	end
 
@@ -259,7 +280,7 @@ function X.SkillsComplement()
 	then
 		J.SetReportMotive( bDebugMode, sMotive )
 
-		J.SetQueuePtToINT( bot, true )
+		if not J.SetQueuePtToINT( bot, true ) then return end
 
 		if J.SetQueueToInvisible(bot) == false then return end
 		dispatchActionIntent(bot, "bane.fiends-grip-sequence", 100, {
@@ -281,9 +302,17 @@ function X.SkillsComplement()
 	then
 		J.SetReportMotive( bDebugMode, sMotive )
 
-		J.SetQueuePtToINT( bot, true )
-
-		bot:ActionQueue_UseAbilityOnEntity( abilityE, castETarget )
+		if not J.SetQueuePtToINT( bot, true ) then return end
+		dispatchActionIntent(bot, "bane.nightmare-sequence", 100, {
+			kind = "queue_sequence",
+			steps = {
+				{
+					kind = "use_ability_on_entity",
+					ability = abilityE,
+					target = castETarget,
+				},
+			},
+		})
 		return
 	end
 	

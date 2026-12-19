@@ -1,6 +1,8 @@
 local bot = GetBot()
 local X = {}
 local J = require(GetScriptDirectory()..'/FunLib/jmz_func')
+local ActionArbiterBridge = require(GetScriptDirectory()..'/FunLib/action_arbiter_bridge')
+local dispatchActionIntent = ActionArbiterBridge.dispatchActionIntent
 
 local ShurikenToss
 local Jinada
@@ -65,7 +67,16 @@ function X.ConsiderStolenSpell(ability)
         ShurikenTossDesire, ShurikenTossTarget = X.ConsiderShurikenToss()
         if ShurikenTossDesire > 0
         then
-            bot:ActionQueue_UseAbilityOnEntity(ShurikenToss, ShurikenToss)
+            dispatchActionIntent(bot, "rubick-bounty-hunter.shuriken-toss-sequence", 100, {
+                kind = "queue_sequence",
+                steps = {
+                    {
+                        kind = "use_ability_on_entity",
+                        ability = ShurikenToss,
+                        target = ShurikenTossTarget,
+                    },
+                },
+            })
             return
         end
     end

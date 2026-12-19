@@ -16,7 +16,9 @@ Este documento registra as refatorações e correções estruturais implementada
 - **Dispatch em Tiny:** O combo Blink + delay de `0.1 s` + Toss é uma intent de sequência após a limpeza `stop=false`; passos não são enfileirados se a sequência perder a arbitragem.
 - **Dispatch em Treant:** O combo Blink + delay de `0.1 s` + Overgrowth é uma intent de sequência após a limpeza `stop=false`; passos não são enfileirados se a sequência perder a arbitragem.
 - **Dispatch em Invoker:** Invocações de Invoke + três orbes usam uma sequência `push_sequence`; casts preparados, ajustes de orbes, ataques de assédio e limpezas explícitas de fila passam pelo dispatcher. A ordem de `ActionPush_UseAbility`/`ActionQueue_*` e o uso de `stop=false` são preservados.
-- **Dispatch das filas compartilhadas em `jmz_func.lua`:** Power Treads, Soul Ring e itens de invisibilidade são submetidos como sequências atômicas; `J.SetQueuePtToINT` mantém a limpeza preparatória `stop=false`. O ataque-movimento da recuperação ociosa e a sequência de Fiends Grip do Bane (nativo e roubado) também passam pela ponte.
+- **Dispatch das filas compartilhadas em `jmz_func.lua` e Bane:** Power Treads, Soul Ring, itens de invisibilidade e casts unit-target/location do Bane (nativo e roubado) são submetidos como sequências atômicas; `J.SetQueuePtToINT` mantém a limpeza preparatória `stop=false`. O ataque-movimento da recuperação ociosa também passa pela ponte.
+- **Dispatch das filas em modos/utilitários genéricos:** Ataques enfileirados do Roam, Blink enfileirado do Anti-Mage no Farm, casts default de habilidades roubadas pelo Rubick e itens `sCastType == 'twice'` passam pelo dispatcher como sequências, preservando a ordem e o passo imediato nos itens duplos.
+- **Dispatch das habilidades roubadas específicas:** Os casts enfileirados dos módulos de Anti-Mage, Bounty Hunter e Chaos Knight do Rubick agora usam o dispatcher; Shuriken Toss usa o alvo calculado pelo avaliador.
 - **Preempção sequencial de ações:** Cada chamada do bridge cria um contexto com um único candidato. `CanDispatch` compara esse candidato com o último despacho registrado para o bot, por prioridade e depois por desejo; não reúne vários candidatos antes de executá-los. Limpezas de fila continuam preparatórias e não ocupam o slot da ação seguinte. Uma sequência enfileirada é um único despacho e bloqueia ações inferiores enquanto houver fila/cast/canalização; prioridade maior ou, em empate, desejo maior pode preemptá-la.
 - **Escopo do `ActionArbiter`:** O nome se refere à camada de comandos: o árbitro serve como gate de preempção sequencial compartilhado entre módulos que chamam a ponte, não como um coletor simultâneo de intents nem como seletor de modos. Ele foi criado para reduzir sobrescritas entre sistemas independentes e permitir migração gradual sem substituir o seletor da engine. Só participam comandos explicitamente enviados pela ponte; `GetDesire` continua sob controle do runtime.
 - **Dispatch da recuperação de fila travada:** `ActionGates.HasQueuedAction` rastreia posição (avanço de mais de 60 unidades), tipo de ação e tamanho da fila. Só considera limpeza `stop=true` depois de mais de 1 s sem progresso e para movimento ou ataque com alvo inválido; cast, canalização e ações estacionárias como ataque a alvo vivo/delay não são limpos por imobilidade isolada. Se o dispatch falhar, a fila continua bloqueando a ação.
@@ -77,8 +79,9 @@ concorrentes ou de interrupção de ações válidas.
 4. **Sequências de heróis ainda não migradas por completo.** Batrider,
    Beastmaster, as variantes roubadas de Rubick, Tiny, Treant e Invoker enviam
    suas sequências conhecidas como intents atômicas. Os helpers de fila em
-   `jmz_func.lua`, a recuperação ociosa e Fiends Grip do Bane agora usam o
-   dispatcher; `sCastType == 'twice'` e outros scripts ainda têm chamadas
+   `jmz_func.lua`, a recuperação ociosa, os casts do Bane nativo/roubado,
+   ataques de Roam, Blink de Farm e os caminhos genéricos de Rubick/itens agora
+   usam o dispatcher; outros scripts de heróis ainda têm chamadas
    `ActionQueue_*` diretas. A migração precisa preservar `stop`, delays e
    ordem. `mode_retreat_generic_wip.lua` também tem chamadas diretas, mas não
    é um modo genérico ativo.

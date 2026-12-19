@@ -34,6 +34,9 @@ local function copyQueueSequenceSteps(steps, isPushSequence)
             assert(type(step.duration) == "number" and step.duration >= 0 and step.duration < math.huge,
                 "queue_sequence delay requires a finite non-negative duration")
             accepted.duration = step.duration
+        elseif kind == "use_ability_immediate" then
+            assert(step.ability ~= nil, "queue_sequence use_ability_immediate step requires an ability")
+            accepted.ability = step.ability
         elseif kind == "use_ability" then
             assert(step.ability ~= nil, "queue_sequence use_ability step requires an ability")
             accepted.ability = step.ability
@@ -82,7 +85,7 @@ local function isQueueSequenceActionable(steps)
     if type(steps) ~= "table" or #steps == 0 then return false end
 
     for _, step in ipairs(steps) do
-        if step.kind == "use_ability" then
+        if step.kind == "use_ability" or step.kind == "use_ability_immediate" then
             if step.ability == nil then return false end
         elseif step.kind == "use_ability_on_location" then
             if step.ability == nil or step.location == nil then return false end
@@ -409,7 +412,9 @@ function ActionArbiter:Execute(bot, candidate)
         end
 
         for _, step in ipairs(intent.steps) do
-            if step.kind == "use_ability" then
+            if step.kind == "use_ability_immediate" then
+                bot:Action_UseAbility(step.ability)
+            elseif step.kind == "use_ability" then
                 bot:ActionQueue_UseAbility(step.ability)
             elseif step.kind == "use_ability_on_location" then
                 bot:ActionQueue_UseAbilityOnLocation(step.ability, step.location)

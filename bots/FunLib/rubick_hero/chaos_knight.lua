@@ -1,6 +1,8 @@
 local bot
 local X = {}
 local J = require(GetScriptDirectory()..'/FunLib/jmz_func')
+local ActionArbiterBridge = require(GetScriptDirectory()..'/FunLib/action_arbiter_bridge')
+local dispatchActionIntent = ActionArbiterBridge.dispatchActionIntent
 
 local ChaosBolt
 local RealityRift
@@ -27,7 +29,12 @@ function X.ConsiderStolenSpell(ability)
         PhantasmDesire = X.ConsiderPhantasm()
         if PhantasmDesire > 0
         then
-            bot:ActionQueue_UseAbility(Phantasm)
+            dispatchActionIntent(bot, "rubick-chaos-knight.phantasm-sequence", 100, {
+                kind = "queue_sequence",
+                steps = {
+                    { kind = "use_ability", ability = Phantasm },
+                },
+            })
             return
         end
     end

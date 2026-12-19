@@ -1065,8 +1065,13 @@ function X.SetUseItem( hItem, hItemTarget, sCastType )
 		return
 	elseif sCastType == 'twice'
 	then
-		bot:Action_UseAbility( hItem )
-		bot:ActionQueue_UseAbility( hItem )
+		dispatchActionIntent(bot, "item-use.generic-twice", 60, {
+			kind = "queue_sequence",
+			steps = {
+				{ kind = "use_ability_immediate", ability = hItem },
+				{ kind = "use_ability", ability = hItem },
+			},
+		})
 		return
 	end
 
