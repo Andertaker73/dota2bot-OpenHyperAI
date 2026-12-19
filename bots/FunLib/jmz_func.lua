@@ -2672,105 +2672,125 @@ function J.GetTwo( number )
 end
 
 
-function J.SetQueueToInvisible( bot )
-
-	if bot:IsAlive()
-		and not bot:IsInvisible()
-		and not bot:HasModifier( "modifier_item_dustofappearance" )
+local function appendQueueToInvisibleStep(bot, steps)
+	if not bot:IsAlive()
+		or bot:IsInvisible()
+		or bot:HasModifier( "modifier_item_dustofappearance" )
 	then
-		local enemyTowerList = bot:GetNearbyTowers( 888, true )
-
-		if enemyTowerList[1] ~= nil then return end
-
-		local itemAmulet = J.IsItemAvailable( 'item_shadow_amulet' )
-		if itemAmulet ~= nil
-			and itemAmulet:IsFullyCastable()
-		then
-			bot:ActionQueue_UseAbilityOnEntity( itemAmulet, bot )
-			return
-		end
-
-		local itemGlimer = J.IsItemAvailable( 'item_glimmer_cape' )
-		if itemGlimer ~= nil and itemGlimer:IsFullyCastable()
-		then
-			bot:ActionQueue_UseAbilityOnEntity( itemGlimer, bot )
-			return
-		end
-
-		local itemInvisSword = J.IsItemAvailable( 'item_invis_sword' )
-		if itemInvisSword ~= nil and itemInvisSword:IsFullyCastable()
-		then
-			bot:ActionQueue_UseAbility( itemInvisSword )
-			return
-		end
-
-		local itemSilverEdge = J.IsItemAvailable( 'item_silver_edge' )
-		if itemSilverEdge ~= nil and itemSilverEdge:IsFullyCastable()
-		then
-			bot:ActionQueue_UseAbility( itemSilverEdge )
-			return
-		end
-
+		return
 	end
 
+	local enemyTowerList = bot:GetNearbyTowers( 888, true )
+	if enemyTowerList[1] ~= nil then return end
 
+	local itemAmulet = J.IsItemAvailable( 'item_shadow_amulet' )
+	if itemAmulet ~= nil and itemAmulet:IsFullyCastable() then
+		table.insert(steps, { kind = "use_ability_on_entity", ability = itemAmulet, target = bot })
+		return
+	end
+
+	local itemGlimer = J.IsItemAvailable( 'item_glimmer_cape' )
+	if itemGlimer ~= nil and itemGlimer:IsFullyCastable() then
+		table.insert(steps, { kind = "use_ability_on_entity", ability = itemGlimer, target = bot })
+		return
+	end
+
+	local itemInvisSword = J.IsItemAvailable( 'item_invis_sword' )
+	if itemInvisSword ~= nil and itemInvisSword:IsFullyCastable() then
+		table.insert(steps, { kind = "use_ability", ability = itemInvisSword })
+		return
+	end
+
+	local itemSilverEdge = J.IsItemAvailable( 'item_silver_edge' )
+	if itemSilverEdge ~= nil and itemSilverEdge:IsFullyCastable() then
+		table.insert(steps, { kind = "use_ability", ability = itemSilverEdge })
+	end
 end
 
+function J.SetQueueToInvisible( bot )
+	local steps = {}
+	appendQueueToInvisibleStep(bot, steps)
+	if #steps == 0 then return nil end
+
+	return dispatchActionIntent(bot, "jmz.set-queue-invisible", 91, {
+		kind = "queue_sequence",
+		steps = steps,
+	})
+end
+
+local function appendQueueSwitchPtToIntStep(bot, steps)
+	local pt = J.IsItemAvailable( "item_power_treads" )
+	if pt == nil or not pt:IsFullyCastable() then return end
+
+	if pt:GetPowerTreadsStat() == ATTRIBUTE_INTELLECT then
+		table.insert(steps, { kind = "use_ability", ability = pt })
+		table.insert(steps, { kind = "use_ability", ability = pt })
+	elseif pt:GetPowerTreadsStat() == ATTRIBUTE_STRENGTH then
+		table.insert(steps, { kind = "use_ability", ability = pt })
+	end
+end
 
 function J.SetQueueSwitchPtToINT( bot )
+	local steps = {}
+	appendQueueSwitchPtToIntStep(bot, steps)
+	if #steps == 0 then return false end
 
-	local pt = J.IsItemAvailable( "item_power_treads" )
-	if pt ~= nil and pt:IsFullyCastable()
-	then
-		if pt:GetPowerTreadsStat() == ATTRIBUTE_INTELLECT
-		then
-			bot:ActionQueue_UseAbility( pt )
-			bot:ActionQueue_UseAbility( pt )
-			return
-		elseif pt:GetPowerTreadsStat() == ATTRIBUTE_STRENGTH
-			then
-				bot:ActionQueue_UseAbility( pt )
-				return
-		end
-	end
-
+	return dispatchActionIntent(bot, "jmz.switch-power-treads-to-int", 90, {
+		kind = "queue_sequence",
+		steps = steps,
+	})
 end
 
+local function appendQueueSoulRingStep(bot, steps)
+	local sr = J.IsItemAvailable( "item_soul_ring" )
+	if sr == nil or not sr:IsFullyCastable() then return end
+
+	local nEnemyCount = J.GetEnemyCount( bot, 1600 )
+	local botHP = J.GetHP( bot )
+	local botMP = J.GetMP( bot )
+	if botHP > 0.35 + 0.1 * nEnemyCount
+		and botMP < 0.99 - 0.1 * nEnemyCount
+		and ( nEnemyCount <= 2 or botHP > botMP * 2.5 )
+	then
+		table.insert(steps, { kind = "use_ability", ability = sr })
+	end
+end
 
 function J.SetQueueUseSoulRing( bot )
+	local steps = {}
+	appendQueueSoulRingStep(bot, steps)
+	if #steps == 0 then return false end
 
-	local sr = J.IsItemAvailable( "item_soul_ring" )
-
-	if sr ~= nil and sr:IsFullyCastable()
-	then
-		local nEnemyCount = J.GetEnemyCount( bot, 1600 )
-		local botHP = J.GetHP( bot )
-		local botMP = J.GetMP( bot )
-		if botHP > 0.35 + 0.1 * nEnemyCount
-			and botMP < 0.99 - 0.1 * nEnemyCount
-			and ( nEnemyCount <= 2 or botHP > botMP * 2.5 )
-		then
-			bot:ActionQueue_UseAbility( sr )
-			return
-		end
-	end
-
+	return dispatchActionIntent(bot, "jmz.use-soul-ring-queued", 90, {
+		kind = "queue_sequence",
+		steps = steps,
+	})
 end
 
 
 function J.SetQueuePtToINT( bot, bSoulRingUsed )
 
-	dispatchActionIntent(bot, "jmz.set-queue-pt-to-int-clear", 90, {
+	if not dispatchActionIntent(bot, "jmz.set-queue-pt-to-int-clear", 90, {
 		kind = "clear_actions",
 		stop = false,
-	})
+	}) then
+		return false
+	end
 
-	if bSoulRingUsed then J.SetQueueUseSoulRing( bot ) end
+	local steps = {}
+	if bSoulRingUsed then appendQueueSoulRingStep(bot, steps) end
 
 	if not J.IsPTReady( bot, ATTRIBUTE_INTELLECT )
 	then
-		J.SetQueueSwitchPtToINT( bot )
+		appendQueueSwitchPtToIntStep(bot, steps)
 	end
+
+	if #steps == 0 then return true end
+
+	return dispatchActionIntent(bot, "jmz.set-queue-pt-to-int-sequence", 90, {
+		kind = "queue_sequence",
+		steps = steps,
+	})
 
 end
 
@@ -6575,7 +6595,17 @@ function J.ExecuteBotIdleRecovery()
 		return false
 	end
 
-	bot:ActionQueue_AttackMove(frontLoc)
+	if not dispatchActionIntent(bot, "team-roam.idle-recovery-attack-move", 90, {
+		kind = "queue_sequence",
+		steps = {
+			{
+				kind = "attack_move",
+				location = frontLoc,
+			},
+		},
+	}) then
+		return false
+	end
 	resetBotIdleState(bot, botState, DotaTime())
 	print('[ERROR] Relocating the idle bot: '..bot:GetUnitName()..'. Sending it to target lane: '..tostring(targetLane))
 	return true

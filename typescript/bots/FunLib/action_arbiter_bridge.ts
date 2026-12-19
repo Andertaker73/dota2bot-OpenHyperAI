@@ -7,6 +7,7 @@ type ActionSequenceStep =
     | { kind: "use_ability_on_location"; ability: Ability | Item; location: Vector }
     | { kind: "use_ability_on_entity"; ability: Ability | Item; target: Unit }
     | { kind: "attack_unit"; target: Unit; once: boolean }
+    | { kind: "attack_move"; location: Vector }
     | { kind: "delay"; duration: number };
 
 type ActionPushSequenceStep = { kind: "use_ability"; ability: Ability | Item };

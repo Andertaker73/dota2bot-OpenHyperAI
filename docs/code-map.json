@@ -6029,10 +6029,22 @@
   {
     "file": "bots/FunLib/jmz_func.lua",
     "lang": "lua",
+    "name": "appendQueueToInvisibleStep",
+    "params": "bot, steps",
+    "returns": "",
+    "line": 2675,
+    "exported": false,
+    "callers": [
+      "bots/FunLib/jmz_func.lua"
+    ]
+  },
+  {
+    "file": "bots/FunLib/jmz_func.lua",
+    "lang": "lua",
     "name": "J.SetQueueToInvisible",
     "params": "bot",
     "returns": "",
-    "line": 2675,
+    "line": 2710,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_bane.lua",
@@ -6043,10 +6055,22 @@
   {
     "file": "bots/FunLib/jmz_func.lua",
     "lang": "lua",
+    "name": "appendQueueSwitchPtToIntStep",
+    "params": "bot, steps",
+    "returns": "",
+    "line": 2721,
+    "exported": false,
+    "callers": [
+      "bots/FunLib/jmz_func.lua"
+    ]
+  },
+  {
+    "file": "bots/FunLib/jmz_func.lua",
+    "lang": "lua",
     "name": "J.SetQueueSwitchPtToINT",
     "params": "bot",
     "returns": "",
-    "line": 2720,
+    "line": 2733,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -6056,10 +6080,22 @@
   {
     "file": "bots/FunLib/jmz_func.lua",
     "lang": "lua",
+    "name": "appendQueueSoulRingStep",
+    "params": "bot, steps",
+    "returns": "",
+    "line": 2744,
+    "exported": false,
+    "callers": [
+      "bots/FunLib/jmz_func.lua"
+    ]
+  },
+  {
+    "file": "bots/FunLib/jmz_func.lua",
+    "lang": "lua",
     "name": "J.SetQueueUseSoulRing",
     "params": "bot",
     "returns": "",
-    "line": 2740,
+    "line": 2759,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -6071,7 +6107,7 @@
     "name": "J.SetQueuePtToINT",
     "params": "bot, bSoulRingUsed",
     "returns": "",
-    "line": 2761,
+    "line": 2771,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_alchemist.lua",
@@ -6154,7 +6190,7 @@
     "name": "J.IsPTReady",
     "params": "bot, status",
     "returns": "",
-    "line": 2778,
+    "line": 2798,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -6167,7 +6203,7 @@
     "name": "J.ShouldSwitchPTStat",
     "params": "bot, pt",
     "returns": "",
-    "line": 2811,
+    "line": 2831,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -6180,7 +6216,7 @@
     "name": "J.IsOtherAllysTarget",
     "params": "unit",
     "returns": "",
-    "line": 2837,
+    "line": 2857,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_crystal_maiden.lua",
@@ -6206,7 +6242,7 @@
     "name": "J.IsAllysTarget",
     "params": "unit",
     "returns": "",
-    "line": 2861,
+    "line": 2881,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_drow_ranger.lua",
@@ -6225,7 +6261,7 @@
     "name": "J.ToNearest500",
     "params": "num",
     "returns": "",
-    "line": 2881,
+    "line": 2901,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -6237,7 +6273,7 @@
     "name": "J.ToNearest1000",
     "params": "num",
     "returns": "",
-    "line": 2886,
+    "line": 2906,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -6249,7 +6285,7 @@
     "name": "J.IsKeyWordUnit",
     "params": "keyWord, uUnit",
     "returns": "",
-    "line": 2890,
+    "line": 2910,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_antimage.lua",
@@ -6333,7 +6369,7 @@
     "name": "J.IsHumanPlayer",
     "params": "nUnit",
     "returns": "",
-    "line": 2901,
+    "line": 2921,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -6346,7 +6382,7 @@
     "name": "J.IsValid",
     "params": "nTarget",
     "returns": "",
-    "line": 2908,
+    "line": 2928,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_alchemist.lua",
@@ -6514,7 +6550,7 @@
     "name": "J.IsValidTarget",
     "params": "nTarget",
     "returns": "",
-    "line": 2921,
+    "line": 2941,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_abaddon.lua",
@@ -6626,7 +6662,7 @@
     "name": "J.IsValidHero",
     "params": "nTarget",
     "returns": "",
-    "line": 2926,
+    "line": 2946,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_abaddon.lua",
@@ -6821,7 +6857,7 @@
     "name": "J.IsValidBuilding",
     "params": "nTarget",
     "returns": "",
-    "line": 2930,
+    "line": 2950,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_clinkz.lua",
@@ -6880,7 +6916,7 @@
     "name": "J.IsRoshan",
     "params": "nTarget",
     "returns": "",
-    "line": 2934,
+    "line": 2954,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_abaddon.lua",
@@ -7034,7 +7070,7 @@
     "name": "J.IsMoving",
     "params": "bot",
     "returns": "",
-    "line": 2945,
+    "line": 2965,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_dark_willow.lua",
@@ -7057,7 +7093,7 @@
     "name": "J.IsRunning",
     "params": "bot",
     "returns": "",
-    "line": 2960,
+    "line": 2980,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_abaddon.lua",
@@ -7134,7 +7170,7 @@
     "name": "J.IsAttacking",
     "params": "bot",
     "returns": "",
-    "line": 2969,
+    "line": 2989,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_abaddon.lua",
@@ -7275,7 +7311,7 @@
     "name": "J.IsChasingTarget",
     "params": "bot, nTarget",
     "returns": "",
-    "line": 2988,
+    "line": 3008,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_abyssal_underlord.lua",
@@ -7375,7 +7411,7 @@
     "name": "J.IsRealInvisible",
     "params": "bot",
     "returns": "",
-    "line": 3003,
+    "line": 3023,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_antimage.lua",
@@ -7438,7 +7474,7 @@
     "name": "J.GetModifierTime",
     "params": "bot, sModifierName",
     "returns": "",
-    "line": 3025,
+    "line": 3045,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_beastmaster.lua",
@@ -7468,7 +7504,7 @@
     "name": "J.GetModifierCount",
     "params": "bot, sModifierName",
     "returns": "",
-    "line": 3043,
+    "line": 3063,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_kez.lua",
@@ -7487,7 +7523,7 @@
     "name": "J.GetUniqueModifierCount",
     "params": "bot, sModifierName",
     "returns": "",
-    "line": 3061,
+    "line": 3081,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_oracle.lua",
@@ -7500,7 +7536,7 @@
     "name": "J.GetRemainStunTime",
     "params": "bot",
     "returns": "",
-    "line": 3081,
+    "line": 3101,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_mirana.lua",
@@ -7513,7 +7549,7 @@
     "name": "J.IsTeamActivityCount",
     "params": "bot, nCount",
     "returns": "",
-    "line": 3099,
+    "line": 3119,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -7526,7 +7562,7 @@
     "name": "J.GetSpecialModeAllies",
     "params": "bot, nDistance, nMode",
     "returns": "",
-    "line": 3119,
+    "line": 3139,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_mars.lua",
@@ -7543,7 +7579,7 @@
     "name": "J.GetSpecialModeAlliesCount",
     "params": "nMode",
     "returns": "",
-    "line": 3141,
+    "line": 3161,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -7555,7 +7591,7 @@
     "name": "J.GetTeamFightLocation",
     "params": "bot",
     "returns": "",
-    "line": 3150,
+    "line": 3170,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_abyssal_underlord.lua",
@@ -7594,7 +7630,7 @@
     "name": "J.GetTeamFightAlliesCount",
     "params": "bot",
     "returns": "",
-    "line": 3179,
+    "line": 3199,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_drow_ranger.lua",
@@ -7608,7 +7644,7 @@
     "name": "J.GetCenterOfUnits",
     "params": "nUnits",
     "returns": "",
-    "line": 3200,
+    "line": 3220,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_abyssal_underlord.lua",
@@ -7677,7 +7713,7 @@
     "name": "J.GetMostFarmLaneDesire",
     "params": "bot",
     "returns": "",
-    "line": 3225,
+    "line": 3245,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_tinker.lua",
@@ -7691,7 +7727,7 @@
     "name": "J.GetMostDefendLaneDesire",
     "params": "",
     "returns": "",
-    "line": 3250,
+    "line": 3270,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_furion.lua",
@@ -7707,7 +7743,7 @@
     "name": "J.GetDefendLaneDesire",
     "params": "lane",
     "returns": "",
-    "line": 3274,
+    "line": 3294,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_defend.lua",
@@ -7722,7 +7758,7 @@
     "name": "J.IsT3TowerDown",
     "params": "team, lane",
     "returns": "",
-    "line": 3283,
+    "line": 3303,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -7734,7 +7770,7 @@
     "name": "J.IsPingCloseToValidTower",
     "params": "nTeam, ping, nRadius, fInterval",
     "returns": "",
-    "line": 3293,
+    "line": 3313,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_defend.lua",
@@ -7751,7 +7787,7 @@
     "name": "J.IsRoshanCloseToChangingSides",
     "params": "",
     "returns": "",
-    "line": 3331,
+    "line": 3351,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -7765,7 +7801,7 @@
     "name": "J.GetMostPushLaneDesire",
     "params": "",
     "returns": "",
-    "line": 3335,
+    "line": 3355,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -7779,7 +7815,7 @@
     "name": "J.GetClosestAlly",
     "params": "bot, nRadius",
     "returns": "",
-    "line": 3355,
+    "line": 3375,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -7792,7 +7828,7 @@
     "name": "J.GetNearestLaneFrontLocation",
     "params": "nUnitLoc, bEnemy, fDeltaFromFront",
     "returns": "",
-    "line": 3373,
+    "line": 3393,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_arc_warden.lua",
@@ -7807,7 +7843,7 @@
     "name": "J.GetAttackableWeakestUnit",
     "params": "bot, nRadius, bHero, bEnemy",
     "returns": "",
-    "line": 3400,
+    "line": 3420,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_abaddon.lua",
@@ -7835,7 +7871,7 @@
     "name": "J.GetAttackableWeakestUnitFromList",
     "params": "bot, unitList",
     "returns": "",
-    "line": 3412,
+    "line": 3432,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -7848,7 +7884,7 @@
     "name": "J.CannotBeKilled",
     "params": "bot, botTarget",
     "returns": "",
-    "line": 3453,
+    "line": 3473,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_dazzle.lua",
@@ -7861,7 +7897,7 @@
     "name": "J.CanIgnoreLowHp",
     "params": "bot",
     "returns": "",
-    "line": 3465,
+    "line": 3485,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -7874,7 +7910,7 @@
     "name": "J.ScoreEnemyTarget",
     "params": "bot, enemy, alliesNearby",
     "returns": "",
-    "line": 3477,
+    "line": 3497,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -7886,7 +7922,7 @@
     "name": "J.GetBestTeamTarget",
     "params": "bot, enemyHeroes, allyHeroes",
     "returns": "",
-    "line": 3562,
+    "line": 3582,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -7898,7 +7934,7 @@
     "name": "J.CanBeAttacked",
     "params": "unit",
     "returns": "",
-    "line": 3600,
+    "line": 3620,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_antimage.lua",
@@ -7997,7 +8033,7 @@
     "name": "J.GetHP",
     "params": "unit",
     "returns": "",
-    "line": 3627,
+    "line": 3647,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_abaddon.lua",
@@ -8150,7 +8186,7 @@
     "name": "J.GetEffectiveHP",
     "params": "bot",
     "returns": "",
-    "line": 3638,
+    "line": 3658,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -8162,7 +8198,7 @@
     "name": "J.GetMP",
     "params": "bot",
     "returns": "",
-    "line": 3660,
+    "line": 3680,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_abaddon.lua",
@@ -8241,7 +8277,7 @@
     "name": "J.GetAllyList",
     "params": "bot, nRadius",
     "returns": "",
-    "line": 3668,
+    "line": 3688,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_sven.lua",
@@ -8258,7 +8294,7 @@
     "name": "J.GetAllyCount",
     "params": "bot, nRadius",
     "returns": "",
-    "line": 3690,
+    "line": 3710,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_drow_ranger.lua",
@@ -8274,7 +8310,7 @@
     "name": "J.GetAroundEnemyHeroList",
     "params": "nRadius",
     "returns": "",
-    "line": 3699,
+    "line": 3719,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_axe.lua",
@@ -8305,7 +8341,7 @@
     "name": "J.GetAroundCreepList",
     "params": "nRadius, bEnemy, bNeutral, bLaneCreep",
     "returns": "",
-    "line": 3708,
+    "line": 3728,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -8317,7 +8353,7 @@
     "name": "J.GetAroundBuildingList",
     "params": "nRadius, bEnemy, bTower, bShrine, bFiller, bBarrack, bAcient",
     "returns": "",
-    "line": 3729,
+    "line": 3749,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -8329,7 +8365,7 @@
     "name": "J.GetEnemyList",
     "params": "bot, nRadius",
     "returns": "",
-    "line": 3746,
+    "line": 3766,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_chaos_knight.lua",
@@ -8355,7 +8391,7 @@
     "name": "J.GetEnemyCount",
     "params": "bot, nRadius",
     "returns": "",
-    "line": 3767,
+    "line": 3787,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_dazzle.lua",
@@ -8372,7 +8408,7 @@
     "name": "J.ConsiderTarget",
     "params": "",
     "returns": "",
-    "line": 3775,
+    "line": 3795,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_luna.lua",
@@ -8389,7 +8425,7 @@
     "name": "J.IsHaveAegis",
     "params": "bot",
     "returns": "",
-    "line": 3802,
+    "line": 3822,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_antimage.lua",
@@ -8411,7 +8447,7 @@
     "name": "J.DoesTeamHaveAegis",
     "params": "",
     "returns": "",
-    "line": 3806,
+    "line": 3826,
     "exported": true,
     "callers": [
       "bots/FunLib/global_cache.lua",
@@ -8427,7 +8463,7 @@
     "name": "J.GetCoresAverageNetworth",
     "params": "",
     "returns": "",
-    "line": 3828,
+    "line": 3848,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -8442,7 +8478,7 @@
     "name": "J.GetCoresMaxNetworth",
     "params": "",
     "returns": "",
-    "line": 3851,
+    "line": 3871,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -8454,7 +8490,7 @@
     "name": "J.IsLocHaveTower",
     "params": "nRadius, bEnemy, nLoc",
     "returns": "",
-    "line": 3874,
+    "line": 3894,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -8467,7 +8503,7 @@
     "name": "J.GetNearbyLocationToTp",
     "params": "nLoc",
     "returns": "",
-    "line": 3899,
+    "line": 3919,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_tinker.lua",
@@ -8482,7 +8518,7 @@
     "name": "J.IsEnemyFacingUnit",
     "params": "bot, nRadius, nDegrees",
     "returns": "",
-    "line": 3945,
+    "line": 3965,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -8495,7 +8531,7 @@
     "name": "J.IsAllyFacingUnit",
     "params": "bot, nRadius, nDegrees",
     "returns": "",
-    "line": 3965,
+    "line": 3985,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -8507,7 +8543,7 @@
     "name": "J.IsEnemyTargetUnit",
     "params": "nUnit, nRadius",
     "returns": "",
-    "line": 3986,
+    "line": 4006,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_drow_ranger.lua",
@@ -8521,7 +8557,7 @@
     "name": "J.IsCastingUltimateAbility",
     "params": "bot",
     "returns": "",
-    "line": 4004,
+    "line": 4024,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_beastmaster.lua",
@@ -8558,7 +8594,7 @@
     "name": "J.IsInAllyArea",
     "params": "bot",
     "returns": "",
-    "line": 4021,
+    "line": 4041,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -8571,7 +8607,7 @@
     "name": "J.IsInEnemyArea",
     "params": "bot",
     "returns": "",
-    "line": 4036,
+    "line": 4056,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_bounty_hunter.lua",
@@ -8588,7 +8624,7 @@
     "name": "J.IsAnyAllyHeroSurroundedByManyAllies",
     "params": "",
     "returns": "",
-    "line": 4051,
+    "line": 4071,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -8600,7 +8636,7 @@
     "name": "J.IsAllyHeroAroundLocation",
     "params": "vLoc, nRadius",
     "returns": "",
-    "line": 4068,
+    "line": 4088,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -8612,7 +8648,7 @@
     "name": "J.IsEnemyHeroAroundLocation",
     "params": "vLoc, nRadius",
     "returns": "",
-    "line": 4086,
+    "line": 4106,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_keeper_of_the_light.lua",
@@ -8627,7 +8663,7 @@
     "name": "J.GetLastSeenEnemiesNearLoc",
     "params": "vLoc, nRadius",
     "returns": "",
-    "line": 4113,
+    "line": 4133,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_defend.lua",
@@ -8647,7 +8683,7 @@
     "name": "J.GetNumOfAliveHeroes",
     "params": "bEnemy",
     "returns": "",
-    "line": 4140,
+    "line": 4160,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_mirana.lua",
@@ -8675,7 +8711,7 @@
     "name": "J.GetNumOfHeroesNearLocation",
     "params": "bEnemy, location, distance",
     "returns": "",
-    "line": 4162,
+    "line": 4182,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -8687,7 +8723,7 @@
     "name": "J.GetHeroesNearLocation",
     "params": "bEnemy, location, distance",
     "returns": "",
-    "line": 4174,
+    "line": 4194,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_elder_titan.lua",
@@ -8702,7 +8738,7 @@
     "name": "J.GetAverageLevel",
     "params": "bEnemy",
     "returns": "",
-    "line": 4187,
+    "line": 4207,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_defend.lua",
@@ -8722,7 +8758,7 @@
     "name": "J.GetNumOfTeamTotalKills",
     "params": "bEnemy",
     "returns": "",
-    "line": 4210,
+    "line": 4230,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -8738,7 +8774,7 @@
     "name": "J.IsEarlyGame",
     "params": "",
     "returns": "",
-    "line": 4230,
+    "line": 4250,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_chaos_knight.lua",
@@ -8759,7 +8795,7 @@
     "name": "J.IsMidGame",
     "params": "",
     "returns": "",
-    "line": 4237,
+    "line": 4257,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_chaos_knight.lua",
@@ -8777,7 +8813,7 @@
     "name": "J.IsLateGame",
     "params": "",
     "returns": "",
-    "line": 4244,
+    "line": 4264,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_dragon_knight.lua",
@@ -8800,7 +8836,7 @@
     "name": "J.DotProduct",
     "params": "A, B",
     "returns": "",
-    "line": 4251,
+    "line": 4271,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_kez.lua",
@@ -8815,7 +8851,7 @@
     "name": "J.ConsiderForMkbDisassembleMask",
     "params": "bot",
     "returns": "",
-    "line": 4255,
+    "line": 4275,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_drow_ranger.lua",
@@ -8833,7 +8869,7 @@
     "name": "J.HasNotActionLast",
     "params": "nCD, nNumber",
     "returns": "",
-    "line": 4325,
+    "line": 4345,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -8846,7 +8882,7 @@
     "name": "J.GetCastDelay",
     "params": "bot, unit, nPointTime, nProjectSpeed",
     "returns": "",
-    "line": 4340,
+    "line": 4360,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -8858,7 +8894,7 @@
     "name": "J.CanBreakTeleport",
     "params": "bot, unit, nPointTime, nProjectSpeed",
     "returns": "",
-    "line": 4352,
+    "line": 4372,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -8870,7 +8906,7 @@
     "name": "J.CanBeCast",
     "params": "ability",
     "returns": "",
-    "line": 4365,
+    "line": 4385,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_nyx_assassin.lua",
@@ -8883,7 +8919,7 @@
     "name": "J.CanSpamSpell",
     "params": "bot, manaCost",
     "returns": "",
-    "line": 4369,
+    "line": 4389,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_tiny.lua",
@@ -8896,7 +8932,7 @@
     "name": "J.GetProperCastRange",
     "params": "bIgnore, hUnit, abilityCR",
     "returns": "",
-    "line": 4379,
+    "line": 4399,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_abyssal_underlord.lua",
@@ -8995,7 +9031,7 @@
     "name": "J.GetLowestHPUnit",
     "params": "tUnits, bIgnoreImmune",
     "returns": "",
-    "line": 4394,
+    "line": 4414,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -9007,7 +9043,7 @@
     "name": "J.AllowedToSpam",
     "params": "bot, manaCost",
     "returns": "",
-    "line": 4409,
+    "line": 4429,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_ember_spirit.lua",
@@ -9020,7 +9056,7 @@
     "name": "J.CountVulnerableUnit",
     "params": "tUnits, locAOE, nRadius, nUnits",
     "returns": "",
-    "line": 4413,
+    "line": 4433,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -9032,7 +9068,7 @@
     "name": "J.GetProperLocation",
     "params": "hUnit, nDelay",
     "returns": "",
-    "line": 4426,
+    "line": 4446,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -9044,7 +9080,7 @@
     "name": "J.CountNotStunnedUnits",
     "params": "tUnits, locAOE, nRadius, nUnits",
     "returns": "",
-    "line": 4433,
+    "line": 4453,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_snapfire.lua",
@@ -9057,7 +9093,7 @@
     "name": "J.CountInvUnits",
     "params": "pierceImmune, units",
     "returns": "",
-    "line": 4446,
+    "line": 4466,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -9069,7 +9105,7 @@
     "name": "J.GetMostHPPercent",
     "params": "listUnits, magicImmune",
     "returns": "",
-    "line": 4458,
+    "line": 4478,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_terrorblade.lua",
@@ -9082,7 +9118,7 @@
     "name": "J.HasAghanimsShard",
     "params": "bot",
     "returns": "",
-    "line": 4474,
+    "line": 4494,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_abaddon.lua",
@@ -9097,7 +9133,7 @@
     "name": "J.GetCanBeKilledUnit",
     "params": "units, nDamage, nDmgType, magicImmune",
     "returns": "",
-    "line": 4478,
+    "line": 4498,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_earth_spirit.lua",
@@ -9110,7 +9146,7 @@
     "name": "J.GetClosestUnit",
     "params": "units",
     "returns": "",
-    "line": 4491,
+    "line": 4511,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_earth_spirit.lua",
@@ -9123,7 +9159,7 @@
     "name": "J.IsModeTurbo",
     "params": "",
     "returns": "",
-    "line": 4499,
+    "line": 4519,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_alchemist.lua",
@@ -9147,7 +9183,7 @@
     "name": "J.IsCore",
     "params": "bot",
     "returns": "",
-    "line": 4515,
+    "line": 4535,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_abaddon.lua",
@@ -9220,7 +9256,7 @@
     "name": "J.IsPosxHuman",
     "params": "x",
     "returns": "",
-    "line": 4520,
+    "line": 4540,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -9233,7 +9269,7 @@
     "name": "J.GetCoresTotalNetworth",
     "params": "",
     "returns": "",
-    "line": 4534,
+    "line": 4554,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -9245,7 +9281,7 @@
     "name": "J.GetPosition",
     "params": "bot",
     "returns": "",
-    "line": 4542,
+    "line": 4562,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_defend.lua",
@@ -9277,7 +9313,7 @@
     "name": "GetEffectiveHealthFromArmor",
     "params": "nHealth, fArmor",
     "returns": "",
-    "line": 4554,
+    "line": 4574,
     "exported": false,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -9289,7 +9325,7 @@
     "name": "GetHealthMultiplier",
     "params": "hUnit",
     "returns": "",
-    "line": 4559,
+    "line": 4579,
     "exported": false,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -9301,7 +9337,7 @@
     "name": "J.WeAreStronger",
     "params": "bot, nRadius",
     "returns": "",
-    "line": 4581,
+    "line": 4601,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_brewmaster.lua",
@@ -9337,7 +9373,7 @@
     "name": "J.CanCastAbilitySoon",
     "params": "ability, fTime",
     "returns": "",
-    "line": 4686,
+    "line": 4706,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -9349,7 +9385,7 @@
     "name": "J.GetManaThreshold",
     "params": "bot, nManaCost, hAbilityList",
     "returns": "",
-    "line": 4706,
+    "line": 4726,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_bristleback.lua",
@@ -9367,7 +9403,7 @@
     "name": "J.CheckLoneDruid",
     "params": "",
     "returns": "",
-    "line": 4741,
+    "line": 4761,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -9380,7 +9416,7 @@
     "name": "J.RandomForwardVector",
     "params": "length",
     "returns": "",
-    "line": 4756,
+    "line": 4776,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_defend.lua",
@@ -9395,7 +9431,7 @@
     "name": "J.GetUnitWithMinDistanceToLoc",
     "params": "hUnit, hUnits, cUnits, fMinDist, vLoc",
     "returns": "",
-    "line": 4773,
+    "line": 4793,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -9407,7 +9443,7 @@
     "name": "J.GetUnitWithMaxDistanceToLoc",
     "params": "hUnit, hUnits, cUnits, fMinDist, vLoc",
     "returns": "",
-    "line": 4791,
+    "line": 4811,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -9419,7 +9455,7 @@
     "name": "J.GetFurthestUnitToLocationFrommAll",
     "params": "hUnit, nRange, vLoc",
     "returns": "",
-    "line": 4809,
+    "line": 4829,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_tiny.lua",
@@ -9432,7 +9468,7 @@
     "name": "J.GetClosestUnitToLocationFrommAll",
     "params": "hUnit, nRange, vLoc",
     "returns": "",
-    "line": 4830,
+    "line": 4850,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -9444,7 +9480,7 @@
     "name": "J.GetClosestUnitToLocationFrommAll2",
     "params": "hUnit, nRange, vLoc",
     "returns": "",
-    "line": 4851,
+    "line": 4871,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_tiny.lua",
@@ -9457,7 +9493,7 @@
     "name": "J.CheckTimeOfDay",
     "params": "",
     "returns": "",
-    "line": 4872,
+    "line": 4892,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_lycan.lua",
@@ -9473,7 +9509,7 @@
     "name": "J.GetArmorReducers",
     "params": "hero",
     "returns": "",
-    "line": 4882,
+    "line": 4902,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -9485,7 +9521,7 @@
     "name": "J.IsRoshanAlive",
     "params": "",
     "returns": "",
-    "line": 4924,
+    "line": 4944,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -9501,7 +9537,7 @@
     "name": "J.HasEnoughDPSForRoshan",
     "params": "heroes",
     "returns": "",
-    "line": 4939,
+    "line": 4959,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -9514,7 +9550,7 @@
     "name": "J.IsNotSelf",
     "params": "bot, ally",
     "returns": "",
-    "line": 4969,
+    "line": 4989,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_abaddon.lua",
@@ -9535,7 +9571,7 @@
     "name": "J.IsThereNonSelfCoreNearby",
     "params": "nRadius",
     "returns": "",
-    "line": 4978,
+    "line": 4998,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_ancient_apparition.lua",
@@ -9571,7 +9607,7 @@
     "name": "J.GetAliveAllyCoreCount",
     "params": "",
     "returns": "",
-    "line": 4998,
+    "line": 5018,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -9584,7 +9620,7 @@
     "name": "J.GetStrongestUnit",
     "params": "nRange, hUnit, bEnemy, bMagicImune, fTime",
     "returns": "",
-    "line": 5013,
+    "line": 5033,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_batrider.lua",
@@ -9610,7 +9646,7 @@
     "name": "J.GetStrongestEnemyHero",
     "params": "enemies",
     "returns": "",
-    "line": 5035,
+    "line": 5055,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -9623,7 +9659,7 @@
     "name": "J.GetDistance",
     "params": "s, t",
     "returns": "",
-    "line": 5050,
+    "line": 5070,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_kez.lua",
@@ -9653,7 +9689,7 @@
     "name": "J.IsHeroBetweenMeAndLocation",
     "params": "hSource, vLoc, nRadius",
     "returns": "",
-    "line": 5054,
+    "line": 5074,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -9666,7 +9702,7 @@
     "name": "J.IsEnemyBetweenMeAndLocation",
     "params": "hSource, vLoc, nRadius",
     "returns": "",
-    "line": 5083,
+    "line": 5103,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_magnataur.lua",
@@ -9679,7 +9715,7 @@
     "name": "J.IsHeroBetweenMeAndTarget",
     "params": "hSource, hTarget, vLoc, nRadius",
     "returns": "",
-    "line": 5102,
+    "line": 5122,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -9692,7 +9728,7 @@
     "name": "J.IsCreepBetweenMeAndLocation",
     "params": "hSource, vLoc, nRadius",
     "returns": "",
-    "line": 5129,
+    "line": 5149,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -9705,7 +9741,7 @@
     "name": "J.IsUnitBetweenMeAndLocation",
     "params": "hSource, hTarget, vTargetLoc, nRadius",
     "returns": "",
-    "line": 5152,
+    "line": 5172,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_pudge.lua",
@@ -9720,7 +9756,7 @@
     "name": "J.IsNonSiegeCreepBetweenMeAndLocation",
     "params": "hSource, vLoc, nRadius",
     "returns": "",
-    "line": 5173,
+    "line": 5193,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -9732,7 +9768,7 @@
     "name": "J.IsThereCoreNearby",
     "params": "nRadius",
     "returns": "",
-    "line": 5202,
+    "line": 5222,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_jakiro.lua",
@@ -9752,7 +9788,7 @@
     "name": "J.GetClosestCore",
     "params": "bot, nRadius",
     "returns": "",
-    "line": 5218,
+    "line": 5238,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -9765,7 +9801,7 @@
     "name": "J.IsCreepBetweenMeAndTarget",
     "params": "hSource, hTarget, vLoc, nRadius",
     "returns": "",
-    "line": 5237,
+    "line": 5257,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -9778,7 +9814,7 @@
     "name": "J.IsAllyHeroBetweenMeAndTarget",
     "params": "hSource, hTarget, vLoc, nRadius",
     "returns": "",
-    "line": 5325,
+    "line": 5345,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -9791,7 +9827,7 @@
     "name": "J.DidEnemyCastAbility",
     "params": "",
     "returns": "",
-    "line": 5376,
+    "line": 5396,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_dark_willow.lua",
@@ -9804,7 +9840,7 @@
     "name": "J.GetWeakestUnit",
     "params": "nEnemyUnits",
     "returns": "",
-    "line": 5414,
+    "line": 5434,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_dark_willow.lua",
@@ -9818,7 +9854,7 @@
     "name": "J.HasInvisibilityOrItem",
     "params": "npcEnemy",
     "returns": "",
-    "line": 5418,
+    "line": 5438,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -9831,7 +9867,7 @@
     "name": "J.HasEnemyIceSpireNearby",
     "params": "bot, nRange",
     "returns": "",
-    "line": 5433,
+    "line": 5453,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -9844,7 +9880,7 @@
     "name": "J.AnyAllyAffectedByChainFrost",
     "params": "bot, nRange",
     "returns": "",
-    "line": 5451,
+    "line": 5471,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -9857,7 +9893,7 @@
     "name": "J.AdjustLocationWithOffset",
     "params": "vLoc, offset, target",
     "returns": "",
-    "line": 5471,
+    "line": 5491,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -9869,7 +9905,7 @@
     "name": "J.AdjustLocationWithOffsetTowardsFountain",
     "params": "loc, distance",
     "returns": "",
-    "line": 5483,
+    "line": 5503,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_defend.lua",
@@ -9886,7 +9922,7 @@
     "name": "J.IsInLaningPhase",
     "params": "",
     "returns": "",
-    "line": 5487,
+    "line": 5507,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_abyssal_underlord.lua",
@@ -9955,7 +9991,7 @@
     "name": "J.IsTormentor",
     "params": "nTarget",
     "returns": "",
-    "line": 5502,
+    "line": 5522,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_abaddon.lua",
@@ -10093,7 +10129,7 @@
     "name": "J.IsDoingTormentor",
     "params": "bot",
     "returns": "",
-    "line": 5510,
+    "line": 5530,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_abaddon.lua",
@@ -10242,7 +10278,7 @@
     "name": "J.IsLocationInChrono",
     "params": "loc",
     "returns": "",
-    "line": 5514,
+    "line": 5534,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_abyssal_underlord.lua",
@@ -10281,7 +10317,7 @@
     "name": "J.IsLocationInBlackHole",
     "params": "loc",
     "returns": "",
-    "line": 5540,
+    "line": 5560,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_abyssal_underlord.lua",
@@ -10312,7 +10348,7 @@
     "name": "J.IsEnemyChronosphereInLocation",
     "params": "loc",
     "returns": "",
-    "line": 5556,
+    "line": 5576,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_kez.lua",
@@ -10329,7 +10365,7 @@
     "name": "J.IsEnemyBlackHoleInLocation",
     "params": "loc",
     "returns": "",
-    "line": 5572,
+    "line": 5592,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_kez.lua",
@@ -10346,7 +10382,7 @@
     "name": "J.IsLocationInArena",
     "params": "loc, radius",
     "returns": "",
-    "line": 5589,
+    "line": 5609,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_abyssal_underlord.lua",
@@ -10365,7 +10401,7 @@
     "name": "J.GetMeepos",
     "params": "",
     "returns": "",
-    "line": 5616,
+    "line": 5636,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_meepo.lua",
@@ -10378,7 +10414,7 @@
     "name": "J.IsMeepoClone",
     "params": "hero",
     "returns": "",
-    "line": 5632,
+    "line": 5652,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_abyssal_underlord.lua",
@@ -10412,7 +10448,7 @@
     "name": "J.DoesSomeoneHaveModifier",
     "params": "nUnitList, modifierName",
     "returns": "",
-    "line": 5660,
+    "line": 5680,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_phoenix.lua",
@@ -10425,7 +10461,7 @@
     "name": "J.NumHumanBotPlayersInTeam",
     "params": "",
     "returns": "",
-    "line": 5674,
+    "line": 5694,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_push.lua",
@@ -10445,7 +10481,7 @@
     "name": "J.GetEnemiesAroundAncient",
     "params": "bot, nRadius",
     "returns": "",
-    "line": 5689,
+    "line": 5709,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -10463,7 +10499,7 @@
     "name": "J.DoesUnitHaveTemporaryBuff",
     "params": "hUnit",
     "returns": "",
-    "line": 5693,
+    "line": 5713,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -10476,7 +10512,7 @@
     "name": "J.GetEnemiesAroundLoc",
     "params": "vLoc, nRadius",
     "returns": "",
-    "line": 5711,
+    "line": 5731,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_invoker.lua",
@@ -10493,7 +10529,7 @@
     "name": "J.GetInventoryNetworth",
     "params": "",
     "returns": "",
-    "line": 5780,
+    "line": 5800,
     "exported": true,
     "callers": [
       "bots/FunLib/global_cache.lua",
@@ -10509,7 +10545,7 @@
     "name": "J.FindEnemyUnit",
     "params": "name",
     "returns": "",
-    "line": 5829,
+    "line": 5849,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -10522,7 +10558,7 @@
     "name": "J.GetHumanPing",
     "params": "",
     "returns": "",
-    "line": 5842,
+    "line": 5862,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_defend.lua",
@@ -10544,7 +10580,7 @@
     "name": "J.IsStaleARDMHero",
     "params": "cachedBot, cachedName",
     "returns": "",
-    "line": 5866,
+    "line": 5886,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -10558,7 +10594,7 @@
     "name": "J.ModeAnnounce",
     "params": "bot, locKey, cooldown",
     "returns": "",
-    "line": 5895,
+    "line": 5915,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -10572,7 +10608,7 @@
     "name": "J.HasAbility",
     "params": "bot, abilityName",
     "returns": "",
-    "line": 5907,
+    "line": 5927,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_brewmaster.lua",
@@ -10586,7 +10622,7 @@
     "name": "J.IsHumanInLoc",
     "params": "vLoc, nRadius",
     "returns": "",
-    "line": 5921,
+    "line": 5941,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -10598,7 +10634,7 @@
     "name": "J.GetCurrentRoshanLocation",
     "params": "",
     "returns": "",
-    "line": 5938,
+    "line": 5958,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_antimage.lua",
@@ -10632,7 +10668,7 @@
     "name": "J.GetTormentorLocation",
     "params": "team",
     "returns": "",
-    "line": 5948,
+    "line": 5968,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_antimage.lua",
@@ -10663,7 +10699,7 @@
     "name": "J.GetTormentorWaitingLocation",
     "params": "team",
     "returns": "",
-    "line": 5958,
+    "line": 5978,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_defend.lua",
@@ -10681,7 +10717,7 @@
     "name": "J.IsClosestToDustLocation",
     "params": "bot, loc",
     "returns": "",
-    "line": 5969,
+    "line": 5989,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -10694,7 +10730,7 @@
     "name": "J.GetXUnitsTowardsLocation2",
     "params": "iLoc, tLoc, nUnits",
     "returns": "",
-    "line": 6000,
+    "line": 6020,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -10707,7 +10743,7 @@
     "name": "J.IsUnitWillGoInvisible",
     "params": "unit",
     "returns": "",
-    "line": 6005,
+    "line": 6025,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -10720,7 +10756,7 @@
     "name": "J.HasInvisCounterBuff",
     "params": "unit",
     "returns": "",
-    "line": 6023,
+    "line": 6043,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -10733,7 +10769,7 @@
     "name": "J.GetUnderlordPortal",
     "params": "",
     "returns": "",
-    "line": 6037,
+    "line": 6057,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -10745,7 +10781,7 @@
     "name": "J.GetTotalEstimatedDamageToTarget",
     "params": "nUnits, target",
     "returns": "",
-    "line": 6067,
+    "line": 6087,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_antimage.lua",
@@ -10768,7 +10804,7 @@
     "name": "J.GetAliveCoreCount",
     "params": "nEnemy",
     "returns": "",
-    "line": 6083,
+    "line": 6103,
     "exported": true,
     "callers": [
       "bots/FunLib/global_cache.lua",
@@ -10784,7 +10820,7 @@
     "name": "J.GetEnemyCountInLane",
     "params": "lane",
     "returns": "",
-    "line": 6109,
+    "line": 6129,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -10797,7 +10833,7 @@
     "name": "J.GetAllyCountInLane",
     "params": "lane, nRadius",
     "returns": "",
-    "line": 6135,
+    "line": 6155,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -10809,7 +10845,7 @@
     "name": "J.GetManaAfter",
     "params": "manaCost",
     "returns": "",
-    "line": 6152,
+    "line": 6172,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_antimage.lua",
@@ -10867,7 +10903,7 @@
     "name": "J.GetHealthAfter",
     "params": "hpCost",
     "returns": "",
-    "line": 6156,
+    "line": 6176,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_enigma.lua",
@@ -10881,7 +10917,7 @@
     "name": "J.GetCreepListAroundTargetCanKill",
     "params": "target, nRadius, damage, bEnemy, bNeutral, bLaneCreep",
     "returns": "",
-    "line": 6161,
+    "line": 6181,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_tinker.lua",
@@ -10894,7 +10930,7 @@
     "name": "J.GetPushTPLocation",
     "params": "nLane",
     "returns": "",
-    "line": 6232,
+    "line": 6252,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_tinker.lua",
@@ -10908,7 +10944,7 @@
     "name": "J.GetDefendTPLocation",
     "params": "nLane",
     "returns": "",
-    "line": 6241,
+    "line": 6261,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_tinker.lua",
@@ -10922,7 +10958,7 @@
     "name": "J.GetRandomLocationWithinDist",
     "params": "sLoc, minDist, maxDist",
     "returns": "",
-    "line": 6245,
+    "line": 6265,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_techies.lua",
@@ -10940,7 +10976,7 @@
     "name": "J.GetHeroCountAttackingTarget",
     "params": "nUnits, target",
     "returns": "",
-    "line": 6253,
+    "line": 6273,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_chen.lua",
@@ -10954,7 +10990,7 @@
     "name": "J.GetHighestRightClickDamageHero",
     "params": "nUnits",
     "returns": "",
-    "line": 6271,
+    "line": 6291,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -10966,7 +11002,7 @@
     "name": "J.IsBigCamp",
     "params": "nUnits",
     "returns": "",
-    "line": 6291,
+    "line": 6311,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_clinkz.lua",
@@ -10981,7 +11017,7 @@
     "name": "J.GetETAWithAcceleration",
     "params": "dist, speed, accel",
     "returns": "",
-    "line": 6309,
+    "line": 6329,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_techies.lua",
@@ -10994,7 +11030,7 @@
     "name": "J.GetTechiesMines",
     "params": "",
     "returns": "",
-    "line": 6313,
+    "line": 6333,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -11006,7 +11042,7 @@
     "name": "J.GetTechiesMinesInLoc",
     "params": "loc, nRadius",
     "returns": "",
-    "line": 6328,
+    "line": 6348,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_techies.lua",
@@ -11019,7 +11055,7 @@
     "name": "J.CheckBitfieldFlag",
     "params": "bitfield, flag",
     "returns": "",
-    "line": 6344,
+    "line": 6364,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_arc_warden.lua",
@@ -11034,7 +11070,7 @@
     "name": "J.GetPowerCogsCountInLoc",
     "params": "loc, nRadius",
     "returns": "",
-    "line": 6348,
+    "line": 6368,
     "exported": true,
     "callers": [
       "bots/FunLib/aba_special_units.lua",
@@ -11047,7 +11083,7 @@
     "name": "J.HasPowerTreads",
     "params": "bot",
     "returns": "",
-    "line": 6363,
+    "line": 6383,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_luna.lua",
@@ -11061,7 +11097,7 @@
     "name": "J.GetLanePartner",
     "params": "bot",
     "returns": "",
-    "line": 6375,
+    "line": 6395,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -11074,7 +11110,7 @@
     "name": "J.IsEnemyHero",
     "params": "hero",
     "returns": "",
-    "line": 6397,
+    "line": 6417,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -11086,7 +11122,7 @@
     "name": "J.AddAvoidanceZone",
     "params": "locationR, durationSec",
     "returns": "",
-    "line": 6409,
+    "line": 6429,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -11098,7 +11134,7 @@
     "name": "J.GetClosestAllyHero",
     "params": "bot",
     "returns": "",
-    "line": 6422,
+    "line": 6442,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -11110,7 +11146,7 @@
     "name": "J.hasValue",
     "params": "tab, val",
     "returns": "",
-    "line": 6441,
+    "line": 6461,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -11122,7 +11158,7 @@
     "name": "resetBotIdleState",
     "params": "bot, botState, now",
     "returns": "",
-    "line": 6456,
+    "line": 6476,
     "exported": false,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -11134,7 +11170,7 @@
     "name": "J.CheckBotIdleState",
     "params": "",
     "returns": "",
-    "line": 6463,
+    "line": 6483,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -11147,7 +11183,7 @@
     "name": "J.IsBotIdleRecoveryPending",
     "params": "",
     "returns": "",
-    "line": 6529,
+    "line": 6549,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -11160,7 +11196,7 @@
     "name": "J.ExecuteBotIdleRecovery",
     "params": "",
     "returns": "",
-    "line": 6537,
+    "line": 6557,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -11173,7 +11209,7 @@
     "name": "J.AreTreesBetween",
     "params": "bot, loc, r",
     "returns": "",
-    "line": 6584,
+    "line": 6614,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_shredder.lua",
@@ -11186,7 +11222,7 @@
     "name": "J.VectorTowards",
     "params": "vStart, vTowards, nDistance",
     "returns": "",
-    "line": 6621,
+    "line": 6651,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -11200,7 +11236,7 @@
     "name": "J.VectorAway",
     "params": "vStart, vTowards, nDistance",
     "returns": "",
-    "line": 6626,
+    "line": 6656,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_beastmaster.lua",
@@ -11217,7 +11253,7 @@
     "name": "J.GetAngleFromDotProduct",
     "params": "dot",
     "returns": "",
-    "line": 6631,
+    "line": 6661,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua"
@@ -11229,7 +11265,7 @@
     "name": "J.IsUnitTargetedByTower",
     "params": "hUnit, bTeam",
     "returns": "",
-    "line": 6635,
+    "line": 6665,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_dragon_knight.lua",
@@ -11243,7 +11279,7 @@
     "name": "J.GetBestRetreatTree",
     "params": "bot, nCastRange",
     "returns": "",
-    "line": 6648,
+    "line": 6678,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_shredder.lua",
@@ -11256,7 +11292,7 @@
     "name": "J.GetBestTree",
     "params": "bot, enemyLoc, enemy, nCastRange, hitRadios",
     "returns": "",
-    "line": 6678,
+    "line": 6708,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_shredder.lua",
@@ -11269,7 +11305,7 @@
     "name": "J.GetUltLoc",
     "params": "bot, target, nManaCost, nCastRange, s",
     "returns": "",
-    "line": 6718,
+    "line": 6748,
     "exported": true,
     "callers": [
       "bots/BotLib/hero_shredder.lua",
@@ -11282,7 +11318,7 @@
     "name": "J.ShouldChaseForKill",
     "params": "bot, target",
     "returns": "",
-    "line": 6757,
+    "line": 6787,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -11297,7 +11333,7 @@
     "name": "J.GetSafeNeutralCreeps",
     "params": "bot, radius",
     "returns": "",
-    "line": 6781,
+    "line": 6811,
     "exported": true,
     "callers": [
       "bots/FunLib/jmz_func.lua",
@@ -11323,7 +11359,7 @@
     "name": "isPushSequenceActionable",
     "params": "steps",
     "returns": "",
-    "line": 66,
+    "line": 69,
     "exported": false,
     "callers": [
       "bots/FunLib/action_arbiter.lua"
@@ -11335,7 +11371,7 @@
     "name": "isQueueSequenceActionable",
     "params": "steps",
     "returns": "",
-    "line": 78,
+    "line": 81,
     "exported": false,
     "callers": [
       "bots/FunLib/action_arbiter.lua"
@@ -11347,7 +11383,7 @@
     "name": "ActionArbiter.NewTick",
     "params": "now",
     "returns": "",
-    "line": 101,
+    "line": 106,
     "exported": false,
     "callers": [
       "bots/FunLib/action_arbiter.lua",
@@ -11362,7 +11398,7 @@
     "name": "ActionArbiter.Submit",
     "params": "tick, candidate",
     "returns": "",
-    "line": 111,
+    "line": 116,
     "exported": false,
     "callers": [
       "bots/FunLib/action_arbiter.lua",
@@ -11377,7 +11413,7 @@
     "name": "ActionArbiter.CanDispatch",
     "params": "bot, candidate, now",
     "returns": "",
-    "line": 176,
+    "line": 181,
     "exported": false,
     "callers": [
       "bots/FunLib/action_arbiter.lua",
@@ -11391,7 +11427,7 @@
     "name": "ActionArbiter.RecordDispatch",
     "params": "bot, candidate, now",
     "returns": "",
-    "line": 209,
+    "line": 214,
     "exported": false,
     "callers": [
       "bots/FunLib/action_arbiter.lua",
@@ -11405,7 +11441,7 @@
     "name": "ActionArbiter.Resolve",
     "params": "tick, now",
     "returns": "",
-    "line": 237,
+    "line": 242,
     "exported": false,
     "callers": [
       "bots/FunLib/action_arbiter.lua",
@@ -11420,7 +11456,7 @@
     "name": "ActionArbiter.Execute",
     "params": "bot, candidate",
     "returns": "",
-    "line": 287,
+    "line": 292,
     "exported": false,
     "callers": [
       "bots/FunLib/action_arbiter.lua",

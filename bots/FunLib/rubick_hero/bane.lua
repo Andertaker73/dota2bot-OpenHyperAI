@@ -1,6 +1,8 @@
 local bot = GetBot()
 local X = {}
 local J = require(GetScriptDirectory()..'/FunLib/jmz_func')
+local ActionArbiterBridge = require(GetScriptDirectory()..'/FunLib/action_arbiter_bridge')
+local dispatchActionIntent = ActionArbiterBridge.dispatchActionIntent
 
 local Enfeeble
 local BrainSap
@@ -68,8 +70,17 @@ function X.ConsiderStolenSpell(ability)
         FiendsGripDesire, FiendsGripTarget = X.ConsiderFiendsGrip()
         if FiendsGripDesire > 0
         then
-            J.SetQueueToInvisible(bot)
-            bot:ActionQueue_UseAbilityOnEntity(FiendsGrip, FiendsGripTarget)
+            if J.SetQueueToInvisible(bot) == false then return end
+            dispatchActionIntent(bot, "rubick-bane.fiends-grip-sequence", 100, {
+                kind = "queue_sequence",
+                steps = {
+                    {
+                        kind = "use_ability_on_entity",
+                        ability = FiendsGrip,
+                        target = FiendsGripTarget,
+                    },
+                },
+            })
             return
         end
     end

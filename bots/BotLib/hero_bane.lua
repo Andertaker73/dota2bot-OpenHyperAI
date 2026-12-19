@@ -11,6 +11,8 @@ local bDebugMode = ( 1 == 10 )
 local bot = GetBot()
 
 local J = require( GetScriptDirectory()..'/FunLib/jmz_func' )
+local ActionArbiterBridge = require( GetScriptDirectory()..'/FunLib/action_arbiter_bridge' )
+local dispatchActionIntent = ActionArbiterBridge.dispatchActionIntent
 local Minion = dofile( GetScriptDirectory()..'/FunLib/aba_minion' )
 local sTalentList = J.Skill.GetTalentList( bot )
 local sAbilityList = J.Skill.GetAbilityList( bot )
@@ -259,9 +261,17 @@ function X.SkillsComplement()
 
 		J.SetQueuePtToINT( bot, true )
 
-		J.SetQueueToInvisible( bot )
-
-		bot:ActionQueue_UseAbilityOnEntity( abilityR, castRTarget )
+		if J.SetQueueToInvisible(bot) == false then return end
+		dispatchActionIntent(bot, "bane.fiends-grip-sequence", 100, {
+			kind = "queue_sequence",
+			steps = {
+				{
+					kind = "use_ability_on_entity",
+					ability = abilityR,
+					target = castRTarget,
+				},
+			},
+		})
 		return
 	end
 

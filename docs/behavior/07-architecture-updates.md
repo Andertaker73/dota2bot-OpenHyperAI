@@ -16,7 +16,7 @@ Este documento registra as refatorações e correções estruturais implementada
 - **Dispatch em Tiny:** O combo Blink + delay de `0.1 s` + Toss é uma intent de sequência após a limpeza `stop=false`; passos não são enfileirados se a sequência perder a arbitragem.
 - **Dispatch em Treant:** O combo Blink + delay de `0.1 s` + Overgrowth é uma intent de sequência após a limpeza `stop=false`; passos não são enfileirados se a sequência perder a arbitragem.
 - **Dispatch em Invoker:** Invocações de Invoke + três orbes usam uma sequência `push_sequence`; casts preparados, ajustes de orbes, ataques de assédio e limpezas explícitas de fila passam pelo dispatcher. A ordem de `ActionPush_UseAbility`/`ActionQueue_*` e o uso de `stop=false` são preservados.
-- **Dispatch da limpeza compartilhada de Power Treads:** `J.SetQueuePtToINT` envia a limpeza `stop=false` pelo dispatcher antes de manter a sequência existente de Soul Ring e troca de atributo; os chamadores dos scripts de herói não precisam mudar.
+- **Dispatch das filas compartilhadas em `jmz_func.lua`:** Power Treads, Soul Ring e itens de invisibilidade são submetidos como sequências atômicas; `J.SetQueuePtToINT` mantém a limpeza preparatória `stop=false`. O ataque-movimento da recuperação ociosa e a sequência de Fiends Grip do Bane (nativo e roubado) também passam pela ponte.
 - **Preempção sequencial de ações:** Cada chamada do bridge cria um contexto com um único candidato. `CanDispatch` compara esse candidato com o último despacho registrado para o bot, por prioridade e depois por desejo; não reúne vários candidatos antes de executá-los. Limpezas de fila continuam preparatórias e não ocupam o slot da ação seguinte. Uma sequência enfileirada é um único despacho e bloqueia ações inferiores enquanto houver fila/cast/canalização; prioridade maior ou, em empate, desejo maior pode preemptá-la.
 - **Escopo do `ActionArbiter`:** O nome se refere à camada de comandos: o árbitro serve como gate de preempção sequencial compartilhado entre módulos que chamam a ponte, não como um coletor simultâneo de intents nem como seletor de modos. Ele foi criado para reduzir sobrescritas entre sistemas independentes e permitir migração gradual sem substituir o seletor da engine. Só participam comandos explicitamente enviados pela ponte; `GetDesire` continua sob controle do runtime.
 - **Dispatch da recuperação de fila travada:** `ActionGates.HasQueuedAction` rastreia posição (avanço de mais de 60 unidades), tipo de ação e tamanho da fila. Só considera limpeza `stop=true` depois de mais de 1 s sem progresso e para movimento ou ataque com alvo inválido; cast, canalização e ações estacionárias como ataque a alvo vivo/delay não são limpos por imobilidade isolada. Se o dispatch falhar, a fila continua bloqueando a ação.
@@ -76,9 +76,10 @@ concorrentes ou de interrupção de ações válidas.
    mantido conforme solicitado e precisa de validação em partida.
 4. **Sequências de heróis ainda não migradas por completo.** Batrider,
    Beastmaster, as variantes roubadas de Rubick, Tiny, Treant e Invoker enviam
-   suas sequências conhecidas como intents atômicas. `jmz_func.lua`,
-   `sCastType == 'twice'` e outros scripts ainda têm chamadas `ActionQueue_*`
-   diretas. A migração precisa preservar `stop`, delays e
+   suas sequências conhecidas como intents atômicas. Os helpers de fila em
+   `jmz_func.lua`, a recuperação ociosa e Fiends Grip do Bane agora usam o
+   dispatcher; `sCastType == 'twice'` e outros scripts ainda têm chamadas
+   `ActionQueue_*` diretas. A migração precisa preservar `stop`, delays e
    ordem. `mode_retreat_generic_wip.lua` também tem chamadas diretas, mas não
    é um modo genérico ativo.
 5. **Intents ainda incompletas.** Além de limpeza, movimento, ataque,

@@ -238,7 +238,8 @@ unidade/posição ou desejo, conforme indicado.
 | `bots/mode_attack_generic.lua` | `Generic.GetDesire()` / `Generic.Think()` | nenhum | Desejo Attack e execução do ataque; teste de fila é diferente do gate comum. |
 | `bots/FunLib/action_gates.lua` | `HasQueuedAction(bot)` | `bot` | `boolean`; monitora posição (avanço `>60`), tipo da ação atual e tamanho da fila; após mais de 1 s sem progresso despacha limpeza `stop=true` só para movimento/ataque com alvo inválido, não para ataques em alvos vivos ou outras ações estacionárias. Cast/canalização também impedem limpeza; se dispatch falhar, continua bloqueando. |
 | `bots/FunLib/jmz_func.lua` | `J.CheckBotIdleState()` / `J.IsBotIdleRecoveryPending()` | nenhum | Retornam booleanos de detecção/pending; registram recuperação sem emitir ação durante `GetDesire`. |
-| `bots/FunLib/jmz_func.lua` | `J.ExecuteBotIdleRecovery()` | nenhum | `boolean`; no Think ativo de Team Roam valida gates, despacha a limpeza `stop=true` e enfileira ataque-movimento para a lane escolhida. |
+| `bots/FunLib/jmz_func.lua` | `J.ExecuteBotIdleRecovery()` | nenhum | `boolean`; no Think ativo de Team Roam valida gates, despacha a limpeza `stop=true` e a sequência de ataque-movimento para a lane escolhida. |
+| `bots/FunLib/jmz_func.lua` | `J.SetQueueToInvisible(bot)` / `J.SetQueueSwitchPtToINT(bot)` / `J.SetQueueUseSoulRing(bot)` / `J.SetQueuePtToINT(bot, bSoulRingUsed)` | bot; flag opcional | Submetem itens e alternância de Power Treads ao árbitro como sequências enfileiradas; `SetQueuePtToINT` preserva a limpeza anterior com `stop=false`. |
 | `bots/FunLib/action_gates.lua` | `MustReactNow(bot)` | `bot` | `boolean`; bypass para reação urgente. Não interrompe cast/canalização deliberada. |
 | `bots/FunLib/action_gates.lua` | `CanNotUseAction(bot)` | `bot` | `boolean`; `true` bloqueia por morte, fila, invulnerabilidade ou cast, exceto quando `MustReactNow` é verdadeiro. |
 | `bots/FunLib/action_gates.lua` | `CanNotUseAbility(bot)` | `bot` | `boolean`; gate de habilidade, também considera fila, silêncio, stun, hex e modificadores. |
@@ -492,7 +493,8 @@ exemplificativa: a tabela final deve ser definida e testada antes da migração.
 validação/expiração de candidatos, desempate por prioridade semântica e desejo
 do modo, despacho de ataque, movimento comum/em linha reta, limpeza explícita,
 habilidades/itens sem alvo, por localização, entidade ou árvore, coleta de
-runa/item e sequências de ações enfileiradas. Cada chamada do bridge envia um
+runa/item e sequências enfileiradas de habilidades, ataques, ataque-movimento e
+delay. Cada chamada do bridge envia um
 candidato; a ponte compara sequencialmente com o despacho anterior do bot no
 mesmo `DotaTime`, e prioridade/desejo iguais mantêm o primeiro despacho.
 Sequências atômicas de fila (`queue_sequence`) e de inserção (`push_sequence`)
@@ -522,11 +524,12 @@ Os combos Blink + Primal Roar/Flaming Lasso de Beastmaster/Batrider (nativos e
 roubados por Rubick), Blink + Toss de Tiny e Blink + Overgrowth de Treant agora
 submetem a sequência completa como uma intent, preservando ordem e delays.
 Invoker envia Invoke + orbes por `push_sequence`, e casts/limpezas pelo
-dispatcher, preservando a ordem original.
+dispatcher, preservando a ordem original. Os helpers compartilhados de
+Power Treads, Soul Ring e invisibilidade, a recuperação ociosa de Team Roam e
+Fiends Grip do Bane (nativo e roubado) também enviam suas filas ao dispatcher.
 Outros modos e ações sem intent correspondente ainda podem emitir comandos
-diretamente. `J.SetQueuePtToINT` ainda submete a limpeza `stop=false` pelo
-dispatcher, mas Soul Ring e troca de atributo continuam enfileirados
-diretamente pelo helper.
+diretamente; em particular, vários scripts de heróis e usos `sCastType ==
+'twice'` ainda têm chamadas de fila direta.
 Portanto, isto ainda não arbitra os desejos de modo do runtime nem resolve
 chamadas diretas fora da ponte.
 

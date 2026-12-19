@@ -52,6 +52,9 @@ local function copyQueueSequenceSteps(steps, isPushSequence)
                 "queue_sequence attack_unit step requires a target and once flag")
             accepted.target = step.target
             accepted.once = step.once
+        elseif kind == "attack_move" then
+            assert(step.location ~= nil, "queue_sequence attack_move step requires a location")
+            accepted.location = step.location
         else
             error("queue_sequence received an unsupported step kind at index " .. index)
         end
@@ -86,6 +89,8 @@ local function isQueueSequenceActionable(steps)
         elseif step.kind == "use_ability_on_entity" or step.kind == "attack_unit" then
             if step.target == nil or not step.target:IsAlive() then return false end
             if step.kind == "use_ability_on_entity" and step.ability == nil then return false end
+        elseif step.kind == "attack_move" then
+            if step.location == nil then return false end
         elseif step.kind == "delay" then
             if type(step.duration) ~= "number" or step.duration < 0 or step.duration >= math.huge then
                 return false
@@ -412,6 +417,8 @@ function ActionArbiter:Execute(bot, candidate)
                 bot:ActionQueue_UseAbilityOnEntity(step.ability, step.target)
             elseif step.kind == "attack_unit" then
                 bot:ActionQueue_AttackUnit(step.target, step.once)
+            elseif step.kind == "attack_move" then
+                bot:ActionQueue_AttackMove(step.location)
             elseif step.kind == "delay" then
                 bot:ActionQueue_Delay(step.duration)
             end
